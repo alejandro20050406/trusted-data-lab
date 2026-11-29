@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "estado": "completa",
+  "total_anunciado": 1275,
+  "paginas": [
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list",
+      "consultado_utc": "2026-11-29T20:43:54.512858+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0001.html",
+      "sha256": "c8689758d50bce92c31272a9c933b4cb1f6b04f563f8bb0f03e716a25157ddb8",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=2",
+      "consultado_utc": "2026-11-29T20:43:58.777086+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0002.html",
+      "sha256": "bc561278e6528fdcc16497a00a6d0cc15fc5d7584fbb2cf53e5948db72588da7",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=3",
+      "consultado_utc": "2026-11-29T20:44:03.035898+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0003.html",
+      "sha256": "59bf26c5227600c418bf00e587e151525684510518bd9ad7993d95f0c8cb24ed",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=4",
+      "consultado_utc": "2026-11-29T20:44:07.516241+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0004.html",
+      "sha256": "ce1e2b9e5e9f9cc1bd2604a1348cde83c5a931bb71ffbc94328f892b9cf7632b",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=5",
+      "consultado_utc": "2026-11-29T20:44:12.239531+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0005.html",
+      "sha256": "d1010955c3d0e7595ccd8840fc8daedca18952883f4526e0748fa4b756b78593",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=6",
+      "consultado_utc": "2026-11-29T20:44:16.464025+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0006.html",
+      "sha256": "71952c4071b2252ba1aefcc969ed7e911151b7e778d9d470aacd877cbd84a39f",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=7",
+      "consultado_utc": "2026-11-29T20:44:20.869600+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0007.html",
+      "sha256": "2471c6847a12d1e247196aab5c82cc9ba0d6fbb416937b6cf3aac4ea95a9b74a",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=8",
+      "consultado_utc": "2026-11-29T20:44:24.969551+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0008.html",
+      "sha256": "26648b26207290eab5681ed4dcaa834a8ad170d00a6203151302199136f24c9a",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=9",
+      "consultado_utc": "2026-11-29T20:44:33.724293+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0009.html",
+      "sha256": "7d19d5581f1fe4611291c9d61ec6cabba8a5244fed1c05f3d7da3bd536a3ab3e",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=10",
+      "consultado_utc": "2026-11-29T20:44:38.314019+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0010.html",
+      "sha256": "4561d56c9cfefd89a27b107959b6e77f6e00cdd0ba601b9fb9e540a0e98487b2",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=11",
+      "consultado_utc": "2026-11-29T20:44:42.369890+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0011.html",
+      "sha256": "13d7916e1a696f07c07359ddc12117c15416834edae28db7682198e4151b10d3",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=12",
+      "consultado_utc": "2026-11-29T20:44:46.741955+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0012.html",
+      "sha256": "212a3f89f1937cbb42335d7261bdc14f7212acfca3f93fb87d83a2bd4ff227b6",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=13",
+      "consultado_utc": "2026-11-29T20:44:51.361381+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0013.html",
+      "sha256": "25625fea7a8b42dd4c25cd12e82992ea115166f1b15fd4d21b17d0d73aa0a8e2",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=14",
+      "consultado_utc": "2026-11-29T20:44:56.576989+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0014.html",
+      "sha256": "82751ce4f513bf26b1423a80be9cf60d6704b93af8d32bda29393af91d92a90f",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=15",
+      "consultado_utc": "2026-11-29T20:45:01.016367+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0015.html",
+      "sha256": "03a42c1e1410797eb2756708cb3b3db8c47146dff58491f1d94d16c6b1cc17ac",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=16",
+      "consultado_utc": "2026-11-29T20:45:05.168501+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0016.html",
+      "sha256": "2709eae76b81bedccb3a5e86fe769f7769d0373a48f2305485a306f3b2d8d210",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=17",
+      "consultado_utc": "2026-11-29T20:45:09.333840+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0017.html",
+      "sha256": "0e76d7fd8e82648a768c428ebecb759d718e3b00892417c2ab71709c94f66565",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=18",
+      "consultado_utc": "2026-11-29T20:45:13.503151+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0018.html",
+      "sha256": "698014408fd3d42c85304751d425fb9fdd37bb9e3d803e45c98baee8c742b6c6",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=19",
+      "consultado_utc": "2026-11-29T20:45:17.644954+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0019.html",
+      "sha256": "1151ab233946cb5f9e54976128b9bf84266f6f2354c88c668060918b7de91899",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=20",
+      "consultado_utc": "2026-11-29T20:45:21.880464+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0020.html",
+      "sha256": "b63680d19cf8e50ec92a00b044bad94f0dc4fe565f90ae2d8356d469d615e5b1",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=21",
+      "consultado_utc": "2026-11-29T20:45:26.166546+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0021.html",
+      "sha256": "1378335f8838287917faf5c270ffc1c41092ae98c113b25c22b5c4121988698f",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-q-narvarte?view=list&page=22",
+      "consultado_utc": "2026-11-29T20:45:30.531305+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0022.html",
+      "sha256": "62f4cc8d029520ccafc6f9947820bc6ef91767f8c74858d4efc69b86fff5274c",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 15
+    }
+  ]
+}

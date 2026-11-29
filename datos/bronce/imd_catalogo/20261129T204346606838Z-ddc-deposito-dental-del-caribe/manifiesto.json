@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "estado": "completa",
+  "total_anunciado": 846,
+  "paginas": [
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list",
+      "consultado_utc": "2026-11-29T20:45:35.842132+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0001.html",
+      "sha256": "a8369a0baedb7b7c7ca2921940d9068bf0cf81293b001dd9f92672101a55458a",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=2",
+      "consultado_utc": "2026-11-29T20:45:40.221073+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0002.html",
+      "sha256": "d188401f06308d9bdfd15b1d162f610b2f69805fdcaa79c2286e8a310965ea24",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=3",
+      "consultado_utc": "2026-11-29T20:45:44.431422+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0003.html",
+      "sha256": "f09a0a8559a2f8f8a980a915d3b01eddf31425d82518573688fdd51202ae7315",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=4",
+      "consultado_utc": "2026-11-29T20:45:49.119430+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0004.html",
+      "sha256": "9b360d9387d1cb4236606f2ba0cd6a7d64ba6cea7f7ca216c07db29541d478b7",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=5",
+      "consultado_utc": "2026-11-29T20:45:53.349994+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0005.html",
+      "sha256": "8bac23aa4f6a850d5344f28c076a17407a8642bbd10aaf2db8916892950e3ccf",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=6",
+      "consultado_utc": "2026-11-29T20:45:57.645569+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0006.html",
+      "sha256": "ee4a16cd27701956429a8c0759fcf1eef3c6c6fbabd51548a6870fa0dff5fd27",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=7",
+      "consultado_utc": "2026-11-29T20:46:02.152801+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0007.html",
+      "sha256": "16913e1f3dfce1d1f752a7eb84eac537d1176301f5d7daa97652eb5b2ab2b1a7",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=8",
+      "consultado_utc": "2026-11-29T20:46:08.837677+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0008.html",
+      "sha256": "f2682b5ae08d66dc96f91f5a451b9f104bee8db6f309448c5d098c42ef9b3c4e",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=9",
+      "consultado_utc": "2026-11-29T20:46:13.203112+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0009.html",
+      "sha256": "b27d83d017ea5d28848e5fb1769f03b88ce211f28ff204803f41dab43ad4a734",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=10",
+      "consultado_utc": "2026-11-29T20:46:17.566450+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0010.html",
+      "sha256": "dbbd74b40fe2f474ce24fd6c8525c5c7b0297ecbf35044377206bab522d72f49",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=11",
+      "consultado_utc": "2026-11-29T20:46:21.695582+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0011.html",
+      "sha256": "c9dbdb86732003f0357da5a3faacf467460a8c023fe7213d4c22ef3c09f6a639",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=12",
+      "consultado_utc": "2026-11-29T20:46:25.936287+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0012.html",
+      "sha256": "1c7299777072feb47b3e2b157bf9a65ed5e7986f4c8d4e1b2db5b01d7d524b00",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=13",
+      "consultado_utc": "2026-11-29T20:46:30.733881+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0013.html",
+      "sha256": "607c0a4a63fb318d9d7c84058c539bb70f4a014d042a591fc1199007529e24f9",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=14",
+      "consultado_utc": "2026-11-29T20:46:35.049006+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0014.html",
+      "sha256": "5c08915115a430b4d90e556031f732f1776a2f9d8b19fa624ae97e17cbb78ad4",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 60
+    },
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/ddc-deposito-dental-del-caribe?view=list&page=15",
+      "consultado_utc": "2026-11-29T20:46:39.540684+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0015.html",
+      "sha256": "1dc79024900f4b1c9e6c48c4a5a06b1f5bca90d1a19b6eff21ee9b1a11a07a52",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 6
+    }
+  ]
+}
