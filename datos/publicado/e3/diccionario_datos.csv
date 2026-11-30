@@ -1,0 +1,20 @@
+columna,tipo,descripcion
+tipo_registro,string,oferta_comercial (precio observado en una tienda) o catalogo_issste (entrada institucional sin precio).
+identificador,string,"URL de la oferta, o clave|nivel_atencion en ISSSTE. Único junto con tipo_registro."
+fuente,string,"imdent_catalogo, tu_universo_dental, dentalink_market o ISSSTE."
+vendedor,string,Vendedor identificado en la ficha (solo Dentalink); vacío si no se identifica.
+tienda_imdent,string,Tienda de Imdent derivada de la URL; vacío en otras fuentes.
+producto,string,"Nombre publicado por la fuente, sin modificar salvo espacios."
+categoria,string,Categoría textual heurística (regex); sin_clasificar si no coincide. No es clasificación clínica.
+unidad,string,Unidad de presentación ISSSTE; vacío en ofertas.
+nivel_atencion,string,Nivel de atención ISSSTE tal como lo publica la fuente; vacío en ofertas.
+nivel_atencion_normalizado,string,"Nivel de atención con una sola grafía (1er Nivel, 2do y 3er Nivel, 1er 2do y 3er Nivel, Clave administrativa interna). ambiguo_revisar si la grafía no permite decidir; vacío en ofertas."
+precio_observado_mxn,number,Precio publicado en MXN en la fecha de captura. Vacío en ISSSTE (la fuente no publica precios). No incluye envío ni impuestos no mostrados.
+disponibilidad,string,sin_stock si la ficha lo indica; no_verificada en otro caso. No garantiza existencia ni entrega.
+fecha_utc,datetime,Fecha y hora UTC de la captura Bronce de la que proviene la fila (ISO 8601).
+url,string,URL de la oferta o del archivo ISSSTE.
+sha256,string,SHA-256 del archivo Bronce original (HTML o CSV) que respalda la fila.
+archivo_bronce,string,Ruta del archivo Bronce dentro del repositorio.
+registro_origen,string,"Identificador interno: id de tarjeta Imdent, URL, o número de línea del CSV ISSSTE."
+clave_issste_verificada,string,"Clave ISSSTE solo si una revisión humana exacta y vigente la vincula; en filas ISSSTE, su propia clave."
+estado_vinculo_issste,string,"exacta_revisada, conflicto_correspondencias, sin_correspondencia o registro_issste."
