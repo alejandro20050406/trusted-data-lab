@@ -86,7 +86,7 @@ def escribir_csv(ruta, columnas, filas):
     escritor = csv.DictWriter(buffer, fieldnames=columnas, lineterminator='\n')
     escritor.writeheader()
     escritor.writerows(filas)
-    ruta.write_text(buffer.getvalue(), encoding='utf-8', newline='')
+    ruta.write_text(buffer.getvalue(), encoding='utf-8', newline='\n')
 
 
 def sha(ruta):
@@ -142,7 +142,7 @@ def publicar(desde, destino, zip_destino=None):
         'pipeline': {'comando': 'python -m src.e1', 'resumen_corrida': {k: resumen.get(k) for k in
                      ('entradas', 'validos', 'cuarentena', 'issste_validos', 'issste_cuarentena', 'oro_filas')}},
     }
-    (destino / 'datapackage.json').write_text(json.dumps(paquete, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (destino / 'datapackage.json').write_text(json.dumps(paquete, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     (destino / 'LICENSE.md').write_text(
         '# Licencia\n\n'
         'La compilación, limpieza, validación y linaje de este dataset se publican bajo '
@@ -152,7 +152,7 @@ def publicar(desde, destino, zip_destino=None):
         'Los nombres de producto, precios y marcas pertenecen a sus fuentes. CC BY 4.0 cubre el trabajo '
         'propio de compilación; no otorga derechos sobre marcas ni sobre contenido de terceros que no se '
         'incluye (descripciones, imágenes). El catálogo ISSSTE es información gubernamental pública. '
-        'Antes de un uso comercial, revise los términos de cada fuente.\n', encoding='utf-8')
+        'Antes de un uso comercial, revise los términos de cada fuente.\n', encoding='utf-8', newline='\n')
     (destino / 'README.md').write_text(
         f'# {TITULO}\n\nVersión {VERSION}. Licencia CC BY 4.0 (ver `LICENSE.md`).\n\n'
         f'- `oro_inventario.csv`: {len(filas)} filas ({conteos.get("oferta_comercial", 0)} ofertas comerciales, '
@@ -163,9 +163,9 @@ def publicar(desde, destino, zip_destino=None):
         'Ficha técnica completa (motivación, composición, recolección, preprocesamiento y usos): '
         '[docs/E3/datasheet.md](../../../docs/E3/datasheet.md).\n\n'
         '**Los precios son observaciones en una fecha, no cotizaciones; no garantizan existencia, '
-        'entrega en Colima ni equivalencia entre productos.**\n', encoding='utf-8')
+        'entrega en Colima ni equivalencia entre productos.**\n', encoding='utf-8', newline='\n')
     archivos = sorted(p for p in destino.iterdir() if p.name != 'SHA256SUMS.txt')
-    (destino / 'SHA256SUMS.txt').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in archivos), encoding='utf-8')
+    (destino / 'SHA256SUMS.txt').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in archivos), encoding='utf-8', newline='\n')
     if zip_destino:
         zip_destino.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(zip_destino, 'w', zipfile.ZIP_DEFLATED) as comprimido:
