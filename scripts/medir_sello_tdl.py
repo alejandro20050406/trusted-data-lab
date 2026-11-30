@@ -18,6 +18,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -107,6 +108,25 @@ def completitud(ruta=ORO):
             'proporcion_filas': filas_completas / len(filas), 'por_columna': columnas}
 
 
+# Lo que puede cambiar después de medir sin invalidar la medición: la propia evidencia y el
+# documento que la resume.
+DESPUES_DE_MEDIR = re.compile(r'^(docs/E3/calidad/evidencia/|docs/E3/sello-tdl\.md$)')
+
+
+def cambios_desde(commit):
+    """Archivos que cambiaron entre `commit` y el árbol de trabajo, salvo la evidencia misma.
+
+    Si la lista no está vacía, la medición hecha sobre `commit` ya no describe el estado actual.
+    """
+    salida = subprocess.run(['git', 'diff', '--name-only', commit], cwd=RAIZ, capture_output=True, text=True)
+    if salida.returncode != 0:
+        return [f'commit {commit[:7]} no encontrado']
+    nuevos = subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=RAIZ,
+                            capture_output=True, text=True).stdout.split()
+    return sorted(p for p in set(salida.stdout.split() + nuevos)
+                  if not DESPUES_DE_MEDIR.search(p) and not p.startswith('.claude/'))
+
+
 def _leer(nombre):
     ruta = EVIDENCIA / nombre
     return json.loads(ruta.read_text(encoding='utf-8')) if ruta.exists() else None
@@ -145,10 +165,14 @@ def escribir_documento(m):
     else:
         fila('Cobertura de pruebas automáticas', '60 %', 'sin medición', '—', '—', None)
     if sec:
-        fila('Secretos expuestos en el repositorio', '0',
-             f"{sec['secretos_expuestos']} en {sec['blobs_revisados']:,} blobs del historial completo; "
-             f"{sec['hallazgos_por_clasificacion'].get('valor_de_prueba_declarado', 0)} valores de prueba declarados",
-             '`python -m scripts.escanear_secretos`', m['fecha_secretos'], sec['secretos_expuestos'] == 0)
+        pendientes = m['cambios_sin_escanear']
+        medicion = (f"{sec['secretos_expuestos']} en {sec['blobs_revisados']:,} blobs del historial completo hasta el "
+                    f"commit `{sec['commit_escaneado'][:7]}`; "
+                    f"{sec['hallazgos_por_clasificacion'].get('valor_de_prueba_declarado', 0)} valores de prueba declarados")
+        if pendientes:
+            medicion += '; desactualizado: cambiaron después ' + ', '.join(f'`{p}`' for p in pendientes[:5])
+        fila('Secretos expuestos en el repositorio', '0', medicion, '`python -m scripts.escanear_secretos`',
+             m['fecha_secretos'], None if pendientes else sec['secretos_expuestos'] == 0)
     else:
         fila('Secretos expuestos en el repositorio', '0', 'sin medición', '—', '—', None)
     fila('Hallazgos críticos de auditoría abiertos', '0',
@@ -167,8 +191,11 @@ def escribir_documento(m):
             medicion += '; con diferencias de contenido: ' + ', '.join(f'`{d}`' for d in reales)
         if not rep.get('completado'):
             medicion += f"; no terminó: {rep.get('error')}"
+        pendientes = m['cambios_sin_reproducir']
+        if pendientes:
+            medicion += '; desactualizado: cambiaron después ' + ', '.join(f'`{p}`' for p in pendientes[:5])
         fila('Reproducibilidad', 'Un tercero clona y obtiene los mismos resultados', medicion,
-             '`python -m scripts.verificar_reproducibilidad`', rep['fecha_utc'][:10], bool(ok))
+             '`python -m scripts.verificar_reproducibilidad`', rep['fecha_utc'][:10], None if pendientes else bool(ok))
     else:
         fila('Reproducibilidad', 'Un tercero clona y obtiene los mismos resultados', 'sin medición', '—', '—', None)
 
@@ -212,6 +239,8 @@ Fuente: API de GitHub Actions para `.github/workflows/{WORKFLOW}`, consultada el
 
 Sobre `datos/publicado/e3/oro_inventario.csv` ({comp['filas']:,} filas). Campos obligatorios: los que [`src/contrato_oro.py`](../../src/contrato_oro.py) exige en toda fila ({', '.join(f'`{c}`' for c in OBLIGATORIOS)}), más `precio_observado_mxn` y `url` en las ofertas comerciales, y `clave_issste_verificada`, `unidad` y `nivel_atencion` en las filas ISSSTE. Las filas ISSSTE no llevan precio por diseño (la fuente no lo publica), así que el precio no se exige ahí. No cuentan los campos opcionales por definición del diccionario (`vendedor`, `tienda_imdent` y los de vínculo en ofertas).
 
+**Límite de esta medición.** Casi todos estos campos son los que el contrato Oro exige antes de publicar, y la publicación se detiene ante una sola violación. Por eso, sobre el dataset publicado, la cifra prácticamente no puede bajar de 100 %: confirma que el contrato se aplicó, no mide cuánto de lo capturado llega completo. Las ofertas que quedaron en cuarentena (sin precio o con estructura ambigua) no entran en este cálculo; su proporción está en `diagnostico_faltantes.csv` de cada corrida.
+
 | Tipo de fila | Campo | Evaluadas | No vacías | Proporción |
 | --- | --- | --- | --- | --- |
 {detalle_comp}
@@ -236,7 +265,7 @@ El equipo no recibió el reporte de auditoría de otro equipo que pedía la E2. 
 
 {m['plan']}
 """
-    DOCUMENTO.write_text(texto, encoding='utf-8')
+    DOCUMENTO.write_text(texto, encoding='utf-8', newline='\n')
 
 
 def principal(argv=None):
@@ -249,24 +278,26 @@ def principal(argv=None):
         registro = json.loads(ruta_ejec.read_text(encoding='utf-8'))
     else:
         registro = obtener_ejecuciones()
-        ruta_ejec.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        ruta_ejec.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     secretos = _leer('secretos.json')
+    reproducibilidad = _leer('reproducibilidad.json')
     medicion = {
         'fecha': dt.date.today().isoformat(),
         'fecha_disponibilidad': registro['consultado_utc'][:10],
-        'fecha_secretos': (subprocess.run(['git', 'log', '-1', '--format=%cs', secretos['commit_escaneado']], cwd=RAIZ,
-                                          capture_output=True, text=True).stdout.strip() if secretos else ''),
+        'fecha_secretos': (secretos.get('fecha_utc', '')[:10] if secretos else ''),
+        'cambios_sin_escanear': cambios_desde(secretos['commit_escaneado']) if secretos else [],
+        'cambios_sin_reproducir': cambios_desde(reproducibilidad['commit']) if reproducibilidad else [],
         'disponibilidad': disponibilidad(registro),
         'completitud': completitud(),
         'cobertura': _leer('cobertura.json'),
         'secretos': secretos,
-        'reproducibilidad': _leer('reproducibilidad.json'),
+        'reproducibilidad': reproducibilidad,
     }
     plan = EVIDENCIA / 'plan_sello.md'
     medicion['plan'] = plan.read_text(encoding='utf-8').strip() if plan.exists() else 'Sin plan registrado.'
     resumen = {k: v for k, v in medicion.items() if k not in ('cobertura', 'secretos', 'reproducibilidad', 'plan')}
     resumen['cobertura_total'] = medicion['cobertura']['totals']['percent_covered'] if medicion['cobertura'] else None
-    (EVIDENCIA / 'sello.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (EVIDENCIA / 'sello.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     escribir_documento(medicion)
     d, c = medicion['disponibilidad'], medicion['completitud']
     print(f"disponibilidad {d['exitosas']}/{d['esperadas']} = {d['proporcion']:.3f}; "

@@ -29,8 +29,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 ANALISIS = ['docs/E3/analisis-multivariado.md', 'consultorio/lib/observatorio/mapa-pca.json']
 # Rutas de la carpeta temporal en cualquiera de sus formas (larga, corta 8.3, con / o \).
-RUTA_TEMPORAL = re.compile(r'[A-Za-z]:[\\/][^\s"\']*?tdl-repro-[A-Za-z0-9_]+')
-RUTA_USUARIO = re.compile(r'[A-Za-z]:[\\/]Users[\\/][^\\/\s"\']+', re.IGNORECASE)
+RUTA_TEMPORAL = re.compile(r'(?:[A-Za-z]:|/[a-z]|/tmp)[\\/][^\s"\']*?tdl-repro-[A-Za-z0-9_]+')
+# También rutas con barras escapadas (C:\\Users\\...) y de Git Bash (/c/Users/...).
+RUTA_USUARIO = re.compile(r'(?:[A-Za-z]:|/[a-z])[\\/]+Users[\\/]+[^\\/\s"\']+', re.IGNORECASE)
 
 
 def limpiar(texto):
@@ -110,13 +111,19 @@ def verificar():
                         '--destino', str(temporal / 'dataset')], clon, py)
         for paso in pasos[-2:]:
             paso['comando'] = paso['comando'].replace(str(temporal), '<temporal>')
-        publicado = RAIZ / 'datos' / 'publicado' / 'e3'
+        # Se compara contra lo versionado en el commit clonado, no contra el árbol de trabajo local.
+        publicado = clon / 'datos' / 'publicado' / 'e3'
         resultado['dataset'] = comparar(publicado, temporal / 'dataset',
                                         sorted(p.name for p in publicado.iterdir() if p.is_file()))
+        rastreados = subprocess.run(['git', 'ls-files', 'docs/E3/multivariado', *ANALISIS], cwd=clon,
+                                    capture_output=True, text=True, check=True).stdout.split()
+        versionado = temporal / 'versionado'
+        for nombre in rastreados:
+            (versionado / nombre).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(clon / nombre, versionado / nombre)
         # El análisis se corre sobre el dataset versionado del clon, como lo haría un tercero.
         _correr(pasos, [py, '-m', 'scripts.analisis_multivariado_e3'], clon, py)
-        multivariado = sorted(f'docs/E3/multivariado/{p.name}' for p in (RAIZ / 'docs/E3/multivariado').iterdir())
-        resultado['analisis'] = comparar(RAIZ, clon, multivariado + ANALISIS)
+        resultado['analisis'] = comparar(versionado, clon, sorted(rastreados))
         _correr(pasos, [py, '-m', 'unittest', 'discover', '-s', 'tests'], clon, py)
         resultado['completado'] = True
     except RuntimeError as error:
@@ -142,7 +149,7 @@ def principal(argv=None):
     r = verificar()
     if args.salida:
         args.salida.parent.mkdir(parents=True, exist_ok=True)
-        args.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        args.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(f"completado: {r['completado']}; iguales {r['archivos_iguales']} de {r['archivos_comparados']}; "
           f"diferentes: {r['diferentes']}; reales: {r['diferencias_reales']}")
     return 0 if r['completado'] and not r['diferencias_reales'] else 1

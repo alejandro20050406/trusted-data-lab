@@ -32,6 +32,12 @@ describe("E3 mapa de componentes principales", () => {
     expect(mapaPca.componentes.map((c) => c.nombre)).not.toContain("sin nombre de negocio");
   });
 
+  it("el color de cada grupo tiene contraste de al menos 3:1 sobre blanco (WCAG 1.4.11)", () => {
+    for (const g of mapaPca.grupos) {
+      expect(razonContraste(g.color, colores.fondo)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("los textos del gráfico cumplen contraste AA sobre fondo blanco", () => {
     for (const tinta of ["#475569", "#0F2A5C", "#0F172A"]) {
       expect(razonContraste(tinta, colores.fondo)).toBeGreaterThanOrEqual(4.5);

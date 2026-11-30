@@ -10,6 +10,7 @@ Uso:
     python -m scripts.escanear_secretos --salida docs/E3/calidad/evidencia/secretos.json
 """
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
@@ -34,8 +35,14 @@ REGLAS = {
     'url_con_credenciales': re.compile(rb'\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s:/@"\']+:([^\s@"\']{6,})@'),
     'asignacion_generica': re.compile(
         rb'(?i)\b[A-Z0-9_]*(?:password|passwd|secret|token|api[_-]?key|auth[_-]?key)[A-Z0-9_]*'
-        rb'["\']?\s*[:=]\s*["\']([^"\'\s$<>{}]{12,})["\']'),
+        rb'["\']?\s*[:=]\s*["\']([^"\'\s<>{}]{8,})["\']'),
 }
+# Asignación sin comillas (YAML, .env, INI): solo en archivos de configuración, porque en código
+# `password: z.string()` sería un falso positivo.
+ASIGNACION_SIN_COMILLAS = re.compile(
+    rb'(?im)^\s*[A-Z0-9_\-]*(?:password|passwd|secret|token|api[_-]?key|auth[_-]?key)[A-Z0-9_\-]*'
+    rb'\s*[:=]\s*([^\s"\'#<>{}$]{8,})\s*$')
+ARCHIVO_CONFIGURACION = re.compile(r'(\.ya?ml|\.env[^/]*|\.ini|\.toml|\.properties|\.cfg)$')
 
 # Archivos de entorno que nunca deberían versionarse (salvo plantillas).
 ENV_PROHIBIDO = re.compile(r'(^|/)\.env(\.[^/]*)?$')
@@ -44,7 +51,11 @@ ENV_PLANTILLA = re.compile(r'\.(example|sample|template)$')
 # Clasificación de hallazgos. Un hallazgo solo deja de contar como secreto expuesto si cae en
 # una de estas categorías, que se reportan por separado.
 CONTENIDO_TERCEROS = re.compile(r'^datos/bronce/')
-MARCA_PRUEBA = re.compile(rb'(?i)(prueba|e2e|test|fake|ficticio|dummy|example|ejemplo|changeme|xxxx)')
+# Palabra completa: «latest» o «attestation» no cuentan como «test».
+MARCA_PRUEBA = re.compile(
+    rb'(?i)(?<![a-z])(pruebas?|e2e|tests?|fake|ficticio|dummy|example|ejemplo|changeme|xxxx+)(?![a-z])')
+# La marca en la línea (no en el valor) solo cuenta dentro de archivos de prueba.
+ARCHIVO_PRUEBA = re.compile(r'(^|/)(tests?|e2e)/|\.(test|spec)\.[a-z]+$|(^|/)playwright[^/]*\.config\.[a-z]+$')
 CODIGO_LOCAL_DEPENDENCIAS = re.compile(r'(^|/)(node_modules|\.venv)/')
 
 
@@ -53,15 +64,25 @@ def _git(*args, entrada=None):
 
 
 def blobs():
-    """Pares (sha del blob, ruta) únicos alcanzables desde cualquier referencia."""
+    """Pares (sha del blob, rutas) únicos alcanzables desde cualquier referencia.
+
+    `git rev-list --objects` da una ruta por objeto; para no perder las demás rutas de un mismo
+    blob se agregan las de `git log --all --raw`.
+    """
     vistos = {}
     for linea in _git('rev-list', '--all', '--objects').decode('utf-8', 'replace').splitlines():
         partes = linea.split(' ', 1)
         if len(partes) == 2 and partes[1]:
-            vistos.setdefault(partes[0], partes[1])
+            vistos.setdefault(partes[0], set()).add(partes[1])
+    crudo = _git('log', '--all', '--raw', '--no-abbrev', '--format=', '-z').decode('utf-8', 'replace').split('\0')
+    for i, campo in enumerate(crudo[:-1]):
+        if campo.startswith(':') and len(campo.split()) >= 4:
+            sha = campo.split()[3]
+            if sha in vistos:
+                vistos[sha].add(crudo[i + 1])
     tipos = _git('cat-file', '--batch-check=%(objectname) %(objecttype)',
                  entrada='\n'.join(vistos).encode()).decode().splitlines()
-    return [(sha, vistos[sha]) for sha, tipo in (t.split() for t in tipos) if tipo == 'blob']
+    return [(sha, tuple(sorted(vistos[sha]))) for sha, tipo in (t.split() for t in tipos) if tipo == 'blob']
 
 
 def leer_blobs(lista):
@@ -83,12 +104,13 @@ def leer_blobs(lista):
         proceso.wait()
 
 
-def clasificar(ruta, valor, contexto):
-    if CONTENIDO_TERCEROS.search(ruta):
+def clasificar(rutas, valor, contexto):
+    """Clasifica un hallazgo. Las excepciones exigen que todas las rutas del blob califiquen."""
+    if all(CONTENIDO_TERCEROS.search(r) for r in rutas):
         return 'contenido_de_terceros_capturado'
-    if CODIGO_LOCAL_DEPENDENCIAS.search(ruta):
+    if all(CODIGO_LOCAL_DEPENDENCIAS.search(r) for r in rutas):
         return 'dependencia_de_terceros'
-    if MARCA_PRUEBA.search(valor) or MARCA_PRUEBA.search(contexto):
+    if MARCA_PRUEBA.search(valor) or (all(ARCHIVO_PRUEBA.search(r) for r in rutas) and MARCA_PRUEBA.search(contexto)):
         return 'valor_de_prueba_declarado'
     return 'secreto_expuesto'
 
@@ -101,21 +123,26 @@ def primer_commit(sha_blob):
 def escanear():
     lista = blobs()
     hallazgos, bytes_leidos = [], 0
-    for sha, ruta, contenido in leer_blobs(lista):
+    for sha, rutas, contenido in leer_blobs(lista):
         bytes_leidos += len(contenido)
-        if ENV_PROHIBIDO.search(ruta) and not ENV_PLANTILLA.search(ruta):
-            hallazgos.append({'regla': 'archivo_env_versionado', 'archivo': ruta, 'blob': sha,
-                              'huella_valor': '', 'clasificacion': 'secreto_expuesto'})
-        for regla, patron in REGLAS.items():
+        ruta = rutas[0]
+        for r in rutas:
+            if ENV_PROHIBIDO.search(r) and not ENV_PLANTILLA.search(r):
+                hallazgos.append({'regla': 'archivo_env_versionado', 'archivo': r, 'blob': sha,
+                                  'huella_valor': '', 'clasificacion': 'secreto_expuesto'})
+        reglas = dict(REGLAS)
+        if any(ARCHIVO_CONFIGURACION.search(r) for r in rutas):
+            reglas['asignacion_sin_comillas'] = ASIGNACION_SIN_COMILLAS
+        for regla, patron in reglas.items():
             for m in patron.finditer(contenido):
                 valor = m.group(1) if m.groups() else m.group(0)
                 inicio = contenido.rfind(b'\n', 0, m.start()) + 1
                 fin = contenido.find(b'\n', m.end())
                 contexto = contenido[inicio:fin if fin != -1 else len(contenido)][:400]
                 hallazgos.append({
-                    'regla': regla, 'archivo': ruta, 'blob': sha,
+                    'regla': regla, 'archivo': ruta, 'otras_rutas': list(rutas[1:]), 'blob': sha,
                     'huella_valor': hashlib.sha256(valor).hexdigest()[:8],
-                    'clasificacion': clasificar(ruta, valor, contexto),
+                    'clasificacion': clasificar(rutas, valor, contexto),
                 })
     # Un mismo valor en el mismo archivo cuenta una vez.
     unicos = {}
@@ -132,9 +159,10 @@ def escanear():
         'herramienta': 'scripts/escanear_secretos.py (patrones estilo gitleaks)',
         'alcance': 'todos los blobs alcanzables desde git rev-list --all',
         'commit_escaneado': _git('rev-parse', 'HEAD').decode().strip(),
+        'fecha_utc': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'blobs_revisados': len(lista),
         'bytes_revisados': bytes_leidos,
-        'reglas': sorted(REGLAS) + ['archivo_env_versionado'],
+        'reglas': sorted(REGLAS) + ['asignacion_sin_comillas', 'archivo_env_versionado'],
         'hallazgos_por_clasificacion': por_clase,
         'secretos_expuestos': por_clase.get('secreto_expuesto', 0),
         'hallazgos': hallazgos,
@@ -149,7 +177,7 @@ def principal(argv=None):
     texto = json.dumps(resultado, ensure_ascii=False, indent=2) + '\n'
     if args.salida:
         args.salida.parent.mkdir(parents=True, exist_ok=True)
-        args.salida.write_text(texto, encoding='utf-8')
+        args.salida.write_text(texto, encoding='utf-8', newline='\n')
     print(f"blobs: {resultado['blobs_revisados']}; hallazgos: {resultado['hallazgos_por_clasificacion']}; "
           f"secretos expuestos: {resultado['secretos_expuestos']}")
     return 1 if resultado['secretos_expuestos'] else 0

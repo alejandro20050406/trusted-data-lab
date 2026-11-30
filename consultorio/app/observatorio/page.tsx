@@ -5,6 +5,8 @@ import { escala, limites, mapaPca, marcas, porcentaje, trazoForma } from "@/lib/
 
 export const metadata: Metadata = { title: "Mapa de tiendas · Observatorio" };
 
+const URL_MATRIZ =
+  "https://github.com/alejandro20050406/trusted-data-lab/blob/main/docs/E3/multivariado/matriz_multivariada.csv";
 const ANCHO = 720;
 const ALTO = 520;
 const MARGEN = { arriba: 16, derecha: 16, abajo: 56, izquierda: 56 };
@@ -35,6 +37,15 @@ export default function MapaObservatorio() {
   const masBarata = ordenados[0];
   const masCara = ordenados[ordenados.length - 1];
   const menor = [...grupos].sort((a, b) => a.n - b.n)[0];
+  const permutaciones = manova.permutaciones.toLocaleString("es-MX");
+  const pTexto = manova.p_permutacion.toFixed(3);
+  const ningunaMayor = manova.p_permutacion <= 1 / (manova.permutaciones + 1) + 1e-9;
+  const textoPrueba =
+    manova.p_permutacion >= 0.05
+      ? `Con una prueba MANOVA por permutación (${permutaciones} repeticiones, p = ${pTexto}) no hay evidencia de que las tiendas difieran.`
+      : ningunaMayor
+        ? `Las diferencias entre las tres tiendas son estadísticamente claras: en una prueba MANOVA con ${permutaciones} permutaciones al azar, ninguna dio una diferencia tan grande como la real (p = ${pTexto}).`
+        : `Las diferencias entre las tres tiendas son estadísticamente significativas (MANOVA por permutación, ${permutaciones} repeticiones, p = ${pTexto}).`;
   const descripcion =
     `Gráfica de dispersión con ${puntos.length.toLocaleString("es-MX")} productos. ` +
     `Eje horizontal: ${cp1.nombre}; eje vertical: ${cp2.nombre}. ` +
@@ -63,13 +74,11 @@ export default function MapaObservatorio() {
           </li>
           <li>
             <strong>Hacia arriba</strong> están los productos cuyo nombre detalla marca, medida, tono o presentación (
-            {cp2.nombre.toLowerCase()}). No tiene relación con el precio.
+            {cp2.nombre.toLowerCase()}). Este eje es independiente del eje de precio.
           </li>
           <li>
             {masBarata.nombre} concentra los precios más bajos (mediana {pesos(masBarata.precio_mediano)}) y {masCara.nombre}{" "}
-            los más altos (mediana {pesos(masCara.precio_mediano)}). Las diferencias entre las tres tiendas son
-            estadísticamente claras: en una prueba MANOVA con {manova.permutaciones.toLocaleString("es-MX")} permutaciones al azar,
-            ninguna dio una diferencia tan grande como la real (p = {manova.p_permutacion.toFixed(3)}).
+            los más altos (mediana {pesos(masCara.precio_mediano)}). {textoPrueba}
           </li>
         </ul>
         <Estado
@@ -131,7 +140,7 @@ export default function MapaObservatorio() {
               {puntos.map((p, i) => {
                 const g = porGrupo.get(p.g)!;
                 return (
-                  <path key={i} d={trazoForma(g.forma, x(p.x), y(p.y), 2.6)} fill={g.color} fillOpacity={0.55}>
+                  <path key={i} d={trazoForma(g.forma, x(p.x), y(p.y), 2.6)} fill={g.color} fillOpacity={0.8}>
                     <title>{`${p.n} · ${pesos(p.p)} · ${p.g}`}</title>
                   </path>
                 );
@@ -166,8 +175,13 @@ export default function MapaObservatorio() {
           </svg>
         </div>
         <figcaption className="text-sm text-muted-foreground">
-          Cada figura pequeña es un producto; la figura grande con borde es el centro de cada tienda. Pasa el cursor sobre un
-          punto para ver el producto y su precio.
+          Cada figura pequeña es un producto; la figura grande con borde es el centro de cada tienda. En computadora, pasa el
+          cursor sobre un punto para ver el producto y su precio. La lista completa, con nombre, tienda, precio y las cinco
+          variables del análisis, está en{" "}
+          <a href={URL_MATRIZ} className="text-primary underline">
+            el archivo de datos del análisis (CSV)
+          </a>
+          .
         </figcaption>
       </figure>
 

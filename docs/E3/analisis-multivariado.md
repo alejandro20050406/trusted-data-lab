@@ -80,7 +80,7 @@ Con el criterio de Kaiser (valor propio mayor que 1) se retienen 2 componentes; 
 | Dígitos en el nombre | 0.11 | 0.85 | 0.14 |
 
 - **CP1 · Índice de precio relativo.** Cargan fuerte el precio (0.95) y el precio frente a su categoría (0.98). Un valor alto indica una ficha cara en términos absolutos y también para su tipo de producto.
-- **CP2 · Especificidad de la ficha.** Cargan las palabras (0.83) y los dígitos del nombre (0.85). Un valor alto indica una ficha que escribe marca, medida, tono o presentación; no dice nada del precio.
+- **CP2 · Especificidad de la ficha.** Cargan las palabras (0.83) y los dígitos del nombre (0.85). Un valor alto indica una ficha que escribe marca, medida, tono o presentación. El precio carga poco en este componente (-0.20), y sus puntajes no están correlacionados con los de CP1 (los componentes son ortogonales); eso no significa que el detalle de la ficha no tenga ninguna relación con el precio.
 - **CP3 · Amplitud del surtido.** Lo forma casi solo el surtido (0.96): cuántas alternativas de la misma categoría ofrece la tienda.
 - CP4 y CP5 no se nombran: juntos explican 10.8% y sus cargas solo separan variables ya cubiertas.
 
@@ -104,7 +104,7 @@ Hipótesis nula: el vector de medias de las 5 variables es el mismo en las tres 
 
 | Supuesto | Resultado | Veredicto |
 | --- | --- | --- |
-| Normalidad multivariada | Mardia rechaza en conjunto y en cada tienda (sección anterior) | No se cumple |
+| Normalidad multivariada | Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda. | No se cumple |
 | Homogeneidad de matrices de covarianza | M de Box = 419.1, χ² = 410.2, 30 gl, p < 0.0001 | No se cumple |
 | Tamaño de grupo | Del Caribe 791, Goldentist 46, Q Narvarte 1,250; todos mayores que p = 5 | Se cumple, pero muy desbalanceado |
 | Independencia | Cada ficha es una URL distinta; fichas de la misma tienda comparten políticas de precio | Parcial |
@@ -119,7 +119,9 @@ La M de Box es sensible a la falta de normalidad y con n grande rechaza diferenc
 | Goldentist | 46 | $3,490.00 | 2.12 | -0.64 | -1.20 |
 | Q Narvarte | 1,250 | $149.25 | -0.60 | 0.09 | 0.06 |
 
-Ordenadas por su centro en CP1 (precio), de más barata a más cara: Q Narvarte, Del Caribe, Goldentist. La distancia entre centros es mayor en CP1 (rango 2.73) que en CP2 (rango 0.73): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de Goldentist, la tienda con menos alternativas por categoría. Goldentist tiene 46 fichas y su centro es el menos preciso.
+Ordenadas por su centro en CP1 (precio), de más barata a más cara: Q Narvarte, Del Caribe, Goldentist. La distancia entre centros es mayor en CP1 (rango 2.73) que en CP2 (rango 0.73): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de Goldentist; esto no es un hallazgo independiente, porque `log_surtido` cuenta fichas por tienda y categoría y una tienda con catálogo chico tiene surtido bajo por construcción. Goldentist tiene 46 fichas y su centro es el menos preciso.
+
+**Sensibilidad sin `log_surtido`.** Como esa variable depende de la tienda por construcción y toma el mismo valor en todas las fichas de una celda, el MANOVA se repitió con las otras 4 variables: Wilks = 0.7059 (F = 98.97, p < 0.0001), Pillai = 0.2959 (F = 90.39, p < 0.0001) y Pillai por permutación p = 0.0010. La conclusión de que las tiendas difieren se mantiene sin esa variable.
 
 ### Por qué no es lo mismo que correr varios ANOVA separados
 
@@ -148,6 +150,7 @@ El mapa está publicado en el tablero público del consultorio, en la ruta `/obs
 - No se verificó que productos de tiendas distintas sean equivalentes; las tiendas no comparten ningún nombre de producto idéntico.
 - No hay normalidad multivariada ni homogeneidad de covarianzas; los valores p paramétricos son orientativos y la conclusión se apoya en la permutación.
 - Goldentist tiene 46 fichas; su centro y su covarianza son poco precisos.
+- `log_surtido` se asigna por celda tienda × categoría: depende de la tienda por construcción y las fichas de una misma celda comparten valor. Por eso se reporta el MANOVA sin esa variable.
 - Los precios son observaciones de un día, no cotizaciones, y no incluyen envío.
 
 ## Reproducción

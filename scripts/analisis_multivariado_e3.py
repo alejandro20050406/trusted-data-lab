@@ -31,12 +31,12 @@ SALIDA = RAIZ / 'docs' / 'E3' / 'multivariado'
 DOCUMENTO = RAIZ / 'docs' / 'E3' / 'analisis-multivariado.md'
 TABLERO = RAIZ / 'consultorio' / 'lib' / 'observatorio' / 'mapa-pca.json'
 
-# Paleta categórica validada (tres primeros espacios, válidos para dispersión con todos los pares)
+# Paleta categórica validada con todos los pares (validate_palette.js, modo claro), cada color con contraste >= 3:1 sobre blanco
 # y forma distinta por grupo para no depender solo del color.
 ESTILO_GRUPO = {
     'Q Narvarte': {'color': '#2a78d6', 'marcador': 'o', 'forma': 'circulo'},
-    'Del Caribe': {'color': '#eb6834', 'marcador': 's', 'forma': 'cuadrado'},
-    'Goldentist': {'color': '#1baf7a', 'marcador': '^', 'forma': 'triangulo'},
+    'Del Caribe': {'color': '#d4561f', 'marcador': 's', 'forma': 'cuadrado'},
+    'Goldentist': {'color': '#14875e', 'marcador': '^', 'forma': 'triangulo'},
 }
 ETIQUETA_VARIABLE = {
     'log_precio': 'Precio (log10)',
@@ -127,7 +127,7 @@ def _dispersion_por_grupo(ax, puntos):
     for grupo, estilo in ESTILO_GRUPO.items():
         sub = puntos[puntos['grupo'] == grupo]
         ax.scatter(sub['CP1'], sub['CP2'], s=14 if grupo == 'Goldentist' else 7,
-                   marker=estilo['marcador'], color=estilo['color'], alpha=0.55, linewidths=0,
+                   marker=estilo['marcador'], color=estilo['color'], alpha=0.7, linewidths=0,
                    label=f'{grupo} (n = {len(sub):,})')
 
 
@@ -207,13 +207,21 @@ def analizar(entrada=ENTRADA):
     caja = mv.box_m(x, matriz['grupo'])
     resultado_manova = mv.manova(matriz, mv.VARIABLES)
     permutacion = mv.pillai_permutacion(x, matriz['grupo'].to_numpy())
+    # Sensibilidad: log_surtido es un conteo por tienda y categoría, así que depende de la tienda
+    # por construcción. Se repite el MANOVA sin esa variable.
+    sin_surtido = [v for v in mv.VARIABLES if v != 'log_surtido']
+    sensibilidad = {
+        'variables': sin_surtido,
+        'manova': mv.manova(matriz, sin_surtido),
+        'permutacion': mv.pillai_permutacion(matriz[sin_surtido].to_numpy(), matriz['grupo'].to_numpy()),
+    }
     anovas = mv.anovas_separados(matriz, mv.VARIABLES)
     return {
         'oro': oro, 'matriz': matriz, 'excluidas': excluidas, 'cov': cov, 'corr': corr,
         'normalidad': normalidad, 'normalidad_grupos': normalidad_grupos, 'd2': d2, 'teoricos': teoricos,
         'cargas': cargas, 'varianza': varianza, 'nombres': nombres, 'puntos': puntos,
         'centroides': centroides, 'box_m': caja, 'manova': resultado_manova,
-        'permutacion': permutacion, 'anovas': anovas,
+        'permutacion': permutacion, 'anovas': anovas, 'sensibilidad': sensibilidad,
     }
 
 
@@ -258,6 +266,7 @@ def resumen_json(r, fecha_corte):
         'pca_nombres': r['nombres'],
         'manova': m,
         'pillai_permutacion': r['permutacion'],
+        'sensibilidad_sin_log_surtido': r['sensibilidad'],
         'anovas_separados': r['anovas'].to_dict(orient='records'),
         'centroides': r['centroides'].round(6).to_dict(orient='index'),
     }
@@ -294,7 +303,7 @@ def escribir_tablero(r, fecha_corte):
         ],
     }
     TABLERO.parent.mkdir(parents=True, exist_ok=True)
-    TABLERO.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    TABLERO.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 def escribir_documento(r, fecha_corte, comando):
@@ -316,7 +325,19 @@ def escribir_documento(r, fecha_corte, comando):
     medianas = matriz.groupby('grupo')['precio'].median()
     significativos = int((anovas['p'] < 0.05).sum())
     normal_ok = n['asimetria_p'] >= 0.05 and n['curtosis_p'] >= 0.05
+    grupos_normales = [g for g, res in r['normalidad_grupos'].items()
+                       if res['asimetria_p'] >= 0.05 and res['curtosis_p'] >= 0.05]
+    if normal_ok:
+        lectura_normal = 'Los datos son compatibles con normalidad multivariada.'
+    elif not grupos_normales:
+        lectura_normal = 'Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda.'
+    else:
+        lectura_normal = ('Se rechaza la normalidad multivariada en conjunto; dentro de '
+                          + ', '.join(grupos_normales) + ' no se rechaza.')
+    veredicto_normal = 'Se cumple' if normal_ok and len(grupos_normales) == len(r['normalidad_grupos']) else 'No se cumple'
     caja_ok = caja['p'] is not None and caja['p'] >= 0.05
+    sens = r['sensibilidad']
+    menor_tienda = matriz['grupo'].value_counts().idxmin()
 
     def tabla(df, decimales=3):
         cab = '| ' + ' | '.join([''] + list(df.columns)) + ' |'
@@ -391,7 +412,7 @@ Prueba de Mardia ([`src/multivariado_e3.py`](../../src/multivariado_e3.py)), con
 
 ![Q-Q de distancias de Mahalanobis](multivariado/qq_mahalanobis.png)
 
-**Interpretación.** {'Los datos son compatibles con normalidad multivariada.' if normal_ok else 'Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda.'} En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior: hay fichas mucho más alejadas del centro de lo que predice una normal de {k} dimensiones. Era previsible: dos variables son conteos discretos y los precios incluyen extremos ({baratos} fichas con precio menor a 10 MXN y un máximo de ${precios.max():,.0f}). **Consecuencia para el MANOVA:** los valores p de Wilks y Pillai suponen normalidad, así que no se toman al pie de la letra. Se reporta además un valor p por permutación de la traza de Pillai, que no supone normalidad, y se da más peso a Pillai, el estadístico más robusto cuando fallan los supuestos.
+**Interpretación.** {lectura_normal} En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior: hay fichas mucho más alejadas del centro de lo que predice una normal de {k} dimensiones. Era previsible: dos variables son conteos discretos y los precios incluyen extremos ({baratos} fichas con precio menor a 10 MXN y un máximo de ${precios.max():,.0f}). **Consecuencia para el MANOVA:** los valores p de Wilks y Pillai suponen normalidad, así que no se toman al pie de la letra. Se reporta además un valor p por permutación de la traza de Pillai, que no supone normalidad, y se da más peso a Pillai, el estadístico más robusto cuando fallan los supuestos.
 
 ## Componentes principales
 
@@ -406,7 +427,7 @@ Con el criterio de Kaiser (valor propio mayor que 1) se retienen {int((var['valo
 {tabla(cargas_tabla, 2)}
 
 - **CP1 · {nombres['CP1']}.** Cargan fuerte el precio ({cargas.loc['log_precio', 'CP1']:.2f}) y el precio frente a su categoría ({cargas.loc['desv_categoria', 'CP1']:.2f}). Un valor alto indica una ficha cara en términos absolutos y también para su tipo de producto.
-- **CP2 · {nombres['CP2']}.** Cargan las palabras ({cargas.loc['palabras_nombre', 'CP2']:.2f}) y los dígitos del nombre ({cargas.loc['digitos_nombre', 'CP2']:.2f}). Un valor alto indica una ficha que escribe marca, medida, tono o presentación; no dice nada del precio.
+- **CP2 · {nombres['CP2']}.** Cargan las palabras ({cargas.loc['palabras_nombre', 'CP2']:.2f}) y los dígitos del nombre ({cargas.loc['digitos_nombre', 'CP2']:.2f}). Un valor alto indica una ficha que escribe marca, medida, tono o presentación. El precio carga poco en este componente ({cargas.loc['log_precio', 'CP2']:.2f}), y sus puntajes no están correlacionados con los de CP1 (los componentes son ortogonales); eso no significa que el detalle de la ficha no tenga ninguna relación con el precio.
 - **CP3 · {nombres['CP3']}.** Lo forma casi solo el surtido ({cargas.loc['log_surtido', 'CP3']:.2f}): cuántas alternativas de la misma categoría ofrece la tienda.
 - CP4 y CP5 no se nombran: juntos explican {1 - var.loc[2, 'varianza_acumulada']:.1%} y sus cargas solo separan variables ya cubiertas.
 
@@ -430,7 +451,7 @@ Hipótesis nula: el vector de medias de las {k} variables es el mismo en las tre
 
 | Supuesto | Resultado | Veredicto |
 | --- | --- | --- |
-| Normalidad multivariada | Mardia rechaza en conjunto y en cada tienda (sección anterior) | No se cumple |
+| Normalidad multivariada | {lectura_normal} | {veredicto_normal} |
 | Homogeneidad de matrices de covarianza | M de Box = {_fmt(caja['M'], 1)}, χ² = {_fmt(caja['chi2'], 1)}, {caja['gl']:.0f} gl, {_p(caja['p'])} | {'Se cumple' if caja_ok else 'No se cumple'} |
 | Tamaño de grupo | {', '.join(f'{g} {tiendas[g]:,}' for g in tiendas.index)}; todos mayores que p = {k} | Se cumple, pero muy desbalanceado |
 | Independencia | Cada ficha es una URL distinta; fichas de la misma tienda comparten políticas de precio | Parcial |
@@ -443,7 +464,9 @@ La M de Box es sensible a la falta de normalidad y con n grande rechaza diferenc
 | --- | --- | --- | --- | --- | --- |
 {tiendas_filas}
 
-Ordenadas por su centro en CP1 (precio), de más barata a más cara: {orden_precio}. La distancia entre centros es mayor en CP1 (rango {rango_cp1:.2f}) que en CP2 (rango {rango_cp2:.2f}): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de {min_cp3}, la tienda con menos alternativas por categoría. Goldentist tiene {tiendas['Goldentist']} fichas y su centro es el menos preciso.
+Ordenadas por su centro en CP1 (precio), de más barata a más cara: {orden_precio}. La distancia entre centros es mayor en CP1 (rango {rango_cp1:.2f}) que en CP2 (rango {rango_cp2:.2f}): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de {min_cp3}; esto no es un hallazgo independiente, porque `log_surtido` cuenta fichas por tienda y categoría y una tienda con catálogo chico tiene surtido bajo por construcción. {menor_tienda} tiene {tiendas[menor_tienda]} fichas y su centro es el menos preciso.
+
+**Sensibilidad sin `log_surtido`.** Como esa variable depende de la tienda por construcción y toma el mismo valor en todas las fichas de una celda, el MANOVA se repitió con las otras {len(sens['variables'])} variables: Wilks = {sens['manova']['wilks']['valor']:.4f} (F = {sens['manova']['wilks']['F']:.2f}, {_p(sens['manova']['wilks']['p'])}), Pillai = {sens['manova']['pillai']['valor']:.4f} (F = {sens['manova']['pillai']['F']:.2f}, {_p(sens['manova']['pillai']['p'])}) y Pillai por permutación p = {sens['permutacion']['p']:.4f}. {'La conclusión de que las tiendas difieren se mantiene sin esa variable.' if sens['permutacion']['p'] < 0.05 else 'Sin esa variable la diferencia entre tiendas deja de ser significativa: la conclusión depende del tamaño de catálogo.'}
 
 ### Por qué no es lo mismo que correr varios ANOVA separados
 
@@ -459,7 +482,7 @@ Con {k} ANOVA separados, cada uno a α = 0.05, la probabilidad de al menos un fa
 
 El mapa está publicado en el tablero público del consultorio, en la ruta `/observatorio` ([`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx)), con los datos de [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json) que genera este script.
 
-**Interpretación para el cliente.** Cada punto es un producto de una de tres tiendas en línea. Hacia la derecha están los productos más caros, en pesos y frente a otros de su tipo; hacia arriba, los que describen mejor marca, medida o presentación en su nombre. Q Narvarte concentra los productos de menor precio (mediana ${medianas['Q Narvarte']:,.2f}) y Goldentist los de mayor precio (mediana ${medianas['Goldentist']:,.2f}), pero las nubes se traslapan: en cualquier tienda hay productos caros y baratos, y comparar un producto concreto exige revisar marca y presentación. Los dos ejes resumen {var.loc[1, 'varianza_acumulada']:.0%} de la información de las cinco variables; el resto queda fuera del mapa.
+**Interpretación para el cliente.** Cada punto es un producto de una de tres tiendas en línea. Hacia la derecha están los productos más caros, en pesos y frente a otros de su tipo; hacia arriba, los que describen mejor marca, medida o presentación en su nombre. {cent['CP1'].idxmin()} concentra los productos de menor precio (mediana ${medianas[cent['CP1'].idxmin()]:,.2f}) y {cent['CP1'].idxmax()} los de mayor precio (mediana ${medianas[cent['CP1'].idxmax()]:,.2f}), pero las nubes se traslapan: en cualquier tienda hay productos caros y baratos, y comparar un producto concreto exige revisar marca y presentación. Los dos ejes resumen {var.loc[1, 'varianza_acumulada']:.0%} de la información de las cinco variables; el resto queda fuera del mapa.
 
 ## Limitaciones
 
@@ -467,7 +490,8 @@ El mapa está publicado en el tablero público del consultorio, en la ruta `/obs
 - Las categorías son heurísticas por texto; {int((matriz['categoria'] == 'sin_clasificar').sum()):,} de {len(matriz):,} fichas son `sin_clasificar`, y para ellas «precio frente a su categoría» compara contra un conjunto heterogéneo.
 - No se verificó que productos de tiendas distintas sean equivalentes; las tiendas no comparten ningún nombre de producto idéntico.
 - No hay normalidad multivariada ni homogeneidad de covarianzas; los valores p paramétricos son orientativos y la conclusión se apoya en la permutación.
-- Goldentist tiene {tiendas['Goldentist']} fichas; su centro y su covarianza son poco precisos.
+- {menor_tienda} tiene {tiendas[menor_tienda]} fichas; su centro y su covarianza son poco precisos.
+- `log_surtido` se asigna por celda tienda × categoría: depende de la tienda por construcción y las fichas de una misma celda comparten valor. Por eso se reporta el MANOVA sin esa variable.
 - Los precios son observaciones de un día, no cotizaciones, y no incluyen envío.
 
 ## Reproducción
@@ -484,7 +508,7 @@ Regenera este documento, las tablas y figuras de [`multivariado/`](multivariado/
 
 Claude Code escribió el módulo, el script, las pruebas y la primera versión de este texto a partir de la salida del script. La elección de la unidad de análisis y de los grupos la decidió el equipo; la revisión de la interpretación es del equipo.
 """
-    DOCUMENTO.write_text(texto, encoding='utf-8')
+    DOCUMENTO.write_text(texto, encoding='utf-8', newline='\n')
 
 
 def principal(argv=None):
@@ -498,7 +522,7 @@ def principal(argv=None):
     escribir_figuras(r)
     (SALIDA / 'resultados.json').write_text(
         json.dumps(resumen_json(r, fecha_corte), ensure_ascii=False, indent=2, default=float) + '\n',
-        encoding='utf-8')
+        encoding='utf-8', newline='\n')
     escribir_tablero(r, fecha_corte)
     escribir_documento(r, fecha_corte, 'python -m scripts.analisis_multivariado_e3')
     print(f"{len(r['matriz'])} unidades; Pillai {r['manova']['pillai']['valor']:.4f}; "

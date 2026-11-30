@@ -109,7 +109,7 @@ def _num(v, decimales=0):
 
 
 def narrativa(resultado):
-    """Párrafos de tendencia escritos a partir de los conteos, no a mano."""
+    """Una línea por etapa con los conteos calculados, más una lectura fija que el equipo revisa contra ellos."""
     t, d, c = resultado['tiempo'], resultado['defectos'], resultado['commits']
 
     def suma(tabla, etapa_, campo=None):
@@ -218,7 +218,7 @@ Con eso se calcula: exactitud de estimación = minutos reales / estimados por ta
 Claude Code escribió el script que calcula estas tablas y la redacción. Los registros son de cada integrante; las conclusiones las revisa el equipo.
 """
     DOCUMENTO.parent.mkdir(parents=True, exist_ok=True)
-    DOCUMENTO.write_text(texto, encoding='utf-8')
+    DOCUMENTO.write_text(texto, encoding='utf-8', newline='\n')
     serializable = {
         'tiempo': {f'{p}|{e}': v for (p, e), v in resultado['tiempo'].items()},
         'defectos': {f'{p}|{e}': {k: v for k, v in d.items() if k != 'archivos'} for (p, e), d in resultado['defectos'].items()},
@@ -226,7 +226,7 @@ Claude Code escribió el script que calcula estas tablas y la redacción. Los re
         'calidad_registro': resultado['calidad_registro'],
     }
     EVIDENCIA.parent.mkdir(parents=True, exist_ok=True)
-    EVIDENCIA.write_text(json.dumps(serializable, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    EVIDENCIA.write_text(json.dumps(serializable, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
 
 
 def principal():

@@ -134,6 +134,36 @@
     "semilla": 20261130,
     "p": 0.001
   },
+  "sensibilidad_sin_log_surtido": {
+    "variables": [
+      "log_precio",
+      "desv_categoria",
+      "palabras_nombre",
+      "digitos_nombre"
+    ],
+    "manova": {
+      "wilks": {
+        "valor": 0.7058938929172368,
+        "F": 98.96629511222433,
+        "gl_num": 8.0,
+        "gl_den": 4162.0,
+        "p": 2.543995410793463e-151
+      },
+      "pillai": {
+        "valor": 0.2959240540317222,
+        "F": 90.3882661379804,
+        "gl_num": 8.0,
+        "gl_den": 4164.0,
+        "p": 8.093462342950409e-139
+      }
+    },
+    "permutacion": {
+      "pillai": 0.2959240540317207,
+      "permutaciones": 999,
+      "semilla": 20261130,
+      "p": 0.001
+    }
+  },
   "anovas_separados": [
     {
       "variable": "log_precio",

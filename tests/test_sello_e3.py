@@ -87,6 +87,27 @@ class EscanerSecretos(unittest.TestCase):
         self.assertEqual(codigo, 0)
         self.assertEqual(guardado['secretos_expuestos'], 0)
 
+    def test_marca_de_prueba_es_palabra_completa_y_yaml_sin_comillas(self):
+        clave = 'AKIA' + 'Z9Y8X7W6V5U4T3S2'
+        tmp, raiz = _repo_con({
+            'src/conf.py': f'# usar la version latest\nKEY = "{clave}"  # latest\n',
+            'ci.yml': 'env:\n  DB_PASSWORD: ' + 'Sup3r' + 'Secreto9\n',
+            'src/tipos.ts': 'password: z.string().min(12),\n',
+        })
+        with tmp, mock.patch.object(es, 'RAIZ', raiz):
+            r = es.escanear()
+        clases = {(h['regla'], h['archivo']): h['clasificacion'] for h in r['hallazgos']}
+        self.assertEqual(clases[('aws_access_key', 'src/conf.py')], 'secreto_expuesto')
+        self.assertEqual(clases[('asignacion_sin_comillas', 'ci.yml')], 'secreto_expuesto')
+        self.assertNotIn(('asignacion_sin_comillas', 'src/tipos.ts'), clases)
+
+    def test_blob_compartido_cuenta_todas_sus_rutas(self):
+        clave = 'AKIA' + 'M1N2B3V4C5X6Z7L8'
+        tmp, raiz = _repo_con({'datos/bronce/a.html': clave, 'src/copia.txt': clave})
+        with tmp, mock.patch.object(es, 'RAIZ', raiz):
+            r = es.escanear()
+        self.assertEqual(r['secretos_expuestos'], 1)
+
     def test_url_con_credenciales(self):
         url = 'postgresql://usuario:' + 'Zq81mPx0aa' + '@ep-x.neon.tech/db'
         self.assertTrue(es.REGLAS['url_con_credenciales'].search(url.encode()))
@@ -150,6 +171,18 @@ class MedicionSello(unittest.TestCase):
         self.assertIn('No se solicita el sello como concedido', texto)
         self.assertIn('No verificable', texto)   # auditoría, secretos y reproducibilidad sin medición
         self.assertIn('| Disponibilidad medida de la captura | 95 % en los últimos 14 días | 14 de 14', texto)
+
+
+class Desactualizacion(unittest.TestCase):
+    def test_cambios_desde_ignora_la_evidencia_y_detecta_codigo(self):
+        tmp, raiz = _repo_con({'src/a.py': 'x = 1\n', 'docs/E3/calidad/evidencia/s.json': '{}\n'})
+        with tmp, mock.patch.object(ms, 'RAIZ', raiz):
+            commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=raiz, capture_output=True, text=True).stdout.strip()
+            (raiz / 'docs/E3/calidad/evidencia/s.json').write_text('{"a": 1}\n')
+            self.assertEqual(ms.cambios_desde(commit), [])
+            (raiz / 'src/a.py').write_text('x = 2\n')
+            self.assertEqual(ms.cambios_desde(commit), ['src/a.py'])
+            self.assertTrue(ms.cambios_desde('0' * 40)[0].startswith('commit'))
 
 
 class Reproducibilidad(unittest.TestCase):
