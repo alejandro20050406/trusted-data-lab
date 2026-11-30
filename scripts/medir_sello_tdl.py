@@ -155,11 +155,16 @@ def escribir_documento(m):
          'No se recibió reporte de auditoría externa; no hay hallazgos que contar',
          '[cierre-auditoria.md](calidad/cierre-auditoria.md)', m['fecha'], None)
     if rep:
-        ok = rep.get('completado') and not rep['diferentes']
+        reales = rep.get('diferencias_reales', rep['diferentes'])
+        solo_fecha = rep.get('diferentes_solo_por_fecha_de_publicacion', [])
+        ok = rep.get('completado') and not reales
         medicion = (f"Clon limpio del commit `{rep['commit'][:7]}`: {rep['archivos_iguales']} de "
                     f"{rep['archivos_comparados']} archivos con SHA-256 idéntico")
-        if rep['diferentes']:
-            medicion += '; distintos: ' + ', '.join(f'`{d}`' for d in rep['diferentes'])
+        if solo_fecha:
+            medicion += ('; ' + ', '.join(f'`{d}`' for d in solo_fecha)
+                         + ' solo difieren en la fecha de publicación (`created`)')
+        if reales:
+            medicion += '; con diferencias de contenido: ' + ', '.join(f'`{d}`' for d in reales)
         if not rep.get('completado'):
             medicion += f"; no terminó: {rep.get('error')}"
         fila('Reproducibilidad', 'Un tercero clona y obtiene los mismos resultados', medicion,

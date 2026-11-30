@@ -18,6 +18,7 @@ import datetime as dt
 import hashlib
 import json
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,14 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 ANALISIS = ['docs/E3/analisis-multivariado.md', 'consultorio/lib/observatorio/mapa-pca.json']
+# Rutas de la carpeta temporal en cualquiera de sus formas (larga, corta 8.3, con / o \).
+RUTA_TEMPORAL = re.compile(r'[A-Za-z]:[\\/][^\s"\']*?tdl-repro-[A-Za-z0-9_]+')
+RUTA_USUARIO = re.compile(r'[A-Za-z]:[\\/]Users[\\/][^\\/\s"\']+', re.IGNORECASE)
+
+
+def limpiar(texto):
+    """Sustituye rutas temporales y de usuario para no guardar datos personales."""
+    return RUTA_USUARIO.sub('<usuario>', RUTA_TEMPORAL.sub('<temporal>', texto))
 
 
 def _sha(ruta):
@@ -37,23 +46,42 @@ def _correr(pasos, comando, cwd, python=None):
     inicio = time.monotonic()
     proceso = subprocess.run(comando, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace')
     pasos.append({
-        'comando': ' '.join(['python' if python and c == python else c for c in map(str, comando)]),
+        'comando': limpiar(' '.join(['python' if python and c == python else c for c in map(str, comando)])),
         'codigo_salida': proceso.returncode,
         'segundos': round(time.monotonic() - inicio, 1),
-        'ultimas_lineas': [linea.replace(str(cwd), '<temporal>') for linea in
-                           (proceso.stdout + proceso.stderr).strip().splitlines()[-3:]],
+        'ultimas_lineas': [limpiar(linea) for linea in (proceso.stdout + proceso.stderr).strip().splitlines()[-3:]],
     })
     if proceso.returncode != 0:
         raise RuntimeError(f'falló: {pasos[-1]["comando"]}')
+
+
+def _sin_marca_de_tiempo(nombre, ruta):
+    """Contenido comparable de los dos archivos que llevan la fecha de publicación.
+
+    `datapackage.json` guarda en `created` el momento en que se publicó; `SHA256SUMS.txt`
+    incluye la huella de ese archivo. Se comparan sin ese campo y sin esa línea.
+    """
+    if nombre == 'datapackage.json':
+        datos = json.loads(Path(ruta).read_text(encoding='utf-8'))
+        datos.pop('created', None)
+        return json.dumps(datos, sort_keys=True)
+    if nombre == 'SHA256SUMS.txt':
+        lineas = Path(ruta).read_text(encoding='utf-8').splitlines()
+        return '\n'.join(linea for linea in lineas if 'datapackage.json' not in linea)
+    return None
 
 
 def comparar(original, reproducido, nombres):
     filas = []
     for nombre in nombres:
         a, b = Path(original) / nombre, Path(reproducido) / nombre
-        filas.append({'archivo': nombre, 'sha256_versionado': _sha(a) if a.exists() else None,
-                      'sha256_reproducido': _sha(b) if b.exists() else None})
-        filas[-1]['igual'] = filas[-1]['sha256_versionado'] == filas[-1]['sha256_reproducido']
+        fila = {'archivo': nombre, 'sha256_versionado': _sha(a) if a.exists() else None,
+                'sha256_reproducido': _sha(b) if b.exists() else None}
+        fila['igual'] = fila['sha256_versionado'] is not None and fila['sha256_versionado'] == fila['sha256_reproducido']
+        if not fila['igual'] and a.exists() and b.exists() and _sin_marca_de_tiempo(Path(nombre).name, a) is not None:
+            fila['igual_sin_fecha_de_publicacion'] = (
+                _sin_marca_de_tiempo(Path(nombre).name, a) == _sin_marca_de_tiempo(Path(nombre).name, b))
+        filas.append(fila)
     return filas
 
 
@@ -100,6 +128,10 @@ def verificar():
     resultado['archivos_comparados'] = len(todos)
     resultado['archivos_iguales'] = sum(f['igual'] for f in todos)
     resultado['diferentes'] = [f['archivo'] for f in todos if not f['igual']]
+    resultado['diferentes_solo_por_fecha_de_publicacion'] = [
+        f['archivo'] for f in todos if not f['igual'] and f.get('igual_sin_fecha_de_publicacion')]
+    resultado['diferencias_reales'] = [f for f in resultado['diferentes']
+                                       if f not in resultado['diferentes_solo_por_fecha_de_publicacion']]
     return resultado
 
 
@@ -112,8 +144,8 @@ def principal(argv=None):
         args.salida.parent.mkdir(parents=True, exist_ok=True)
         args.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f"completado: {r['completado']}; iguales {r['archivos_iguales']} de {r['archivos_comparados']}; "
-          f"diferentes: {r['diferentes']}")
-    return 0 if r['completado'] and not r['diferentes'] else 1
+          f"diferentes: {r['diferentes']}; reales: {r['diferencias_reales']}")
+    return 0 if r['completado'] and not r['diferencias_reales'] else 1
 
 
 if __name__ == '__main__':

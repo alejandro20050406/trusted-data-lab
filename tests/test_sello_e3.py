@@ -163,6 +163,31 @@ class Reproducibilidad(unittest.TestCase):
             filas = {f['archivo']: f['igual'] for f in vr.comparar(a, b, ['x.csv', 'y.csv', 'z.csv'])}
         self.assertEqual(filas, {'x.csv': True, 'y.csv': False, 'z.csv': False})
 
+    def test_datapackage_que_solo_cambia_la_fecha_no_es_diferencia_real(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            (Path(a) / 'datapackage.json').write_text('{"name": "x", "created": "2026-11-29T00:00:00+00:00"}')
+            (Path(b) / 'datapackage.json').write_text('{"name": "x", "created": "2026-11-30T00:00:00+00:00"}')
+            (Path(a) / 'SHA256SUMS.txt').write_text('aa  oro.csv\nbb  datapackage.json\n')
+            (Path(b) / 'SHA256SUMS.txt').write_text('aa  oro.csv\ncc  datapackage.json\n')
+            filas = vr.comparar(a, b, ['datapackage.json', 'SHA256SUMS.txt'])
+        self.assertTrue(all(not f['igual'] and f['igual_sin_fecha_de_publicacion'] for f in filas))
+
+    def test_limpiar_quita_rutas_temporales_y_de_usuario(self):
+        texto = r'en C:\Users\alguien\AppData\Local\Temp\tdl-repro-ab12\venv y C:/Users/otra/x'
+        self.assertEqual(vr.limpiar(texto), r'en <temporal>\venv y <usuario>/x')
+
+
+class Retrospectiva(unittest.TestCase):
+    def test_lee_fechas_iso_y_escritas(self):
+        from scripts.retrospectiva_psp import etapa, leer_fecha
+        self.assertEqual(leer_fecha('2026-11-25')[1], 'iso')
+        fecha, formato = leer_fecha('12 de noviembre 2026')
+        self.assertEqual((fecha.isoformat(), formato), ('2026-11-12', 'texto'))
+        self.assertEqual(leer_fecha('11 de noviembre')[0].isoformat(), '2026-11-11')
+        self.assertIsNone(leer_fecha('ayer')[0])
+        self.assertEqual([etapa(leer_fecha(f)[0]) for f in ('2026-11-06', '2026-11-13', '2026-11-14', '2026-11-30')],
+                         ['E0', 'E1', 'E2', 'E3'])
+
 
 if __name__ == '__main__':
     unittest.main()
