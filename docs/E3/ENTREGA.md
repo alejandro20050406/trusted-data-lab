@@ -1,10 +1,38 @@
-# Entrega E3 — Capa Oro, optimización y dataset publicado
+# Entrega E3 — Mapa multivariado, calidad y sello
 
 **Proyecto:** Trusted Data Lab — Observatorio de Abastecimiento Inteligente.
 **Integrantes:** Adrián y Ángel.
-**Objetivo:** optimizar formalmente el pipeline con mejoras medidas y publicar el dataset curado de la capa Oro, con su ficha técnica, para que lo usen terceros.
+**Objetivo:** optimizar formalmente el pipeline con mejoras medidas y publicar el dataset curado de la capa Oro (Ingeniería de Datos); analizar las tiendas en varias variables a la vez y publicar el mapa de componentes principales en el tablero (Análisis Estadístico); cerrar el ciclo de calidad y presentar la evidencia para el Sello TDL (Calidad).
 
-## Entregables
+## Análisis Estadístico (unidad 5)
+
+Documento completo, generado por script: [analisis-multivariado.md](analisis-multivariado.md). Unidad de análisis: ficha de producto con precio de Imdent (2,087); grupos: las tres tiendas que publican precio. La pregunta E3 de E0 (zonas de Colima con DENUE) no tenía datos; el cambio se decidió con el equipo y se documenta.
+
+| Criterio de la rúbrica | Evidencia | Resultado |
+| --- | --- | --- |
+| Matriz y normalidad multivariada | [`multivariado/`](multivariado/): `correlaciones.csv`, `covarianzas.csv` y sus mapas de calor, `qq_mahalanobis.png` | 5 variables por ficha. Mardia rechaza la normalidad (en conjunto y por tienda); la implementación reproduce el caso publicado de *Iris setosa* |
+| Componentes principales | `sedimentacion.png`, `pca_varianza.csv`, `pca_cargas.csv`, `biplot.png` | Variables estandarizadas. CP1 «Índice de precio relativo» y CP2 «Especificidad de la ficha» explican 69.8 %; CP3 «Amplitud del surtido» lleva el acumulado a 89.2 % |
+| MANOVA | Sección MANOVA del documento, `anovas_separados.csv` | Wilks 0.656 y Pillai 0.355 (p < 0.0001); Pillai por permutación p = 0.001. Sin `log_surtido`, que depende de la tienda por construcción, Pillai 0.296 y permutación p = 0.001. M de Box rechaza la homogeneidad; se declara y se explica la diferencia con 5 ANOVA (error de familia 22.6 %) |
+| Mapa en el tablero | Página pública `/observatorio` de la app ([`page.tsx`](../../consultorio/app/observatorio/page.tsx)), datos en [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json) | Mapa CP1-CP2 por tienda con forma distinta por grupo, texto alternativo, tabla e interpretación para el cliente con sus límites. Pruebas Vitest (pasan) y una prueba Playwright a 360 y 1280 px que no se pudo ejecutar localmente porque falta el navegador de Playwright (`npx playwright install`); la página se revisó a mano en escritorio y a 375 px |
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.analisis_multivariado_e3
+.\.venv\Scripts\python.exe -m unittest tests.test_multivariado_e3
+```
+
+## Calidad (temas 4.3 a 4.7) y Sello TDL
+
+Índice en [calidad/README.md](calidad/README.md).
+
+| Criterio de la rúbrica | Evidencia | Resultado |
+| --- | --- | --- |
+| Cierre de auditoría | [cierre-auditoria.md](calidad/cierre-auditoria.md) | **No se recibió reporte de auditoría.** No se reconstruyó; no hay hallazgos que cerrar y el criterio queda sin verificar |
+| Modelos de proceso | [modelos-proceso.md](calidad/modelos-proceso.md) | MoProSoft OPE.1 y OPE.2 en nivel 1; CMMI nivel de madurez 1 con varias áreas en prácticas de nivel 2; brechas concretas y tabla comparativa de cinco modelos |
+| Retrospectiva PSP | [retrospectiva-psp.md](calidad/retrospectiva-psp.md) | Tiempo y defectos por etapa desde los registros reales. Exactitud de estimación, fases y rendimiento de revisión **no calculables**: los registros no tienen esas columnas |
+| Tendencias | [tendencia-observabilidad.md](calidad/tendencia-observabilidad.md) | Observabilidad de datos conectada con archivos del repositorio |
+| Solicitud del Sello TDL | [sello-tdl.md](sello-tdl.md) | **No se solicita como concedido**: la disponibilidad medida queda por debajo del 95 % y la auditoría no es verificable. Las cifras de cada criterio están en ese documento |
+
+## Ingeniería de Datos (tema 4.2)
 
 | Entregable pedido | Dónde está | Resultado |
 | --- | --- | --- |
@@ -27,7 +55,7 @@ En PowerShell, desde la raíz del proyecto y con Python 3.12 o superior:
 .\.venv\Scripts\python.exe -m scripts.benchmark_e3 --repeticiones 3 --salida salida-e3-benchmark
 ```
 
-1. Las pruebas son 78; las 19 nuevas están en [`tests/test_e3.py`](../../tests/test_e3.py).
+1. En la parte de Ingeniería de Datos las pruebas eran 78, con 19 nuevas en [`tests/test_e3.py`](../../tests/test_e3.py). El trabajo de Análisis Estadístico y Calidad agregó [`tests/test_multivariado_e3.py`](../../tests/test_multivariado_e3.py) y [`tests/test_sello_e3.py`](../../tests/test_sello_e3.py); el total y la cobertura medidos están en [sello-tdl.md](sello-tdl.md).
 2. `src.e1` genera Plata y Oro en alrededor de 70 s con las capturas actuales. La carpeta de salida no debe existir.
 3. `publicar_dataset_e3` revisa el contrato Oro y escribe el paquete. Si hay una sola violación, falla sin escribir nada. También se niega si `resumen.json` registra `errores_entrada` (una fuente que no se pudo leer); `--permitir-errores-entrada` publica de todos modos y deja los errores en `datapackage.json`. No sobrescribe una carpeta que no sea una publicación previa, y escribe en una carpeta temporal antes de reemplazar. Sin `--desde`, ejecuta el pipeline por su cuenta.
 4. `benchmark_e3` repite la comparativa; tarda alrededor de 40 minutos.
@@ -48,6 +76,9 @@ El workflow [`e1.yml`](../../.github/workflows/e1.yml) corre las pruebas, captur
 - [`src/contrato_oro.py`](../../src/contrato_oro.py): reglas de la capa Oro publicada.
 - [`scripts/publicar_dataset_e3.py`](../../scripts/publicar_dataset_e3.py): empaquetado, licencia, metadatos, nivel de atención normalizado y ZIP.
 - [`scripts/benchmark_e3.py`](../../scripts/benchmark_e3.py): comparativa, equivalencia de salidas e inyección de fallas.
+- [`src/multivariado_e3.py`](../../src/multivariado_e3.py) y [`scripts/analisis_multivariado_e3.py`](../../scripts/analisis_multivariado_e3.py): matriz, Mardia, M de Box, PCA, MANOVA, figuras, documento y JSON del tablero.
+- [`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx): página pública con el mapa.
+- [`scripts/medir_sello_tdl.py`](../../scripts/medir_sello_tdl.py), [`scripts/escanear_secretos.py`](../../scripts/escanear_secretos.py), [`scripts/verificar_reproducibilidad.py`](../../scripts/verificar_reproducibilidad.py) y [`scripts/retrospectiva_psp.py`](../../scripts/retrospectiva_psp.py): mediciones del Sello y retrospectiva PSP.
 
 ## Límites
 
@@ -58,7 +89,10 @@ El workflow [`e1.yml`](../../.github/workflows/e1.yml) corre las pruebas, captur
 
 ## Pendiente para la entrega
 
-1. Hacer merge del PR de `trabajo-e3` a `main`.
-2. Crear el tag `e3` sobre el commit del merge.
-3. Crear una Release con ese tag y adjuntar el ZIP del dataset. Se puede generar con el comando de publicación o descargar del artefacto `dataset-oro-e3`.
-4. Registrar el enlace en el formulario oficial.
+1. ~~Hacer merge del PR de `trabajo-e3` a `main`~~ (PR 13, fusionado el 29 de noviembre).
+2. ~~Crear el tag `e3`~~: existe sobre el merge del PR 13. Al fusionar el trabajo de Análisis Estadístico y Calidad, el equipo decide si el tag debe moverse al nuevo merge.
+3. Crear una Release con el tag `e3` y adjuntar el ZIP del dataset (todavía no existe ninguna Release). Se puede generar con el comando de publicación o descargar del artefacto `dataset-oro-e3`.
+4. Pedir el reporte de auditoría de E2 y cerrarlo según [cierre-auditoria.md](calidad/cierre-auditoria.md).
+5. Registrar tiempos y defectos de E3 con las [plantillas PSP](../../calidad/) y volver a correr `python -m scripts.retrospectiva_psp`.
+6. Volver a medir la disponibilidad el 4 de diciembre con `python -m scripts.medir_sello_tdl`.
+7. Registrar el enlace en el formulario oficial.
