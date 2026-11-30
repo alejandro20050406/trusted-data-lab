@@ -1,10 +1,13 @@
 """Pruebas de los scripts E3 de análisis, escaneo de secretos y medición del Sello TDL."""
 import json
+import math
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import pandas as pd
 
 from scripts import analisis_multivariado_e3 as am
 from scripts import escanear_secretos as es
@@ -29,12 +32,36 @@ class ScriptAnalisis(unittest.TestCase):
             documento = (tmp / 'analisis.md').read_text(encoding='utf-8')
             self.assertIn('Lambda de Wilks', documento)
             self.assertIn('Traza de Pillai', documento)
-            # Las cifras versionadas son las que produce el script hoy.
-            for nombre in ('resultados.json', 'correlaciones.csv', 'pca_cargas.csv'):
-                self.assertEqual((tmp / 'multivariado' / nombre).read_bytes(),
-                                 (RAIZ / 'docs/E3/multivariado' / nombre).read_bytes(), nombre)
-            self.assertEqual((tmp / 'mapa.json').read_bytes(),
-                             (RAIZ / 'consultorio/lib/observatorio/mapa-pca.json').read_bytes())
+            # Las cifras versionadas son las que produce el script hoy. Se comparan con tolerancia
+            # porque el álgebra lineal puede variar en el último decimal entre Windows y Linux.
+            def cargar(ruta):
+                return json.loads(Path(ruta).read_text(encoding='utf-8'))
+
+            versionado = RAIZ / 'docs/E3/multivariado'
+            iguales_con_tolerancia(self, cargar(tmp / 'multivariado/resultados.json'),
+                                   cargar(versionado / 'resultados.json'), rel=1e-9, abs_=1e-9)
+            for nombre in ('correlaciones.csv', 'pca_cargas.csv', 'matriz_multivariada.csv'):
+                pd.testing.assert_frame_equal(pd.read_csv(tmp / 'multivariado' / nombre),
+                                              pd.read_csv(versionado / nombre), check_exact=False, atol=2e-6)
+            # El JSON del tablero redondea a 3 decimales: tolera un paso de redondeo.
+            iguales_con_tolerancia(self, cargar(tmp / 'mapa.json'),
+                                   cargar(RAIZ / 'consultorio/lib/observatorio/mapa-pca.json'), rel=0, abs_=1.5e-3)
+
+
+def iguales_con_tolerancia(prueba, a, b, rel, abs_, ruta='$'):
+    """Compara estructuras JSON: textos y enteros exactos, flotantes con tolerancia."""
+    if isinstance(a, dict):
+        prueba.assertEqual(set(a), set(b), ruta)
+        for k in a:
+            iguales_con_tolerancia(prueba, a[k], b[k], rel, abs_, f'{ruta}.{k}')
+    elif isinstance(a, list):
+        prueba.assertEqual(len(a), len(b), ruta)
+        for i, (x, y) in enumerate(zip(a, b)):
+            iguales_con_tolerancia(prueba, x, y, rel, abs_, f'{ruta}[{i}]')
+    elif isinstance(a, float) or isinstance(b, float):
+        prueba.assertTrue(math.isclose(a, b, rel_tol=rel, abs_tol=abs_), f'{ruta}: {a} != {b}')
+    else:
+        prueba.assertEqual(a, b, ruta)
 
 
 def _repo_con(archivos):
