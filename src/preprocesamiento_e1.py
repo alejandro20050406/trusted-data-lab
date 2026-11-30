@@ -114,7 +114,8 @@ def _historial_por_ficha(plata):
     historial = {}
     if plata.empty:
         return historial
-    for _, fila in plata.iterrows():
+    # Registros como diccionarios: mismo contenido que iterrows, sin crear una Series por fila.
+    for fila in plata.to_dict('records'):
         url, producto = str(fila.get('url') or ''), str(fila.get('producto') or '')
         momento = _instante(fila.get('fecha_utc'))
         if not tienda_de_url(url) or not producto or momento is None:
@@ -127,17 +128,19 @@ def _historial_por_ficha(plata):
     return historial
 
 
-def estimar_faltantes(plata, cuarentena):
+def estimar_faltantes(plata, cuarentena, validacion=None, historiales=None):
+    """`validacion` e `historiales` pueden recibirse ya calculados para no repetir el trabajo."""
+    historiales = _historial_por_ficha(plata) if historiales is None else historiales
+    validacion = validar_imputacion(plata, historiales) if validacion is None else validacion
     modelos = {}
     for clave, _, unicos in _grupos(plata):
         if len(unicos) >= 10:
             modelos[clave] = (float(unicos['precio'].median()), len(unicos))
     errores = {}
-    for resultado in validar_imputacion(plata):
+    for resultado in validacion:
         if resultado['metodo'] == 'mediana_tienda_categoria_dia':
             clave = (resultado['tienda'], resultado['categoria'], resultado['fecha_grupo'])
             errores.setdefault(clave, []).append(resultado['error_porcentual'])
-    historiales = _historial_por_ficha(plata)
     salida = []
     for rechazo in cuarentena:
         fila = rechazo.get('registro') or {}
@@ -195,12 +198,12 @@ def diagnosticar_faltantes(filas):
             for k, (n, f) in sorted(grupos.items())]
 
 
-def validar_imputacion(plata):
+def validar_imputacion(plata, historiales=None):
     resultados = []
     for clave, _, unicos in _grupos(plata):
         if len(unicos) < 13:
             continue
-        orden = sorted((str(x['url']), float(x['precio'])) for _, x in unicos.iterrows())
+        orden = sorted((str(u), float(v)) for u, v in zip(unicos['url'], unicos['precio']))
         orden.sort(key=lambda par: hashlib.sha256(par[0].encode('utf-8')).hexdigest())
         n_prueba = max(1, math.ceil(len(orden) * 0.2))
         prueba, entrenamiento = orden[:n_prueba], orden[n_prueba:]
@@ -214,7 +217,8 @@ def validar_imputacion(plata):
                                'error_porcentual': abs(observado-mediana)/observado * 100,
                                'n_entrenamiento': len(entrenamiento),
                                'metodo': 'mediana_tienda_categoria_dia'})
-    for (url, _), observaciones in _historial_por_ficha(plata).items():
+    historiales = _historial_por_ficha(plata) if historiales is None else historiales
+    for (url, _), observaciones in historiales.items():
         for anterior, actual in zip(observaciones, observaciones[1:]):
             diferencia = actual['momento'] - anterior['momento']
             if not dt.timedelta(0) < diferencia <= dt.timedelta(days=7):

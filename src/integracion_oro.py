@@ -11,6 +11,7 @@ import pandera.pandas as pa
 
 from src.preprocesamiento_e1 import categoria_producto
 from src.validacion_e1 import url_https_valida
+from src.validacion_lote import validar_lote
 
 
 ISSSTE_SCHEMA = pa.DataFrameSchema({
@@ -58,7 +59,9 @@ def procesar_issste(manifiesto):
     originales = list(lector)
     llaves = Counter((str(x.get('CLAVE') or '').strip(), str(x.get('NIVEL DE ATENCION') or '').strip())
                      for x in originales)
-    validos, rechazados = [], []
+    # Primero se construyen las filas y las reglas de grano; después Pandera valida
+    # todas las candidatas en un solo lote. El orden y los motivos no cambian.
+    resultados = []
     for numero, original in enumerate(originales, start=2):
         try:
             if None in original or any(original.get(k) is None for k in esperadas):
@@ -73,11 +76,19 @@ def procesar_issste(manifiesto):
                     'sha256': sha, 'linea': numero}
             if llaves[(fila['clave'], fila['nivel_atencion'])] > 1:
                 raise ValueError('Clave y nivel de atención duplicados')
-            ISSSTE_SCHEMA.validate(pd.DataFrame([fila]), lazy=True)
+            resultados.append((numero, original, fila, None))
+        except (ValueError, KeyError) as error:
+            resultados.append((numero, original, None, str(error)))
+    candidatas = [r for r in resultados if r[2] is not None]
+    motivos = dict(zip((r[0] for r in candidatas), validar_lote(ISSSTE_SCHEMA, [r[2] for r in candidatas])))
+    validos, rechazados = [], []
+    for numero, original, fila, motivo in resultados:
+        motivo = motivo if fila is None else motivos[numero]
+        if motivo is None:
             validos.append(fila)
-        except (ValueError, KeyError, pa.errors.SchemaErrors, pa.errors.SchemaError) as error:
+        else:
             rechazados.append({'linea': numero, 'archivo': archivo.as_posix(),
-                               'sha256': sha, 'registro': original, 'motivo': str(error)})
+                               'sha256': sha, 'registro': original, 'motivo': motivo})
     return validos, rechazados
 
 

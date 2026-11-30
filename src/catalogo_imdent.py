@@ -47,10 +47,25 @@ def siguiente_pagina(html, actual):
     return url
 
 
+ARTICULO = re.compile(r'<article\b.*?</article\s*>', re.S | re.I)
+
+
+def fragmento_articulos(html):
+    """Recorta solo los elementos <article> para no analizar scripts, estilos y menús.
+
+    Si un recorte contiene otro <article> (anidamiento) o no hay recortes, se devuelve
+    el HTML completo y el resultado es el mismo que con el análisis original.
+    """
+    partes = ARTICULO.findall(html)
+    if not partes or any(p.lower().count('<article') != 1 for p in partes):
+        return html
+    return ''.join(partes)
+
+
 def extraer_listado(html, base=BASE):
     if base not in {'https://imdent.com/stores/' + slug for slug in TIENDAS}:
         raise ValueError('Tienda no configurada')
-    soup = BeautifulSoup(html, 'html.parser')
+    soup = BeautifulSoup(fragmento_articulos(html), 'html.parser')
     resultado = []
     for articulo in soup.select('article[data-view="list"]'):
         titulo = articulo.find('h3')
