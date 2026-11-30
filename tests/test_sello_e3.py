@@ -93,6 +93,8 @@ class EscanerSecretos(unittest.TestCase):
             'src/conf.py': f'# usar la version latest\nKEY = "{clave}"  # latest\n',
             'ci.yml': 'env:\n  DB_PASSWORD: ' + 'Sup3r' + 'Secreto9\n',
             'src/tipos.ts': 'password: z.string().min(12),\n',
+            # Valores vacíos: la regla no debe tomar la variable de la línea siguiente como valor.
+            'app/.env.example': 'SEED_PASSWORD=\nSEED_DENTISTA_NOMBRE=\nR2_SECRET_ACCESS_KEY=\nR2_BUCKET=\n',
         })
         with tmp, mock.patch.object(es, 'RAIZ', raiz):
             r = es.escanear()
@@ -100,6 +102,7 @@ class EscanerSecretos(unittest.TestCase):
         self.assertEqual(clases[('aws_access_key', 'src/conf.py')], 'secreto_expuesto')
         self.assertEqual(clases[('asignacion_sin_comillas', 'ci.yml')], 'secreto_expuesto')
         self.assertNotIn(('asignacion_sin_comillas', 'src/tipos.ts'), clases)
+        self.assertFalse([h for h in r['hallazgos'] if h['archivo'] == 'app/.env.example'])
 
     def test_blob_compartido_cuenta_todas_sus_rutas(self):
         clave = 'AKIA' + 'M1N2B3V4C5X6Z7L8'

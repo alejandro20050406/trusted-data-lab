@@ -35,13 +35,13 @@ REGLAS = {
     'url_con_credenciales': re.compile(rb'\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s:/@"\']+:([^\s@"\']{6,})@'),
     'asignacion_generica': re.compile(
         rb'(?i)\b[A-Z0-9_]*(?:password|passwd|secret|token|api[_-]?key|auth[_-]?key)[A-Z0-9_]*'
-        rb'["\']?\s*[:=]\s*["\']([^"\'\s<>{}]{8,})["\']'),
+        rb'["\']?[ \t]*[:=][ \t]*["\']([^"\'\s<>{}]{8,})["\']'),
 }
 # Asignación sin comillas (YAML, .env, INI): solo en archivos de configuración, porque en código
 # `password: z.string()` sería un falso positivo.
 ASIGNACION_SIN_COMILLAS = re.compile(
-    rb'(?im)^\s*[A-Z0-9_\-]*(?:password|passwd|secret|token|api[_-]?key|auth[_-]?key)[A-Z0-9_\-]*'
-    rb'\s*[:=]\s*([^\s"\'#<>{}$]{8,})\s*$')
+    rb'(?im)^[ \t]*[A-Z0-9_\-]*(?:password|passwd|secret|token|api[_-]?key|auth[_-]?key)[A-Z0-9_\-]*'
+    rb'[ \t]*[:=][ \t]*([^\s"\'#<>{}$]{8,})[ \t]*\r?$')
 ARCHIVO_CONFIGURACION = re.compile(r'(\.ya?ml|\.env[^/]*|\.ini|\.toml|\.properties|\.cfg)$')
 
 # Archivos de entorno que nunca deberían versionarse (salvo plantillas).
