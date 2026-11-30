@@ -1,0 +1,168 @@
+"""Pruebas de los scripts E3 de análisis, escaneo de secretos y medición del Sello TDL."""
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts import analisis_multivariado_e3 as am
+from scripts import escanear_secretos as es
+from scripts import medir_sello_tdl as ms
+from scripts import verificar_reproducibilidad as vr
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+class ScriptAnalisis(unittest.TestCase):
+    def test_principal_escribe_todas_las_salidas_y_coinciden_con_las_versionadas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            with mock.patch.object(am, 'SALIDA', tmp / 'multivariado'), \
+                    mock.patch.object(am, 'DOCUMENTO', tmp / 'analisis.md'), \
+                    mock.patch.object(am, 'TABLERO', tmp / 'mapa.json'), \
+                    mock.patch('builtins.print'):
+                am.principal([])
+            for nombre in ('matriz_multivariada.csv', 'correlaciones.csv', 'pca_cargas.csv', 'resultados.json',
+                           'mapa_componentes.png', 'biplot.png', 'qq_mahalanobis.png', 'sedimentacion.png'):
+                self.assertTrue((tmp / 'multivariado' / nombre).exists(), nombre)
+            documento = (tmp / 'analisis.md').read_text(encoding='utf-8')
+            self.assertIn('Lambda de Wilks', documento)
+            self.assertIn('Traza de Pillai', documento)
+            # Las cifras versionadas son las que produce el script hoy.
+            for nombre in ('resultados.json', 'correlaciones.csv', 'pca_cargas.csv'):
+                self.assertEqual((tmp / 'multivariado' / nombre).read_bytes(),
+                                 (RAIZ / 'docs/E3/multivariado' / nombre).read_bytes(), nombre)
+            self.assertEqual((tmp / 'mapa.json').read_bytes(),
+                             (RAIZ / 'consultorio/lib/observatorio/mapa-pca.json').read_bytes())
+
+
+def _repo_con(archivos):
+    tmp = tempfile.TemporaryDirectory()
+    raiz = Path(tmp.name)
+    subprocess.run(['git', 'init', '-q'], cwd=raiz, check=True)
+    for ruta, contenido in archivos.items():
+        (raiz / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (raiz / ruta).write_text(contenido, encoding='utf-8')
+    subprocess.run(['git', 'add', '-A'], cwd=raiz, check=True)
+    subprocess.run(['git', '-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.test', 'commit', '-qm', 'x'],
+                   cwd=raiz, check=True)
+    return tmp, raiz
+
+
+class EscanerSecretos(unittest.TestCase):
+    # Los valores se arman en tiempo de ejecución para que este archivo no contenga ninguno.
+    CLAVE_AWS = 'AKIA' + 'Q7XK2M9P4R8T1V6W'
+    TOKEN_GH = 'ghp_' + 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8'
+
+    def test_detecta_clasifica_y_no_guarda_el_valor(self):
+        tmp, raiz = _repo_con({
+            'config.py': f'clave = "{self.CLAVE_AWS}"\n',
+            'tests/conf.ts': 'const PASSWORD = "clave-e2e-solo-pruebas-123";\n',
+            'datos/bronce/pagina.html': f'<script>var t="{self.TOKEN_GH}"</script>',
+            '.env': 'X=1\n',
+            '.env.example': 'X=\n',
+        })
+        with tmp, mock.patch.object(es, 'RAIZ', raiz):
+            r = es.escanear()
+        texto = json.dumps(r)
+        self.assertNotIn(self.CLAVE_AWS, texto)
+        self.assertNotIn(self.TOKEN_GH, texto)
+        clases = {(h['regla'], h['archivo']): h['clasificacion'] for h in r['hallazgos']}
+        self.assertEqual(clases[('aws_access_key', 'config.py')], 'secreto_expuesto')
+        self.assertEqual(clases[('asignacion_generica', 'tests/conf.ts')], 'valor_de_prueba_declarado')
+        self.assertEqual(clases[('github_token', 'datos/bronce/pagina.html')], 'contenido_de_terceros_capturado')
+        self.assertEqual(clases[('archivo_env_versionado', '.env')], 'secreto_expuesto')
+        self.assertNotIn(('archivo_env_versionado', '.env.example'), clases)
+        self.assertEqual(r['secretos_expuestos'], 2)
+        self.assertTrue(all(h.get('primer_commit') for h in r['hallazgos']
+                            if h['clasificacion'] != 'contenido_de_terceros_capturado'))
+
+    def test_repositorio_limpio_devuelve_cero_y_codigo_cero(self):
+        tmp, raiz = _repo_con({'a.py': 'x = 1\n'})
+        with tmp, tempfile.TemporaryDirectory() as salida, mock.patch.object(es, 'RAIZ', raiz), \
+                mock.patch('builtins.print'):
+            codigo = es.principal(['--salida', str(Path(salida) / 's.json')])
+            guardado = json.loads((Path(salida) / 's.json').read_text(encoding='utf-8'))
+        self.assertEqual(codigo, 0)
+        self.assertEqual(guardado['secretos_expuestos'], 0)
+
+    def test_url_con_credenciales(self):
+        url = 'postgresql://usuario:' + 'Zq81mPx0aa' + '@ep-x.neon.tech/db'
+        self.assertTrue(es.REGLAS['url_con_credenciales'].search(url.encode()))
+
+
+def _ejecucion(i, creada, conclusion='success', evento='schedule'):
+    return {'id': i, 'event': evento, 'status': 'completed', 'conclusion': conclusion, 'created_at': creada}
+
+
+class MedicionSello(unittest.TestCase):
+    def test_disponibilidad_asigna_dia_programado_y_cuenta_faltantes(self):
+        registro = {'consultado_utc': '2026-11-30T21:00:00+00:00', 'ejecuciones': [
+            _ejecucion(1, '2026-11-29T20:43:01Z'),
+            _ejecucion(2, '2026-11-24T00:06:09Z'),            # programada el 23, iniciada tarde
+            _ejecucion(3, '2026-11-19T20:50:15Z', 'failure'),
+            _ejecucion(4, '2026-11-18T18:00:00Z', evento='workflow_dispatch'),
+            _ejecucion(5, '2026-11-30T20:00:00Z'),            # día de la consulta: fuera de la ventana
+        ]}
+        d = ms.disponibilidad(registro)
+        self.assertEqual((d['desde'], d['hasta']), ('2026-11-16', '2026-11-29'))
+        dias = {f['dia_programado']: f for f in d['detalle']}
+        self.assertTrue(dias['2026-11-23']['exitoso'])
+        self.assertFalse(dias['2026-11-19']['exitoso'])
+        self.assertFalse(dias['2026-11-18']['exitoso'])   # la manual no cuenta
+        self.assertEqual(d['exitosas'], 2)
+        self.assertAlmostEqual(d['proporcion'], 2 / 14)
+
+    def test_completitud_no_exige_precio_en_issste(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / 'oro.csv'
+            comunes = 'identificador,fuente,producto,categoria,fecha_utc,sha256,archivo_bronce,registro_origen'
+            ruta.write_text(
+                f'tipo_registro,{comunes},estado_vinculo_issste,precio_observado_mxn,url,clave_issste_verificada,unidad,nivel_atencion\n'
+                'oferta_comercial,u,f,p,c,2026,a,b,r,sin_correspondencia,10,https://x,,,\n'
+                'catalogo_issste,k,ISSSTE,p,c,2026,a,b,r,registro_issste,,https://y,123,pieza,1er\n'
+                'oferta_comercial,v,f,p,c,2026,a,b,r,sin_correspondencia,,https://z,,,\n',
+                encoding='utf-8')
+            c = ms.completitud(ruta)
+        self.assertEqual(c['filas_completas'], 2)
+        self.assertEqual(c['celdas_evaluadas'], 12 * 2 + 13)
+        self.assertEqual(c['celdas_evaluadas'] - c['celdas_no_vacias'], 1)
+
+    def test_completitud_del_dataset_publicado_es_alta(self):
+        self.assertGreaterEqual(ms.completitud()['proporcion_celdas'], 0.95)
+
+    def test_documento_declara_no_cumple_cuando_falta_un_criterio(self):
+        registro = {'consultado_utc': '2026-11-30T21:00:00+00:00',
+                    'ejecuciones': [_ejecucion(i, f'2026-11-{d:02d}T20:00:00Z') for i, d in enumerate(range(16, 30))]}
+        with tempfile.TemporaryDirectory() as tmp:
+            evidencia = Path(tmp)
+            (evidencia / 'ejecuciones_captura.json').write_text(json.dumps(registro), encoding='utf-8')
+            (evidencia / 'cobertura.json').write_text(json.dumps({
+                'meta': {'version': '7', 'timestamp': '2026-11-30T00:00:00'},
+                'totals': {'percent_covered': 70.0, 'covered_lines': 7, 'num_statements': 10}}), encoding='utf-8')
+            with mock.patch.object(ms, 'EVIDENCIA', evidencia), \
+                    mock.patch.object(ms, 'DOCUMENTO', evidencia / 'sello.md'), mock.patch('builtins.print'):
+                ms.principal(['--sin-red'])
+            texto = (evidencia / 'sello.md').read_text(encoding='utf-8')
+            resumen = json.loads((evidencia / 'sello.json').read_text(encoding='utf-8'))
+        self.assertEqual(resumen['disponibilidad']['exitosas'], 14)
+        self.assertIn('No se solicita el sello como concedido', texto)
+        self.assertIn('No verificable', texto)   # auditoría, secretos y reproducibilidad sin medición
+        self.assertIn('| Disponibilidad medida de la captura | 95 % en los últimos 14 días | 14 de 14', texto)
+
+
+class Reproducibilidad(unittest.TestCase):
+    def test_comparar_detecta_diferencias_y_faltantes(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            (Path(a) / 'x.csv').write_text('1')
+            (Path(b) / 'x.csv').write_text('1')
+            (Path(a) / 'y.csv').write_text('1')
+            (Path(b) / 'y.csv').write_text('2')
+            (Path(a) / 'z.csv').write_text('1')
+            filas = {f['archivo']: f['igual'] for f in vr.comparar(a, b, ['x.csv', 'y.csv', 'z.csv'])}
+        self.assertEqual(filas, {'x.csv': True, 'y.csv': False, 'z.csv': False})
+
+
+if __name__ == '__main__':
+    unittest.main()
