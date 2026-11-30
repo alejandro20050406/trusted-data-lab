@@ -1,0 +1,50 @@
+{
+  "calidad_registro": [
+    "`calidad/tiempo-angel.csv` línea 2: fecha «11 de noviembre» no está en ISO 8601",
+    "`calidad/tiempo-angel.csv` línea 3: fecha «12 de noviembre» no está en ISO 8601",
+    "`calidad/defectos-angel.csv` línea 2: fecha «12 de noviembre 2026» no está en ISO 8601"
+  ],
+  "commits": {
+    "Adrián|E1": 3,
+    "Adrián|E3": 9,
+    "Ángel|E1": 26,
+    "Ángel|E2": 5,
+    "Ángel|E3": 25
+  },
+  "defectos": {
+    "Adrián|E1": {
+      "abiertos": 1,
+      "cerrados": 2,
+      "registros": 3
+    },
+    "Adrián|E3": {
+      "abiertos": 1,
+      "cerrados": 3,
+      "registros": 4
+    },
+    "Ángel|E1": {
+      "abiertos": 0,
+      "cerrados": 1,
+      "registros": 1
+    },
+    "Ángel|E3": {
+      "abiertos": 0,
+      "cerrados": 4,
+      "registros": 4
+    }
+  },
+  "tiempo": {
+    "Adrián|E1": {
+      "minutos": 105.0,
+      "registros": 3
+    },
+    "Ángel|E1": {
+      "minutos": 180.0,
+      "registros": 2
+    },
+    "Ángel|E3": {
+      "minutos": 695.0,
+      "registros": 12
+    }
+  }
+}

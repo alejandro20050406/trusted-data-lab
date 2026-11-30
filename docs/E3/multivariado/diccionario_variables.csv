@@ -1,0 +1,6 @@
+variable,definicion,lectura
+log_precio,log10 del precio publicado en MXN (precio_observado_mxn).,Nivel de precio. Se usa el logaritmo porque los precios van de unos pesos a cientos de miles.
+desv_categoria,"log10(precio) menos la mediana de log10(precio) de su categoría, calculada con las fichas de las tres tiendas.","Caro (positivo) o barato (negativo) frente a productos de su mismo tipo. En sin_clasificar la referencia es el conjunto de productos no clasificados, que no es un tipo homogéneo."
+log_surtido,log10 del número de fichas con precio de la misma categoría en la misma tienda.,Amplitud del surtido alrededor del producto: cuántas alternativas del mismo tipo ofrece esa tienda.
+palabras_nombre,Número de palabras del nombre publicado.,"Detalle de la ficha: nombres largos suelen incluir marca, presentación o variante."
+digitos_nombre,Número de caracteres numéricos del nombre publicado.,"Especificidad técnica: tallas, calibres, tonos, contenido o medidas escritas en el nombre."

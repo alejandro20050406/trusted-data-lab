@@ -1,0 +1,211 @@
+{
+  "entrada": "datos/publicado/e3/oro_inventario.csv",
+  "sha256_entrada": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+  "fecha_corte_datos": "2026-11-29",
+  "n_unidades": 2087,
+  "n_por_tienda": {
+    "Del Caribe": 791,
+    "Goldentist": 46,
+    "Q Narvarte": 1250
+  },
+  "filas_excluidas": {
+    "catalogo_issste_sin_precio": 1579,
+    "otras_fuentes_una_ficha": 2,
+    "imdent_sin_precio_valido": 0,
+    "imdent_tienda_no_configurada": 0
+  },
+  "variables": [
+    "log_precio",
+    "desv_categoria",
+    "log_surtido",
+    "palabras_nombre",
+    "digitos_nombre"
+  ],
+  "mardia": {
+    "n": 2087,
+    "p": 5,
+    "b1p": 11.13806320654333,
+    "b2p": 47.598536713541,
+    "asimetria_estadistico": 3874.189652009322,
+    "asimetria_gl": 35.0,
+    "asimetria_p": 0.0,
+    "curtosis_z": 34.39555446368102,
+    "curtosis_p": 2.9384830665357133e-259
+  },
+  "mardia_por_tienda": {
+    "Del Caribe": {
+      "n": 791,
+      "p": 5,
+      "b1p": 12.86951385286748,
+      "b2p": 47.54029904592205,
+      "asimetria_estadistico": 1696.6309096030293,
+      "asimetria_gl": 35.0,
+      "asimetria_p": 0.0,
+      "curtosis_z": 21.077403966220757,
+      "curtosis_p": 1.2822659643868126e-98
+    },
+    "Goldentist": {
+      "n": 46,
+      "p": 5,
+      "b1p": 53.02948359618607,
+      "b2p": 68.47298915263318,
+      "asimetria_estadistico": 406.55937423742654,
+      "asimetria_gl": 35.0,
+      "asimetria_p": 8.020740990136948e-65,
+      "curtosis_z": 13.567330262878558,
+      "curtosis_p": 6.255942687973697e-42
+    },
+    "Q Narvarte": {
+      "n": 1250,
+      "p": 5,
+      "b1p": 10.125422857611214,
+      "b2p": 42.7801136736476,
+      "asimetria_estadistico": 2109.4630953356695,
+      "asimetria_gl": 35.0,
+      "asimetria_p": 0.0,
+      "curtosis_z": 16.438490433886944,
+      "curtosis_p": 1.0141367779313837e-60
+    }
+  },
+  "box_m": {
+    "M": 419.1132171614663,
+    "chi2": 410.24335125956804,
+    "gl": 30.0,
+    "p": 2.371802965580524e-68
+  },
+  "pca_varianza": [
+    {
+      "componente": "CP1",
+      "valor_propio": 1.9932110189284793,
+      "varianza_explicada": 0.3986422037856958,
+      "varianza_acumulada": 0.3986422037856958
+    },
+    {
+      "componente": "CP2",
+      "valor_propio": 1.4971116077323683,
+      "varianza_explicada": 0.2994223215464736,
+      "varianza_acumulada": 0.6980645253321693
+    },
+    {
+      "componente": "CP3",
+      "valor_propio": 0.9698667542751859,
+      "varianza_explicada": 0.19397335085503714,
+      "varianza_acumulada": 0.8920378761872065
+    },
+    {
+      "componente": "CP4",
+      "valor_propio": 0.49470486947309944,
+      "varianza_explicada": 0.09894097389461987,
+      "varianza_acumulada": 0.9909788500818264
+    },
+    {
+      "componente": "CP5",
+      "valor_propio": 0.0451057495908677,
+      "varianza_explicada": 0.009021149918173538,
+      "varianza_acumulada": 1.0
+    }
+  ],
+  "pca_nombres": {
+    "CP1": "Índice de precio relativo",
+    "CP2": "Especificidad de la ficha",
+    "CP3": "Amplitud del surtido",
+    "CP4": "sin nombre de negocio",
+    "CP5": "sin nombre de negocio"
+  },
+  "manova": {
+    "wilks": {
+      "valor": 0.656432130566781,
+      "F": 97.45030409674361,
+      "gl_num": 10.0,
+      "gl_den": 4160.0,
+      "p": 7.731471664582696e-182
+    },
+    "pillai": {
+      "valor": 0.35497573058422816,
+      "F": 89.81077168036295,
+      "gl_num": 10.0,
+      "gl_den": 4162.0,
+      "p": 2.0261318291032024e-168
+    }
+  },
+  "pillai_permutacion": {
+    "pillai": 0.35497573058422244,
+    "permutaciones": 999,
+    "semilla": 20261130,
+    "p": 0.001
+  },
+  "sensibilidad_sin_log_surtido": {
+    "variables": [
+      "log_precio",
+      "desv_categoria",
+      "palabras_nombre",
+      "digitos_nombre"
+    ],
+    "manova": {
+      "wilks": {
+        "valor": 0.7058938929172368,
+        "F": 98.96629511222433,
+        "gl_num": 8.0,
+        "gl_den": 4162.0,
+        "p": 2.543995410793463e-151
+      },
+      "pillai": {
+        "valor": 0.2959240540317222,
+        "F": 90.3882661379804,
+        "gl_num": 8.0,
+        "gl_den": 4164.0,
+        "p": 8.093462342950409e-139
+      }
+    },
+    "permutacion": {
+      "pillai": 0.2959240540317207,
+      "permutaciones": 999,
+      "semilla": 20261130,
+      "p": 0.001
+    }
+  },
+  "anovas_separados": [
+    {
+      "variable": "log_precio",
+      "F": 388.68472361427587,
+      "p": 3.478385884419965e-144
+    },
+    {
+      "variable": "desv_categoria",
+      "F": 414.3158839730497,
+      "p": 3.2051042736970553e-152
+    },
+    {
+      "variable": "log_surtido",
+      "F": 78.33817421560524,
+      "p": 1.5716839469198314e-33
+    },
+    {
+      "variable": "palabras_nombre",
+      "F": 4.788590680434856,
+      "p": 0.008415995918602499
+    },
+    {
+      "variable": "digitos_nombre",
+      "F": 4.545203100386243,
+      "p": 0.010723488594866102
+    }
+  ],
+  "centroides": {
+    "Del Caribe": {
+      "CP1": 0.832689,
+      "CP2": -0.107348,
+      "CP3": -0.030245
+    },
+    "Goldentist": {
+      "CP1": 2.121258,
+      "CP2": -0.635212,
+      "CP3": -1.196347
+    },
+    "Q Narvarte": {
+      "CP1": -0.604988,
+      "CP2": 0.091305,
+      "CP3": 0.063165
+    }
+  }
+}

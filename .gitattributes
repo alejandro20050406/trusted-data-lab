@@ -1,2 +1,6 @@
 datos/bronce/** -text
 datos/publicado/** -text
+docs/E3/multivariado/** -text
+docs/E3/analisis-multivariado.md -text
+consultorio/lib/observatorio/mapa-pca.json -text
+tests/datos/** -text

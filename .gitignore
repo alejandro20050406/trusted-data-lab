@@ -5,3 +5,5 @@ __pycache__/
 datos/e1/
 ~$*
 graphify-out/
+.coverage
+htmlcov/
