@@ -14,7 +14,10 @@ from src.correspondencias import cargar_catalogo, cargar_referencias, generar_co
 from src.catalogo_imdent import extraer_listado
 from src.dentalink import extraer_precio_principal
 from src.validacion_e1 import url_https_valida
-from src.preprocesamiento_e1 import enriquecer, estimar_faltantes, validar_imputacion, diagnosticar_faltantes
+from src.validacion_lote import validar_lote
+from src.html_recorte import bloques_script
+from src.preprocesamiento_e1 import (enriquecer, estimar_faltantes, validar_imputacion, diagnosticar_faltantes,
+                                     _historial_por_ficha)
 from src.integracion_oro import ISSSTE_SCHEMA, procesar_issste, construir_oro
 
 
@@ -49,7 +52,11 @@ def objetos(valor):
 
 def extraer_producto(html):
     productos = []
-    for script in BeautifulSoup(html, 'html.parser').find_all('script', type='application/ld+json'):
+    # Solo los elementos <script> reales (fuera de comentarios) contienen JSON-LD; analizar
+    # el resto de la página no cambia el resultado y era el costo principal.
+    bloques = bloques_script(html)
+    recorte = html if bloques is None else ''.join(bloques)
+    for script in BeautifulSoup(recorte, 'html.parser').find_all('script', type='application/ld+json'):
         try:
             for obj in objetos(json.loads(script.string or script.get_text())):
                 tipo = obj.get('@type', [])
@@ -75,12 +82,11 @@ def extraer_producto(html):
 
 def validar_filas(filas):
     validos, invalidos = [], []
-    for fila in filas:
-        try:
-            SCHEMA.validate(pd.DataFrame([fila]), lazy=True)
+    for fila, motivo in zip(filas, validar_lote(SCHEMA, filas)):
+        if motivo is None:
             validos.append(fila)
-        except (pa.errors.SchemaErrors, pa.errors.SchemaError) as error:
-            invalidos.append({'registro': fila, 'motivo': str(error)})
+        else:
+            invalidos.append({'registro': fila, 'motivo': motivo})
     return validos, invalidos
 
 
@@ -121,13 +127,22 @@ def transformar(filas):
 
 def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_bronce=None):
     filas, cuarentena, registros, capturas_imdent, detalles = [], [], {}, [], {}
+    # Un manifiesto o una fuente de referencia dañados ya no detienen toda la corrida:
+    # se registran en `errores_entrada` y el resto de Bronce se procesa igual.
+    errores_entrada = []
+    if salida.exists():
+        raise FileExistsError(f'La salida ya existe: {salida}')
     manifiestos = sorted(bronce.glob('*/manifiesto.json'))
     if not manifiestos:
         raise ValueError('No se encontraron manifiestos Bronce')
     for manifiesto in manifiestos:
-        entradas = json.loads(manifiesto.read_text(encoding='utf-8-sig'))
-        if not isinstance(entradas, list):
-            raise ValueError(f'Manifiesto dental inválido: {manifiesto}')
+        try:
+            entradas = json.loads(manifiesto.read_text(encoding='utf-8-sig'))
+            if not isinstance(entradas, list):
+                raise ValueError(f'Manifiesto dental inválido: {manifiesto}')
+        except (ValueError, OSError, UnicodeError) as error:
+            errores_entrada.append({'fuente': 'odontologia', 'manifiesto': str(manifiesto), 'motivo': str(error)})
+            continue
         for entrada in entradas:
             try:
                 if entrada.get('estado') != 'ok':
@@ -148,16 +163,22 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
                     detalles[id(fila)] = detalle
                 fila.update(extraido)
                 filas.append(fila)
-            except (KeyError, ValueError, OSError, UnicodeError) as error:
+            except (KeyError, ValueError, OSError, UnicodeError, AttributeError, TypeError) as error:
                 cuarentena.append({'registro': entrada, 'manifiesto': str(manifiesto), 'motivo': str(error)})
     if imdent_bronce and imdent_bronce.exists():
         for manifiesto in sorted(imdent_bronce.glob('*/manifiesto.json')):
-            meta = json.loads(manifiesto.read_text(encoding='utf-8-sig'))
-            if meta.get('version') != 1 or not isinstance(meta.get('paginas'), list):
-                raise ValueError(f'Manifiesto de catálogo inválido: {manifiesto}')
+            try:
+                meta = json.loads(manifiesto.read_text(encoding='utf-8-sig'))
+                if (not isinstance(meta, dict) or meta.get('version') != 1
+                        or not isinstance(meta.get('paginas'), list)):
+                    raise ValueError(f'Manifiesto de catálogo inválido: {manifiesto}')
+                tarjetas = sum(p.get('productos_detectados', 0) for p in meta['paginas'])
+            except (ValueError, OSError, UnicodeError, AttributeError, TypeError) as error:
+                errores_entrada.append({'fuente': 'imd_catalogo', 'manifiesto': str(manifiesto), 'motivo': str(error)})
+                continue
             capturas_imdent.append({'manifiesto': str(manifiesto), 'estado': meta.get('estado'),
                                     'total_anunciado': meta.get('total_anunciado'),
-                                    'tarjetas_detectadas': sum(p.get('productos_detectados', 0) for p in meta['paginas'])})
+                                    'tarjetas_detectadas': tarjetas})
             vistos = set()
             for entrada in meta['paginas']:
                 try:
@@ -186,7 +207,7 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
                             vistos.add(fila['url'])
                             filas.append(fila)
                             registros[id(fila)] = registro
-                except (KeyError, ValueError, OSError, UnicodeError) as error:
+                except (KeyError, ValueError, OSError, UnicodeError, AttributeError, TypeError) as error:
                     cuarentena.append({'registro': entrada, 'manifiesto': str(manifiesto), 'motivo': str(error)})
     validos, rechazados = validar_filas(filas)
     for rechazo in rechazados:
@@ -195,9 +216,17 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
     correspondencias = []
     issste_validos, issste_rechazados = [], []
     if catalogo_manifest is not None and referencias is not None:
-        catalogo, hash_catalogo = cargar_catalogo(catalogo_manifest)
-        correspondencias = generar_correspondencias(filas, validos, catalogo, cargar_referencias(referencias), hash_catalogo)
-        issste_validos, issste_rechazados = procesar_issste(catalogo_manifest)
+        try:
+            catalogo, hash_catalogo = cargar_catalogo(catalogo_manifest)
+            issste_validos, issste_rechazados = procesar_issste(catalogo_manifest)
+        except (ValueError, KeyError, OSError, UnicodeError) as error:
+            errores_entrada.append({'fuente': 'issste', 'manifiesto': str(catalogo_manifest), 'motivo': str(error)})
+            catalogo_manifest = None
+        if catalogo_manifest is not None:
+            try:
+                correspondencias = generar_correspondencias(filas, validos, catalogo, cargar_referencias(referencias), hash_catalogo)
+            except (ValueError, KeyError, OSError, UnicodeError) as error:
+                errores_entrada.append({'fuente': 'referencias', 'manifiesto': str(referencias), 'motivo': str(error)})
     salida.mkdir(parents=True, exist_ok=False)
     (salida / 'cuarentena.json').write_text(json.dumps(cuarentena, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
     enriquecidos = [{**fila, 'registro_origen': registros.get(id(fila), ''),
@@ -214,7 +243,10 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
     pd.DataFrame(diagnostico, columns=['fuente', 'tienda', 'categoria', 'total',
                                       'precio_faltante', 'porcentaje_faltante']).to_csv(
         salida / 'diagnostico_faltantes.csv', index=False, encoding='utf-8-sig')
-    estimaciones = estimar_faltantes(plata, cuarentena)
+    # El historial por ficha y la validación se calculan una sola vez (antes, tres y dos veces).
+    historiales = _historial_por_ficha(plata)
+    validacion = validar_imputacion(plata, historiales)
+    estimaciones = estimar_faltantes(plata, cuarentena, validacion, historiales)
     columnas_estimacion = ['fuente', 'url', 'producto', 'fecha_utc', 'categoria', 'archivo', 'sha256',
                            'registro_origen', 'precio_original', 'precio_estimado_mxn', 'es_imputado',
                            'metodo', 'n_referencias', 'fecha_observacion_referencia', 'sha256_observacion_referencia',
@@ -222,7 +254,6 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
                            'diagnostico_confiabilidad', 'motivo_cuarentena', 'advertencia']
     pd.DataFrame(estimaciones, columns=columnas_estimacion).to_csv(
         salida / 'estimaciones_cuarentena.csv', index=False, encoding='utf-8-sig')
-    validacion = validar_imputacion(plata)
     columnas_validacion = ['tienda', 'categoria', 'fecha_grupo', 'url_oculta', 'precio_observado',
                            'precio_estimado_validacion', 'error_absoluto', 'error_porcentual',
                            'n_entrenamiento', 'metodo', 'fecha_utc_objetivo', 'fecha_utc_referencia', 'sha256_referencia']
@@ -252,6 +283,7 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
                'validacion_historial_mape': (sum(x['error_porcentual'] for x in validacion_historial) / len(validacion_historial) if validacion_historial else None),
                'atipicos_grupo': int(plata['atipico_iqr_grupo'].fillna(False).sum()),
                'faltantes_candidatos': pd.DataFrame(filas).isna().sum().astype(int).to_dict() if filas else {},
+               'errores_entrada': errores_entrada,
                'nota': 'Estadística exploratoria; productos y condiciones no verificados como equivalentes.'}
     (salida / 'resumen.json').write_text(json.dumps(resumen, ensure_ascii=False, indent=2), encoding='utf-8')
     return resumen

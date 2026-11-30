@@ -14,3 +14,5 @@ La arquitectura utiliza Bronce (datos originales), Plata (validación y homologa
 La [entrega E1](docs/E1/ENTREGA.md) incorpora un pipeline reproducible hasta Plata y Oro, validación Pandera, cuarentena y estimaciones exploratorias separadas. Las variantes y condiciones aún no se han comprobado como equivalentes. La [relatoría](docs/relatoria-E1.md) describe resultados y pendientes.
 
 La captura ampliada de cuatro tiendas mexicanas de Imdent se ejecuta con `python -m scripts.captura_imdent`; después, `python -m src.e1` procesa los archivos descargados. Véanse el alcance, la cuarentena y las limitaciones en la ficha E1.
+
+La [entrega E3](docs/E3/ENTREGA.md) optimiza el pipeline con una comparativa medida antes y después ([optimización](docs/E3/optimizacion.md)) y publica la capa Oro como dataset abierto (CC BY 4.0) en [`datos/publicado/e3/`](datos/publicado/e3/), con su [datasheet](docs/E3/datasheet.md). La [relatoría](docs/relatoria-E3.md) resume la etapa.

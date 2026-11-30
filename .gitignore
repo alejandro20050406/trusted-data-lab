@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 datos/e1/
 ~$*
+graphify-out/

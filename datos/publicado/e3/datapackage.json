@@ -1,0 +1,188 @@
+{
+  "name": "trusted-data-lab-oro-insumos-dentales",
+  "title": "Trusted Data Lab — Capa Oro de insumos dentales (ofertas públicas y catálogo ISSSTE)",
+  "version": "1.0.0",
+  "description": "Última oferta válida por URL de insumos dentales en tiendas públicas mexicanas (Imdent, Tu Universo Dental, Dentalink Market) y catálogo institucional de insumos del ISSSTE, con linaje a la captura original. Ver datasheet en docs/E3/datasheet.md.",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 International",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "homepage": "https://github.com/alejandro20050406/trusted-data-lab",
+  "created": "2026-11-30T01:32:12+00:00",
+  "contributors": [
+    {
+      "title": "Adrián",
+      "role": "author"
+    },
+    {
+      "title": "Ángel",
+      "role": "author"
+    }
+  ],
+  "keywords": [
+    "insumos dentales",
+    "precios",
+    "ISSSTE",
+    "Colima",
+    "México",
+    "linaje de datos"
+  ],
+  "temporal": {
+    "ofertas_desde": "2026-11-29T20:43:50.254824+00:00",
+    "ofertas_hasta": "2026-11-29T20:46:44.212631+00:00"
+  },
+  "sources": [
+    {
+      "title": "Imdent (catálogos de cuatro tiendas)",
+      "path": "https://imdent.com"
+    },
+    {
+      "title": "Tu Universo Dental",
+      "path": "https://www.tuuniversodental.com.mx"
+    },
+    {
+      "title": "Dentalink Market",
+      "path": "https://dentalinkmarket.com"
+    },
+    {
+      "title": "ISSSTE — catálogo de insumos",
+      "path": "https://www.issste.gob.mx/datosabiertos/catalogoinsumos.csv"
+    }
+  ],
+  "resources": [
+    {
+      "name": "oro_inventario",
+      "path": "oro_inventario.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "hash": "sha256:979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+      "bytes": 2169561,
+      "conteos": {
+        "oferta_comercial": 2089,
+        "catalogo_issste": 1579
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "tipo_registro",
+            "type": "string",
+            "description": "oferta_comercial (precio observado en una tienda) o catalogo_issste (entrada institucional sin precio)."
+          },
+          {
+            "name": "identificador",
+            "type": "string",
+            "description": "URL de la oferta, o clave|nivel_atencion en ISSSTE. Único junto con tipo_registro."
+          },
+          {
+            "name": "fuente",
+            "type": "string",
+            "description": "imdent_catalogo, tu_universo_dental, dentalink_market o ISSSTE."
+          },
+          {
+            "name": "vendedor",
+            "type": "string",
+            "description": "Vendedor identificado en la ficha (solo Dentalink); vacío si no se identifica."
+          },
+          {
+            "name": "tienda_imdent",
+            "type": "string",
+            "description": "Tienda de Imdent derivada de la URL; vacío en otras fuentes."
+          },
+          {
+            "name": "producto",
+            "type": "string",
+            "description": "Nombre publicado por la fuente, sin modificar salvo espacios."
+          },
+          {
+            "name": "categoria",
+            "type": "string",
+            "description": "Categoría textual heurística (regex); sin_clasificar si no coincide. No es clasificación clínica."
+          },
+          {
+            "name": "unidad",
+            "type": "string",
+            "description": "Unidad de presentación ISSSTE; vacío en ofertas."
+          },
+          {
+            "name": "nivel_atencion",
+            "type": "string",
+            "description": "Nivel de atención ISSSTE tal como lo publica la fuente; vacío en ofertas."
+          },
+          {
+            "name": "nivel_atencion_normalizado",
+            "type": "string",
+            "description": "Nivel de atención con una sola grafía (1er Nivel, 2do y 3er Nivel, 1er 2do y 3er Nivel, Clave administrativa interna). ambiguo_revisar si la grafía no permite decidir; vacío en ofertas."
+          },
+          {
+            "name": "precio_observado_mxn",
+            "type": "number",
+            "description": "Precio publicado en MXN en la fecha de captura. Vacío en ISSSTE (la fuente no publica precios). No incluye envío ni impuestos no mostrados."
+          },
+          {
+            "name": "disponibilidad",
+            "type": "string",
+            "description": "sin_stock si la ficha lo indica; no_verificada en otro caso. No garantiza existencia ni entrega."
+          },
+          {
+            "name": "fecha_utc",
+            "type": "datetime",
+            "description": "Fecha y hora UTC de la captura Bronce de la que proviene la fila (ISO 8601)."
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "description": "URL de la oferta o del archivo ISSSTE."
+          },
+          {
+            "name": "sha256",
+            "type": "string",
+            "description": "SHA-256 del archivo Bronce original (HTML o CSV) que respalda la fila."
+          },
+          {
+            "name": "archivo_bronce",
+            "type": "string",
+            "description": "Ruta del archivo Bronce dentro del repositorio."
+          },
+          {
+            "name": "registro_origen",
+            "type": "string",
+            "description": "Identificador interno: id de tarjeta Imdent, URL, o número de línea del CSV ISSSTE."
+          },
+          {
+            "name": "clave_issste_verificada",
+            "type": "string",
+            "description": "Clave ISSSTE solo si una revisión humana exacta y vigente la vincula; en filas ISSSTE, su propia clave."
+          },
+          {
+            "name": "estado_vinculo_issste",
+            "type": "string",
+            "description": "exacta_revisada, conflicto_correspondencias, sin_correspondencia o registro_issste."
+          }
+        ],
+        "primaryKey": [
+          "tipo_registro",
+          "identificador"
+        ],
+        "missingValues": [
+          ""
+        ]
+      }
+    }
+  ],
+  "pipeline": {
+    "comando": "python -m src.e1",
+    "resumen_corrida": {
+      "entradas": 34953,
+      "validos": 33439,
+      "cuarentena": 1514,
+      "issste_validos": 1579,
+      "issste_cuarentena": 4,
+      "oro_filas": 3668
+    },
+    "errores_entrada": []
+  }
+}

@@ -12,6 +12,7 @@ on:
       - 'requirements-e1.txt'
       - 'requirements-e2.txt'
       - 'requirements-lab.txt'
+      - 'requirements-e3.txt'
       - 'datos/bronce/ipc_salud/**'
       - '.github/workflows/e1.yml'
 jobs:
@@ -30,6 +31,16 @@ jobs:
       - name: Generar Plata y Oro
         if: always() && steps.imdent.outcome != 'skipped'
         run: python -m src.e1 --salida salida-e1
+      - name: Empaquetar dataset Oro E3 (contrato Oro)
+        if: always() && hashFiles('salida-e1/oro_inventario.csv') != ''
+        run: python -m scripts.publicar_dataset_e3 --desde salida-e1 --destino salida-e3/dataset --zip salida-e3/trusted-data-lab-oro-e3.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dataset-oro-e3
+          path: salida-e3/
+          retention-days: 90
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

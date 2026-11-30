@@ -1,0 +1,7 @@
+version,repeticion,medicion,segundos,memoria_pico_bytes,error,violaciones_contrato_oro,validos,cuarentena,oro_filas
+antes,1,tiempo_y_memoria,733.2476376000013,262864896,,0,33439,1514,3668
+despues,1,tiempo_y_memoria,69.50071549999848,268644352,,0,33439,1514,3668
+antes,2,tiempo_y_memoria,699.333232500001,261259264,,0,33439,1514,3668
+despues,2,tiempo_y_memoria,70.46653250000236,269144064,,0,33439,1514,3668
+antes,3,tiempo_y_memoria,698.0813314000006,245272576,,0,33439,1514,3668
+despues,3,tiempo_y_memoria,86.85085629999958,268947456,,0,33439,1514,3668

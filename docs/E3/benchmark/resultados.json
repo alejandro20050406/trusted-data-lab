@@ -1,0 +1,50 @@
+{
+  "fecha_utc": "2026-11-30T01:19:25+00:00",
+  "equipo": {
+    "sistema": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+  },
+  "commit_antes": "e74c2da79a6027850f261df9916fb9a8b59bd20e",
+  "commit_despues": "6be84c8126ba787e9e2be948367d981f389fbafb",
+  "repeticiones": 3,
+  "antes": {
+    "corridas": 3,
+    "fallas_ejecucion": 0,
+    "segundos_mediana": 699.333232500001,
+    "segundos_min": 698.0813314000006,
+    "segundos_max": 733.2476376000013,
+    "memoria_pico_mb_mediana": 249.15625,
+    "tracemalloc_pico_mb": null,
+    "violaciones_contrato_oro": 0
+  },
+  "despues": {
+    "corridas": 3,
+    "fallas_ejecucion": 0,
+    "segundos_mediana": 70.46653250000236,
+    "segundos_min": 69.50071549999848,
+    "segundos_max": 86.85085629999958,
+    "memoria_pico_mb_mediana": 256.48828125,
+    "tracemalloc_pico_mb": null,
+    "violaciones_contrato_oro": 0
+  },
+  "cambio_porcentual": {
+    "tiempo": -89.92375462437326,
+    "memoria_pico": 2.942744261883858,
+    "tracemalloc_pico": null
+  },
+  "salidas_identicas": true,
+  "inyeccion_fallas": {
+    "antes": {
+      "escenarios": 9,
+      "corridas_abortadas": 6,
+      "sin_oro": 6
+    },
+    "despues": {
+      "escenarios": 9,
+      "corridas_abortadas": 0,
+      "sin_oro": 0
+    }
+  },
+  "nota": "Mismas entradas Bronce y mismo equipo; corridas alternadas antes/después."
+}
