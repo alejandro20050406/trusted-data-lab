@@ -1,0 +1,19 @@
+escenario,descripcion,version,corrida_abortada,error,oro_generado,oro_filas,cuarentena,errores_entrada_registrados
+control_sin_fallas,Copia sin alterar (referencia).,antes,False,,True,1582,9,0
+control_sin_fallas,Copia sin alterar (referencia).,despues,False,,True,1582,9,0
+html_imdent_alterado,Se modifica un byte de una página Imdent (SHA-256 distinto).,antes,False,,True,1582,1,0
+html_imdent_alterado,Se modifica un byte de una página Imdent (SHA-256 distinto).,despues,False,,True,1582,1,0
+html_imdent_faltante,Se borra una página Imdent listada en el manifiesto.,antes,False,,True,1582,1,0
+html_imdent_faltante,Se borra una página Imdent listada en el manifiesto.,despues,False,,True,1582,1,0
+manifiesto_dental_corrupto,JSON del manifiesto dental truncado.,antes,True,JSONDecodeError: Unterminated string starting at: line 36 column 22 (char 1728),False,,,0
+manifiesto_dental_corrupto,JSON del manifiesto dental truncado.,despues,False,,True,1579,9,1
+manifiesto_dental_no_lista,El manifiesto dental es un objeto y no una lista.,antes,True,ValueError: Manifiesto dental inválido: <temporal>\escenario-manifiesto_dental_no_lista\odontologia\20261129T204346606838Z-odontologia\manifiesto.json,False,,,0
+manifiesto_dental_no_lista,El manifiesto dental es un objeto y no una lista.,despues,False,,True,1579,9,1
+manifiesto_imdent_corrupto,JSON del manifiesto Imdent truncado.,antes,True,"JSONDecodeError: Expecting ',' delimiter: line 16 column 2 (char 577)",False,,,0
+manifiesto_imdent_corrupto,JSON del manifiesto Imdent truncado.,despues,False,,True,1582,0,1
+manifiesto_imdent_version,El manifiesto Imdent declara una versión desconocida.,antes,True,ValueError: Manifiesto de catálogo inválido: <temporal>\escenario-manifiesto_imdent_version\imd\20261113T042507754544Z-deposito-dental-dentac\manifiesto.json,False,,,0
+manifiesto_imdent_version,El manifiesto Imdent declara una versión desconocida.,despues,False,,True,1582,0,1
+catalogo_issste_hash,El SHA-256 del manifiesto ISSSTE no coincide con el archivo.,antes,True,ValueError: SHA-256 del catálogo ISSSTE no coincide,False,,,0
+catalogo_issste_hash,El SHA-256 del manifiesto ISSSTE no coincide con el archivo.,despues,False,,True,3,9,1
+referencias_esquema,El CSV de correspondencias tiene columnas inesperadas.,antes,True,ValueError: Referencia incompleta o esquema inesperado,False,,,0
+referencias_esquema,El CSV de correspondencias tiene columnas inesperadas.,despues,False,,True,1582,9,1

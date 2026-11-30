@@ -175,7 +175,7 @@ def inyeccion_fallas(arboles, entradas, temporal):
             resumen = resultado['resumen']
             filas.append({'escenario': nombre, 'descripcion': descripcion, 'version': version,
                           'corrida_abortada': bool(resultado['error']),
-                          'error': (resultado['error'] or '')[:200],
+                          'error': (resultado['error'] or '').replace(str(temporal), '<temporal>')[:200],
                           'oro_generado': (destino / 'oro_inventario.csv').exists(),
                           'oro_filas': resumen.get('oro_filas'),
                           'cuarentena': resumen.get('cuarentena'),
