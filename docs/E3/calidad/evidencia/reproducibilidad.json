@@ -1,0 +1,234 @@
+{
+  "commit": "6cf1d72acf52702f1aedc2f767ac07a0515e7132",
+  "arbol_local_con_cambios_sin_commit": false,
+  "fecha_utc": "2026-11-30T22:25:31+00:00",
+  "python_anfitrion": "3.14.3",
+  "sistema": "Windows-11",
+  "pasos": [
+    {
+      "comando": "git clone <repositorio local> <temporal>/repo",
+      "codigo_salida": 0,
+      "segundos": 3.2,
+      "ultimas_lineas": []
+    },
+    {
+      "comando": "git checkout --quiet 6cf1d72acf52702f1aedc2f767ac07a0515e7132",
+      "codigo_salida": 0,
+      "segundos": 0.5,
+      "ultimas_lineas": []
+    },
+    {
+      "comando": "python -m venv <temporal>/venv",
+      "codigo_salida": 0,
+      "segundos": 6.9,
+      "ultimas_lineas": [
+        "Actual environment location may have moved due to redirects, links or junctions.",
+        "  Requested location: \"<temporal>\\venv\\Scripts\\python.exe\"",
+        "  Actual location:    \"<temporal>\\venv\\Scripts\\python.exe\""
+      ]
+    },
+    {
+      "comando": "python -m pip install --quiet -r requirements-e3.txt",
+      "codigo_salida": 0,
+      "segundos": 113.1,
+      "ultimas_lineas": [
+        "[notice] A new release of pip is available: 25.3 -> 26.3",
+        "[notice] To update, run: <temporal>\\venv\\Scripts\\python.exe -m pip install --upgrade pip"
+      ]
+    },
+    {
+      "comando": "python -m src.e1 --salida <temporal>\\salida-e1",
+      "codigo_salida": 0,
+      "segundos": 80.9,
+      "ultimas_lineas": [
+        "  \"nota\": \"Estad�stica exploratoria; productos y condiciones no verificados como equivalentes.\"",
+        "}",
+        "Salida: <temporal>\\salida-e1"
+      ]
+    },
+    {
+      "comando": "python -m scripts.publicar_dataset_e3 --desde <temporal>\\salida-e1 --destino <temporal>\\dataset",
+      "codigo_salida": 0,
+      "segundos": 0.5,
+      "ultimas_lineas": [
+        "  },",
+        "  \"destino\": \"<temporal>\\\\dataset\"",
+        "}"
+      ]
+    },
+    {
+      "comando": "python -m scripts.analisis_multivariado_e3",
+      "codigo_salida": 0,
+      "segundos": 10.7,
+      "ultimas_lineas": [
+        "2087 unidades; Pillai 0.3550; p permutaci�n 0.0010; salidas en multivariado/"
+      ]
+    },
+    {
+      "comando": "python -m unittest discover -s tests",
+      "codigo_salida": 0,
+      "segundos": 27.2,
+      "ultimas_lineas": [
+        "Ran 110 tests in 17.321s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "dataset": [
+    {
+      "archivo": "LICENSE.md",
+      "sha256_versionado": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+      "sha256_reproducido": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+      "igual": true
+    },
+    {
+      "archivo": "README.md",
+      "sha256_versionado": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+      "sha256_reproducido": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+      "igual": true
+    },
+    {
+      "archivo": "SHA256SUMS.txt",
+      "sha256_versionado": "9aabddd0a6a63824188df9e76ff9b5c418c6176dcce94ea7b2f095c92baa131a",
+      "sha256_reproducido": "7054a7eb358aece7a74579e564170c2f28c1818c0eae18605307f1bd3a713252",
+      "igual": false,
+      "igual_sin_fecha_de_publicacion": true
+    },
+    {
+      "archivo": "datapackage.json",
+      "sha256_versionado": "bfa3d8bb679f31d695b5772f18a33b6d6415264251faa09b9c783bd874da8848",
+      "sha256_reproducido": "ef466da78282fe7fe8672355d5b1d4bfda8f8e8e34bc9fbd50ee71aab15ce55d",
+      "igual": false,
+      "igual_sin_fecha_de_publicacion": true
+    },
+    {
+      "archivo": "diccionario_datos.csv",
+      "sha256_versionado": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+      "sha256_reproducido": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+      "igual": true
+    },
+    {
+      "archivo": "oro_inventario.csv",
+      "sha256_versionado": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+      "sha256_reproducido": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+      "igual": true
+    }
+  ],
+  "analisis": [
+    {
+      "archivo": "consultorio/lib/observatorio/mapa-pca.json",
+      "sha256_versionado": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+      "sha256_reproducido": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/analisis-multivariado.md",
+      "sha256_versionado": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+      "sha256_reproducido": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/anovas_separados.csv",
+      "sha256_versionado": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+      "sha256_reproducido": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/biplot.png",
+      "sha256_versionado": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+      "sha256_reproducido": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/correlaciones.csv",
+      "sha256_versionado": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+      "sha256_reproducido": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/correlaciones.png",
+      "sha256_versionado": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+      "sha256_reproducido": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/covarianzas.csv",
+      "sha256_versionado": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+      "sha256_reproducido": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/covarianzas.png",
+      "sha256_versionado": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+      "sha256_reproducido": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/descriptivos_por_tienda.csv",
+      "sha256_versionado": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+      "sha256_reproducido": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/diccionario_variables.csv",
+      "sha256_versionado": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+      "sha256_reproducido": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/mapa_componentes.png",
+      "sha256_versionado": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+      "sha256_reproducido": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/matriz_multivariada.csv",
+      "sha256_versionado": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+      "sha256_reproducido": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/pca_cargas.csv",
+      "sha256_versionado": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+      "sha256_reproducido": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/pca_varianza.csv",
+      "sha256_versionado": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+      "sha256_reproducido": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/qq_mahalanobis.png",
+      "sha256_versionado": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+      "sha256_reproducido": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/resultados.json",
+      "sha256_versionado": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+      "sha256_reproducido": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+      "igual": true
+    },
+    {
+      "archivo": "docs/E3/multivariado/sedimentacion.png",
+      "sha256_versionado": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+      "sha256_reproducido": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+      "igual": true
+    }
+  ],
+  "completado": true,
+  "archivos_comparados": 23,
+  "archivos_iguales": 21,
+  "diferentes": [
+    "SHA256SUMS.txt",
+    "datapackage.json"
+  ],
+  "diferentes_solo_por_fecha_de_publicacion": [
+    "SHA256SUMS.txt",
+    "datapackage.json"
+  ],
+  "diferencias_reales": []
+}

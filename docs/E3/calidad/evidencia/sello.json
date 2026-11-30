@@ -1,0 +1,342 @@
+{
+  "fecha": "2026-11-30",
+  "fecha_disponibilidad": "2026-11-30",
+  "fecha_secretos": "2026-11-30",
+  "cambios_sin_escanear": [],
+  "cambios_sin_reproducir": [],
+  "disponibilidad": {
+    "desde": "2026-11-16",
+    "hasta": "2026-11-29",
+    "esperadas": 14,
+    "exitosas": 12,
+    "proporcion": 0.8571428571428571,
+    "detalle": [
+      {
+        "dia_programado": "2026-11-16",
+        "ejecuciones": [
+          43969365334
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-17",
+        "ejecuciones": [
+          44176375324
+        ],
+        "conclusiones": [
+          "failure"
+        ],
+        "exitoso": false
+      },
+      {
+        "dia_programado": "2026-11-18",
+        "ejecuciones": [
+          44394102021
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-19",
+        "ejecuciones": [
+          44612703335
+        ],
+        "conclusiones": [
+          "failure"
+        ],
+        "exitoso": false
+      },
+      {
+        "dia_programado": "2026-11-20",
+        "ejecuciones": [
+          44812506962
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-21",
+        "ejecuciones": [
+          44941412965
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-22",
+        "ejecuciones": [
+          45063139887
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-23",
+        "ejecuciones": [
+          45294362024
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-24",
+        "ejecuciones": [
+          45502608230
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-25",
+        "ejecuciones": [
+          45708054032
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-26",
+        "ejecuciones": [
+          45900228629
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-27",
+        "ejecuciones": [
+          46070547680
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-28",
+        "ejecuciones": [
+          46186054583
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-29",
+        "ejecuciones": [
+          46308069258
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      }
+    ]
+  },
+  "completitud": {
+    "filas": 3668,
+    "celdas_evaluadas": 45595,
+    "celdas_no_vacias": 45595,
+    "proporcion_celdas": 1.0,
+    "filas_completas": 3668,
+    "proporcion_filas": 1.0,
+    "por_columna": [
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "archivo_bronce",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "categoria",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "clave_issste_verificada",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "estado_vinculo_issste",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "fecha_utc",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "fuente",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "identificador",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "nivel_atencion",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "producto",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "registro_origen",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "sha256",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "tipo_registro",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "unidad",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "archivo_bronce",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "categoria",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "estado_vinculo_issste",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "fecha_utc",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "fuente",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "identificador",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "precio_observado_mxn",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "producto",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "registro_origen",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "sha256",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "tipo_registro",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "url",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      }
+    ]
+  },
+  "cobertura_total": 70.66227150134851
+}
