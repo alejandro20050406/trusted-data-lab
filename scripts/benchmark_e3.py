@@ -6,8 +6,8 @@ Bronce, en procesos separados y alternados. Por cada corrida registra:
 
 - tiempo de `ejecutar()` (segundos, reloj de pared con `perf_counter`);
 - memoria máxima del proceso (pico del conjunto de trabajo en Windows, RSS máximo en Linux);
-- pico de memoria asignada por Python (`tracemalloc`, en una corrida adicional, porque
-  el rastreo agrega costo de tiempo);
+- opcionalmente (`--tracemalloc`), el pico de memoria asignada por Python en una corrida
+  adicional, porque el rastreo agrega costo de tiempo;
 - errores: fallas de ejecución y violaciones del contrato Oro sobre la salida.
 
 También compara archivo por archivo las salidas de ambas versiones para comprobar que
@@ -188,6 +188,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--antes', default=ANTES, help='commit o tag de la versión anterior')
     parser.add_argument('--repeticiones', type=int, default=3)
+    parser.add_argument('--tracemalloc', action='store_true',
+                        help='agrega una corrida con tracemalloc por versión (lenta en la versión anterior)')
     parser.add_argument('--salida', type=Path, default=Path('docs/E3/benchmark'))
     parser.add_argument('--bronce', type=Path, default=Path('datos/bronce/odontologia'))
     parser.add_argument('--imd-bronce', type=Path, default=Path('datos/bronce/imd_catalogo'))
@@ -220,7 +222,7 @@ def main():
                                  'oro_filas': resultado['resumen'].get('oro_filas')})
                 print(version, repeticion, resultado['segundos'], resultado['error'], flush=True)
         trazas = {}
-        for version, arbol in arboles.items():
+        for version, arbol in (arboles.items() if args.tracemalloc else ()):
             resultado = correr(arbol, entradas, temporal / f'{version}-traza', traza=True)
             trazas[version] = resultado['tracemalloc_pico_bytes']
         equivalencia = comparar_salidas(temporal / 'antes-1', temporal / 'despues-1')
