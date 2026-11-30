@@ -1,0 +1,4 @@
+grupo,log_precio_mean,log_precio_std,log_precio_count,desv_categoria_mean,desv_categoria_std,desv_categoria_count,log_surtido_mean,log_surtido_std,log_surtido_count,palabras_nombre_mean,palabras_nombre_std,palabras_nombre_count,digitos_nombre_mean,digitos_nombre_std,digitos_nombre_count
+Del Caribe,2.940201,0.620730,791,0.429520,0.583717,791,2.289753,0.631497,791,5.731985,2.563912,791,1.127686,1.873230,791
+Goldentist,3.630052,0.544622,46,1.006924,0.544138,46,1.450444,0.352352,46,5.108696,1.337132,46,0.521739,1.048579,46
+Q Narvarte,2.185624,0.682492,1250,-0.324909,0.653375,1250,2.487600,0.622253,1250,5.476800,1.727150,1250,1.223200,1.482410,1250

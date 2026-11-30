@@ -1,2 +1,4 @@
 -r requirements-e2.txt
+-r requirements-lab.txt
 psutil==7.2.2
+coverage==7.18.0
