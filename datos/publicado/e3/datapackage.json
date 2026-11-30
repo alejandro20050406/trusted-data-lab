@@ -11,7 +11,7 @@
     }
   ],
   "homepage": "https://github.com/alejandro20050406/trusted-data-lab",
-  "created": "2026-11-30T00:42:15+00:00",
+  "created": "2026-11-30T01:32:12+00:00",
   "contributors": [
     {
       "title": "Adrián",
@@ -182,6 +182,7 @@
       "issste_validos": 1579,
       "issste_cuarentena": 4,
       "oro_filas": 3668
-    }
+    },
+    "errores_entrada": []
   }
 }

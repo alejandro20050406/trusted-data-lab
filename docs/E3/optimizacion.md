@@ -5,7 +5,7 @@ Se compara el pipeline Bronce → Plata → Oro (`python -m src.e1`) antes y des
 | Elemento | Valor |
 | --- | --- |
 | Versión anterior | `e74c2da` (punto de partida de E3, igual a `main` al iniciar) |
-| Versión posterior | `6be84c8` (rama `trabajo-e3`) |
+| Versión posterior | `6be84c8` (rama `trabajo-e3`). Las correcciones de revisión posteriores (recorte de HTML que respeta comentarios, publicación segura) se verificaron con una corrida completa: las 12 salidas siguen idénticas byte a byte |
 | Entradas | 18 capturas dentales, 72 capturas de catálogo Imdent (624 páginas) y el catálogo ISSSTE: 34,953 registros comerciales y 1,583 filas institucionales |
 | Equipo | Windows 11, Python 3.14.0, AMD Family 25 Model 68 (12 hilos) |
 | Repeticiones | 3 por versión, el 29 de noviembre de 2026 |

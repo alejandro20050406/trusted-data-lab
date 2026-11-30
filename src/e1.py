@@ -4,7 +4,6 @@ import datetime as dt
 import hashlib
 import json
 import math
-import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -16,6 +15,7 @@ from src.catalogo_imdent import extraer_listado
 from src.dentalink import extraer_precio_principal
 from src.validacion_e1 import url_https_valida
 from src.validacion_lote import validar_lote
+from src.html_recorte import bloques_script
 from src.preprocesamiento_e1 import (enriquecer, estimar_faltantes, validar_imputacion, diagnosticar_faltantes,
                                      _historial_por_ficha)
 from src.integracion_oro import ISSSTE_SCHEMA, procesar_issste, construir_oro
@@ -50,14 +50,12 @@ def objetos(valor):
             yield from objetos(valor['@graph'])
 
 
-SCRIPT = re.compile(r'<script\b[^>]*>.*?</script\s*>', re.S | re.I)
-
-
 def extraer_producto(html):
     productos = []
-    # Solo los elementos <script> contienen JSON-LD; analizar el resto de la página no
-    # cambia el resultado y era el costo principal. Sin recortes se analiza todo.
-    recorte = ''.join(SCRIPT.findall(html)) or html
+    # Solo los elementos <script> reales (fuera de comentarios) contienen JSON-LD; analizar
+    # el resto de la página no cambia el resultado y era el costo principal.
+    bloques = bloques_script(html)
+    recorte = html if bloques is None else ''.join(bloques)
     for script in BeautifulSoup(recorte, 'html.parser').find_all('script', type='application/ld+json'):
         try:
             for obj in objetos(json.loads(script.string or script.get_text())):
@@ -174,12 +172,13 @@ def ejecutar(bronce, salida, catalogo_manifest=None, referencias=None, imdent_br
                 if (not isinstance(meta, dict) or meta.get('version') != 1
                         or not isinstance(meta.get('paginas'), list)):
                     raise ValueError(f'Manifiesto de catálogo inválido: {manifiesto}')
-            except (ValueError, OSError, UnicodeError) as error:
+                tarjetas = sum(p.get('productos_detectados', 0) for p in meta['paginas'])
+            except (ValueError, OSError, UnicodeError, AttributeError, TypeError) as error:
                 errores_entrada.append({'fuente': 'imd_catalogo', 'manifiesto': str(manifiesto), 'motivo': str(error)})
                 continue
             capturas_imdent.append({'manifiesto': str(manifiesto), 'estado': meta.get('estado'),
                                     'total_anunciado': meta.get('total_anunciado'),
-                                    'tarjetas_detectadas': sum(p.get('productos_detectados', 0) for p in meta['paginas'])})
+                                    'tarjetas_detectadas': tarjetas})
             vistos = set()
             for entrada in meta['paginas']:
                 try:

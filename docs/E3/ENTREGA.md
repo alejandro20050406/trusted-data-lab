@@ -27,9 +27,9 @@ En PowerShell, desde la raíz del proyecto y con Python 3.12 o superior:
 .\.venv\Scripts\python.exe -m scripts.benchmark_e3 --repeticiones 3 --salida salida-e3-benchmark
 ```
 
-1. Las pruebas son 71; las 12 nuevas están en [`tests/test_e3.py`](../../tests/test_e3.py).
+1. Las pruebas son 78; las 19 nuevas están en [`tests/test_e3.py`](../../tests/test_e3.py).
 2. `src.e1` genera Plata y Oro en alrededor de 70 s con las capturas actuales. La carpeta de salida no debe existir.
-3. `publicar_dataset_e3` revisa el contrato Oro y escribe el paquete. Si hay una sola violación, falla sin escribir nada. Sin `--desde`, ejecuta el pipeline por su cuenta.
+3. `publicar_dataset_e3` revisa el contrato Oro y escribe el paquete. Si hay una sola violación, falla sin escribir nada. También se niega si `resumen.json` registra `errores_entrada` (una fuente que no se pudo leer); `--permitir-errores-entrada` publica de todos modos y deja los errores en `datapackage.json`. No sobrescribe una carpeta que no sea una publicación previa, y escribe en una carpeta temporal antes de reemplazar. Sin `--desde`, ejecuta el pipeline por su cuenta.
 4. `benchmark_e3` repite la comparativa; tarda alrededor de 40 minutos.
 
 Para verificar el dataset descargado, cada archivo debe responder `True`:

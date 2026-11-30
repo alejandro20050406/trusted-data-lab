@@ -9,7 +9,9 @@ contrato Oro y escribe en `datos/publicado/e3/`:
 - `LICENSE.md`, `README.md` y `SHA256SUMS.txt`.
 
 Con `--zip` genera además un ZIP para adjuntarlo a una Release de GitHub.
-Si el contrato Oro tiene violaciones, no se escribe nada.
+Si el contrato Oro tiene violaciones o la corrida registró `errores_entrada` (una fuente
+que no pudo leerse), no se escribe nada. Solo reemplaza una publicación previa de este
+mismo dataset; nunca borra otra carpeta.
 
 Uso:
     python -m scripts.publicar_dataset_e3                 # ejecuta el pipeline y publica
@@ -93,7 +95,15 @@ def sha(ruta):
     return hashlib.sha256(ruta.read_bytes()).hexdigest()
 
 
-def publicar(desde, destino, zip_destino=None):
+def es_publicacion_previa(destino):
+    paquete = destino / 'datapackage.json'
+    try:
+        return json.loads(paquete.read_text(encoding='utf-8')).get('name') == NOMBRE
+    except (OSError, ValueError):
+        return False
+
+
+def publicar(desde, destino, zip_destino=None, permitir_errores_entrada=False):
     columnas, filas = leer_oro(desde)
     publicadas = [c for c, _, _ in DICCIONARIO]
     esperadas = [c for c in publicadas if c != 'nivel_atencion_normalizado']
@@ -103,7 +113,17 @@ def publicar(desde, destino, zip_destino=None):
     if violaciones:
         raise ValueError(f'El contrato Oro tiene {len(violaciones)} violaciones; primera: {violaciones[0]}')
     resumen = json.loads((desde / 'resumen.json').read_text(encoding='utf-8')) if (desde / 'resumen.json').exists() else {}
+    errores_entrada = resumen.get('errores_entrada') or []
+    if errores_entrada and not permitir_errores_entrada:
+        # Una fuente que no se pudo leer dejaría el dataset incompleto sin que se note.
+        raise ValueError(f'La corrida registró {len(errores_entrada)} errores de entrada; '
+                         f'primero: {errores_entrada[0]}. Use --permitir-errores-entrada para publicar así.')
+    final = destino
+    if final.exists() and not es_publicacion_previa(final):
+        raise ValueError(f'{final} existe y no es una publicación previa de este dataset; no se sobrescribe')
     fechas = sorted(f['fecha_utc'] for f in filas if f['tipo_registro'] == 'oferta_comercial')
+    # Se escribe en una carpeta temporal hermana y solo al final reemplaza a la anterior.
+    destino = final.parent / f'.{final.name}.tmp'
     if destino.exists():
         shutil.rmtree(destino)
     destino.mkdir(parents=True)
@@ -140,7 +160,8 @@ def publicar(desde, destino, zip_destino=None):
                        'primaryKey': ['tipo_registro', 'identificador'], 'missingValues': ['']},
         }],
         'pipeline': {'comando': 'python -m src.e1', 'resumen_corrida': {k: resumen.get(k) for k in
-                     ('entradas', 'validos', 'cuarentena', 'issste_validos', 'issste_cuarentena', 'oro_filas')}},
+                     ('entradas', 'validos', 'cuarentena', 'issste_validos', 'issste_cuarentena', 'oro_filas')},
+                     'errores_entrada': errores_entrada},
     }
     (destino / 'datapackage.json').write_text(json.dumps(paquete, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     (destino / 'LICENSE.md').write_text(
@@ -171,7 +192,10 @@ def publicar(desde, destino, zip_destino=None):
         with zipfile.ZipFile(zip_destino, 'w', zipfile.ZIP_DEFLATED) as comprimido:
             for p in sorted(destino.iterdir()):
                 comprimido.write(p, f'{NOMBRE}-{VERSION}/{p.name}')
-    return {'filas': len(filas), 'conteos': conteos, 'destino': str(destino)}
+    if final.exists():
+        shutil.rmtree(final)
+    destino.rename(final)
+    return {'filas': len(filas), 'conteos': conteos, 'destino': str(final)}
 
 
 def main():
@@ -179,9 +203,12 @@ def main():
     parser.add_argument('--desde', type=Path, help='carpeta de salida de `python -m src.e1`; si falta, se ejecuta')
     parser.add_argument('--destino', type=Path, default=Path('datos/publicado/e3'))
     parser.add_argument('--zip', type=Path, help='ruta del ZIP para la Release (opcional)')
+    parser.add_argument('--permitir-errores-entrada', action='store_true',
+                        help='publica aunque la corrida haya registrado fuentes que no pudo leer')
     args = parser.parse_args()
     if args.desde:
-        print(json.dumps(publicar(args.desde, args.destino, args.zip), ensure_ascii=False, indent=2))
+        print(json.dumps(publicar(args.desde, args.destino, args.zip, args.permitir_errores_entrada),
+                         ensure_ascii=False, indent=2))
         return
     from src.e1 import ejecutar
     with tempfile.TemporaryDirectory() as temporal:
@@ -189,7 +216,8 @@ def main():
         ejecutar(Path('datos/bronce/odontologia'), salida,
                  Path('datos/bronce/issste_insumos/20261113T015745409442Z/manifiesto.json'),
                  Path('datos/referencias/correspondencias_issste.csv'), Path('datos/bronce/imd_catalogo'))
-        print(json.dumps(publicar(salida, args.destino, args.zip), ensure_ascii=False, indent=2))
+        print(json.dumps(publicar(salida, args.destino, args.zip, args.permitir_errores_entrada),
+                         ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

@@ -197,6 +197,8 @@ def main():
                         default=Path('datos/bronce/issste_insumos/20261113T015745409442Z/manifiesto.json'))
     parser.add_argument('--referencias', type=Path, default=Path('datos/referencias/correspondencias_issste.csv'))
     args = parser.parse_args()
+    if args.repeticiones < 1:
+        parser.error('--repeticiones debe ser al menos 1')
     entradas = {'bronce': str(args.bronce.resolve()), 'imd': str(args.imd_bronce.resolve()),
                 'catalogo': str(args.catalogo.resolve()), 'referencias': str(args.referencias.resolve())}
     commit_antes = subprocess.run(['git', 'rev-parse', args.antes], cwd=RAIZ, capture_output=True,
@@ -225,7 +227,13 @@ def main():
         for version, arbol in (arboles.items() if args.tracemalloc else ()):
             resultado = correr(arbol, entradas, temporal / f'{version}-traza', traza=True)
             trazas[version] = resultado['tracemalloc_pico_bytes']
-        equivalencia = comparar_salidas(temporal / 'antes-1', temporal / 'despues-1')
+        # Si alguna versión falló antes de crear su salida no hay nada que comparar; se
+        # informa como no idéntico en lugar de perder las mediciones ya hechas.
+        if (temporal / 'antes-1').is_dir() and (temporal / 'despues-1').is_dir():
+            equivalencia = comparar_salidas(temporal / 'antes-1', temporal / 'despues-1')
+        else:
+            equivalencia = [{'archivo': '(sin salida)', 'sha256_antes': '', 'sha256_despues': '',
+                             'identico': False, 'nota': 'una versión no generó salida'}]
         fallas = inyeccion_fallas(arboles, entradas, temporal)
     finally:
         subprocess.run(['git', 'worktree', 'remove', '--force', str(arbol_antes)], cwd=RAIZ, capture_output=True)
