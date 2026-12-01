@@ -70,9 +70,14 @@ function prefijoIpv6(ip: string): string {
   return `${grupos.slice(0, 4).map((g) => g.padStart(4, "0")).join(":")}::/64`;
 }
 
-export function claveLimite(accion: "login" | "segundo-factor", ip: string | null): string {
+/**
+ * Clave del contador. Login y código se cuentan por IP; las acciones de Más >
+ * Seguridad que piden la contraseña con una sesión ya abierta, por cuenta
+ * (quien tenga una sesión robada no debe poder probar contraseñas sin tope).
+ */
+export function claveLimite(accion: "login" | "segundo-factor" | "contrasena", id: string | null): string {
   // Prefijo propio para no chocar con las claves que escribe Better Auth.
-  return `app:${accion}|${ip ?? SIN_IP}`;
+  return `app:${accion}|${id ?? SIN_IP}`;
 }
 
 /**

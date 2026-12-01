@@ -2,7 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { getAuth, type Auth } from "@/lib/auth";
+import { getDb, type Db } from "@/lib/db";
+import { session } from "@/lib/db/schema";
 
 export type Sesion = NonNullable<Awaited<ReturnType<Auth["api"]["getSession"]>>>;
 
@@ -29,4 +32,24 @@ export async function requireSession(): Promise<Sesion> {
     redirect("/login");
   }
   return sesion;
+}
+
+/**
+ * Borra todas las sesiones de la cuenta menos la más reciente. Se usa justo
+ * después de activar 2FA, cuando Better Auth acaba de crear la sesión nueva
+ * del equipo que lo activó. Devuelve cuántas sesiones cerró.
+ */
+export async function conservarSoloSesionMasReciente(userId: string, db: Db = getDb()): Promise<number> {
+  const [reciente] = await db
+    .select({ id: session.id })
+    .from(session)
+    .where(eq(session.userId, userId))
+    .orderBy(desc(session.createdAt))
+    .limit(1);
+  if (!reciente) return 0;
+  const borradas = await db
+    .delete(session)
+    .where(and(eq(session.userId, userId), ne(session.id, reciente.id)))
+    .returning({ id: session.id });
+  return borradas.length;
 }

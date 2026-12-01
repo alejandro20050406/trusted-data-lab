@@ -7,7 +7,7 @@ import { createHmac } from "node:crypto";
  */
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
-function base32(texto: string): Buffer {
+export function base32(texto: string): Buffer {
   let bits = "";
   for (const c of texto.replace(/=+$/, "").toUpperCase()) {
     const v = ALFABETO.indexOf(c);

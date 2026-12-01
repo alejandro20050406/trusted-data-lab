@@ -19,6 +19,24 @@ function crearAuth() {
       // Solo la dentista usa el sistema: la cuenta se crea con el seed.
       disableSignUp: true,
     },
+    // La app no llama a /api/auth desde el navegador: el login, el código 2FA y
+    // Más > Seguridad usan Server Actions con su propio límite
+    // (lib/limite-intentos.ts). Estas rutas HTTP responden 404 para que no
+    // haya un segundo camino con otro contador. `auth.api.*` sigue funcionando.
+    disabledPaths: [
+      "/sign-in/email",
+      "/change-password",
+      "/change-email",
+      "/delete-user",
+      "/two-factor/enable",
+      "/two-factor/disable",
+      "/two-factor/generate-backup-codes",
+      "/two-factor/get-totp-uri",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
+      "/two-factor/verify-totp",
+      "/two-factor/verify-backup-code",
+    ],
     // Límite de intentos para las peticiones HTTP a /api/auth/*. Se guarda en
     // Neon (tabla rate_limit) porque en Vercel cada función tiene su propia
     // memoria y un contador en memoria se reinicia. Las Server Actions del

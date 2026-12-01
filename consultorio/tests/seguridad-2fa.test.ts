@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { prepararDb } from "./ayuda-db";
-import { codigoInvalido, codigoTotp } from "./ayuda-totp";
+import { base32, codigoInvalido, codigoTotp } from "./ayuda-totp";
 import type { Db } from "@/lib/db";
 
 /**
@@ -82,8 +82,13 @@ describe("activar el segundo factor", () => {
 
     // Secreto y códigos cifrados en la base: no aparecen en claro.
     const [fila] = await db.select().from(twoFactor).where(eq(twoFactor.userId, u!.id));
+    // El URI lleva el secreto en base32; Better Auth guarda el secreto original
+    // cifrado. Se comprueban las dos formas.
     const secretoUri = new URL(uri).searchParams.get("secret")!;
+    const secretoOriginal = base32(secretoUri).toString("utf8");
+    expect(secretoOriginal.length).toBeGreaterThanOrEqual(16);
     expect(fila!.secret).not.toContain(secretoUri);
+    expect(fila!.secret).not.toContain(secretoOriginal);
     for (const c of codigos) expect(fila!.backupCodes).not.toContain(c);
 
     // Un código inválido no lo activa.

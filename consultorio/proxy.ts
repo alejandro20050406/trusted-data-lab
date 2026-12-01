@@ -29,7 +29,8 @@ export const config = {
     {
       // Todo menos rutas de API (responden JSON o redirecciones), archivos
       // estáticos de Next, íconos y el service worker (que trae su propia CSP).
-      source: "/((?!api|_next/static|_next/image|favicon.ico|iconos|apple-icon|sw.js|manifest.webmanifest).*)",
+      // Cada prefijo excluido termina en "/" o en el fin de la ruta: /apix sí lleva CSP.
+      source: "/((?!(?:api|_next/static|_next/image|favicon\\.ico|iconos|apple-icon|sw\\.js|manifest\\.webmanifest)(?:/|$)).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

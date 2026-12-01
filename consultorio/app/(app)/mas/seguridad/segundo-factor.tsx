@@ -62,7 +62,11 @@ export function SegundoFactor({ activo }: { activo: boolean }) {
             ejecutar(async () => {
               const r = await confirmarActivacion(String(f.get("codigo") ?? ""));
               if (!r.ok) return setError(r.error);
-              setPaso({ tipo: "codigos", codigos: paso.codigos, titulo: "Verificación en dos pasos activada" });
+              setPaso({
+                tipo: "codigos",
+                codigos: paso.codigos,
+                titulo: "Verificación en dos pasos activada. Se cerraron las sesiones de otros equipos.",
+              });
             })
           }
         >

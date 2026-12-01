@@ -94,8 +94,8 @@ describe("proxy.ts", () => {
   it("no corre en rutas de API ni en archivos estáticos", () => {
     const fuente = configProxy.matcher[0]!.source;
     const re = new RegExp(`^${fuente}$`);
-    for (const ruta of ["/login", "/observatorio", "/estilo", "/", "/pacientes/3"]) expect(re.test(ruta), ruta).toBe(true);
-    for (const ruta of ["/api/auth/sign-in/email", "/_next/static/chunks/a.js", "/sw.js", "/iconos/icono-192.png"]) {
+    for (const ruta of ["/login", "/observatorio", "/estilo", "/", "/pacientes/3", "/apix", "/iconosfoo", "/sw.jsx"]) expect(re.test(ruta), ruta).toBe(true);
+    for (const ruta of ["/api/auth/sign-in/email", "/api", "/_next/static/chunks/a.js", "/sw.js", "/iconos/icono-192.png", "/manifest.webmanifest", "/favicon.ico"]) {
       expect(re.test(ruta), ruta).toBe(false);
     }
   });

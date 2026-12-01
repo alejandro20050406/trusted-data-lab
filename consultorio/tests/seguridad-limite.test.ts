@@ -136,30 +136,34 @@ describe("formulario de inicio de sesión (Server Action)", () => {
   });
 });
 
-describe("Better Auth en /api/auth/sign-in/email", () => {
-  async function peticion(password: string, ip: string) {
+describe("rutas HTTP de Better Auth", () => {
+  async function peticion(ruta: string, ip: string, cuerpo?: object) {
     const { getAuth } = await import("@/lib/auth");
     return getAuth().handler(
-      new Request("http://localhost:3000/api/auth/sign-in/email", {
-        method: "POST",
+      new Request(`http://localhost:3000/api/auth${ruta}`, {
+        method: cuerpo ? "POST" : "GET",
         headers: { "content-type": "application/json", origin: "http://localhost:3000", "x-forwarded-for": ip },
-        body: JSON.stringify({ email: EMAIL, password }),
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
       }),
     );
   }
 
-  it("responde 429 al 6.º intento por minuto y vuelve a aceptar tras la ventana", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const inicio = new Date("2027-02-01T15:00:00Z");
-    vi.setSystemTime(inicio);
-    for (let i = 0; i < 5; i++) expect((await peticion("incorrecta", "192.0.2.50")).status).toBe(401);
-    const sexto = await peticion(BUENA, "192.0.2.50");
-    expect(sexto.status).toBe(429);
-    vi.setSystemTime(new Date(inicio.getTime() + 61_000));
-    expect((await peticion(BUENA, "192.0.2.50")).status).toBe(200);
+  it("login, cambio de contraseña y 2FA no existen por HTTP: solo por las Server Actions con límite", async () => {
+    for (const ruta of ["/sign-in/email", "/change-password", "/two-factor/verify-totp", "/two-factor/verify-backup-code", "/two-factor/disable"]) {
+      const r = await peticion(ruta, "192.0.2.40", { email: EMAIL, password: BUENA, code: "000000" });
+      expect(r.status, ruta).toBe(404);
+    }
+    // auth.api (lo que usan las Server Actions) sigue funcionando.
+    const { getAuth } = await import("@/lib/auth");
+    const r = await getAuth().api.signInEmail({ body: { email: EMAIL, password: BUENA }, asResponse: true });
+    expect(r.status).toBe(200);
   });
 
-  it("guarda los contadores en la base, no en memoria", async () => {
+  it("el límite general de Better Auth (100/min) cuenta en la base, no en memoria", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-02-01T15:00:00Z"));
+    for (let i = 0; i < 100; i++) expect((await peticion("/get-session", "192.0.2.50")).status).not.toBe(429);
+    expect((await peticion("/get-session", "192.0.2.50")).status).toBe(429);
     const { rateLimit } = await import("@/lib/db/schema");
     const filas = await db.select().from(rateLimit);
     expect(filas.some((f) => f.key.includes("192.0.2.50"))).toBe(true);
