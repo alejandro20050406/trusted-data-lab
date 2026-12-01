@@ -77,7 +77,9 @@ export default async function Inicio() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Inicio</h1>
+      <header className="border-b border-border pb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Inicio</h1>
+      </header>
 
       <section aria-labelledby="titulo-avisos" className="flex flex-col gap-3">
         <h2 id="titulo-avisos" className="text-xl font-semibold">
@@ -94,7 +96,8 @@ export default async function Inicio() {
         )}
       </section>
 
-      <section aria-labelledby="titulo-reponer" className="flex flex-col gap-3">
+      <div className="grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="titulo-reponer" className="flex min-w-0 flex-col gap-3">
         <h2 id="titulo-reponer" className="text-xl font-semibold">
           En reserva o agotados
         </h2>
@@ -103,7 +106,7 @@ export default async function Inicio() {
         ) : (
           <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
             {porReponer.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-2">
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
                 <Link href={`/inventario/${i.id}`} className="flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
                   {i.nombre} · {cantidadConUnidad(i.estado.existenciaUtil, i.unidad)}
                 </Link>
@@ -118,7 +121,7 @@ export default async function Inicio() {
         )}
       </section>
 
-      <section aria-labelledby="titulo-caducar" className="flex flex-col gap-3">
+      <section aria-labelledby="titulo-caducar" className="flex min-w-0 flex-col gap-3">
         <h2 id="titulo-caducar" className="text-xl font-semibold">
           Por caducar
         </h2>
@@ -127,7 +130,7 @@ export default async function Inicio() {
         ) : (
           <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
             {porCaducar.map(({ insumo, lote }) => (
-              <li key={lote.id} className="flex items-center justify-between gap-3 px-4 py-2">
+              <li key={lote.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
                 <Link href={`/inventario/${insumo.id}`} className="flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
                   {insumo.nombre} · {cantidadConUnidad(lote.restante, insumo.unidad)}
                 </Link>
@@ -139,6 +142,7 @@ export default async function Inicio() {
           </ul>
         )}
       </section>
+      </div>
     </div>
   );
 }

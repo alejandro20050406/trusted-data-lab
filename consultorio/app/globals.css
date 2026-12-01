@@ -79,4 +79,10 @@
   html {
     @apply font-sans;
   }
+  :where(a[href], button, summary, select, label[for], [role="button"]):not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea):disabled, [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }

@@ -6,6 +6,8 @@ import { inventarioConEstado } from "@/lib/inventario/consultas";
 import { BotonPrimario } from "@/components/ui/boton-primario";
 import { ListaInventario, type ItemLista } from "./lista-inventario";
 
+export const metadata = { title: "Inventario · Consultorio" };
+
 export default async function Inventario() {
   await requireSession();
   const insumos = await inventarioConEstado(hoyLocal());
@@ -21,8 +23,10 @@ export default async function Inventario() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Inventario</h1>
+      <div className="mb-6 flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Inventario</h1>
+        </div>
         <BotonPrimario asChild>
           <Link href="/inventario/compra">
             <Plus aria-hidden="true" />
