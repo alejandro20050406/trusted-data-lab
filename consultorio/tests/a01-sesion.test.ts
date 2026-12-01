@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { prepararDb } from "./ayuda-db";
 
 const cabeceras = new Headers();
-vi.mock("next/headers", () => ({ headers: async () => cabeceras }));
+vi.mock("next/headers", () => ({
+  headers: async () => cabeceras,
+  cookies: async () => ({ toString: () => cabeceras.get("cookie") ?? "" }),
+}));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);

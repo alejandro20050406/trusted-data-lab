@@ -26,6 +26,9 @@ export default async function Mas() {
         <Button asChild variant="outline" className="justify-start">
           <Link href="/mas/observatorio">Precios de referencia</Link>
         </Button>
+        <Button asChild variant="outline" className="justify-start">
+          <Link href="/mas/seguridad">Seguridad: verificación en dos pasos</Link>
+        </Button>
       </nav>
       <form action={cerrarSesion}>
         <BotonPrimario type="submit">

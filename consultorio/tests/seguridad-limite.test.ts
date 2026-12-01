@@ -8,7 +8,7 @@ import type { Db } from "@/lib/db";
  */
 
 let cabeceras = new Headers();
-vi.mock("next/headers", () => ({ headers: async () => cabeceras, cookies: async () => ({ getAll: () => [], get: () => undefined, set: () => {} }) }));
+vi.mock("next/headers", () => ({ headers: async () => cabeceras, cookies: async () => ({ getAll: () => [], get: () => undefined, set: () => {}, toString: () => cabeceras.get("cookie") ?? "" }) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);
