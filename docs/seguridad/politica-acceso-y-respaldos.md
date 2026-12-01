@@ -89,5 +89,5 @@ Copiar de vuelta los objetos del destino de respaldo al bucket de producción co
 
 ### Se filtró un secreto del servidor
 
-- `BETTER_AUTH_SECRET`: cambiarlo en Vercel cierra todas las sesiones, pero también deja ilegibles los secretos de verificación en dos pasos y los códigos de respaldo. Antes de cambiarlo, desactivar la verificación en dos pasos (sección anterior) y volver a activarla después.
+- `BETTER_AUTH_SECRET`: cambiarlo de golpe cierra todas las sesiones, pero también deja ilegibles los secretos de verificación en dos pasos y los códigos de respaldo. Better Auth 1.7.28 acepta en su lugar `BETTER_AUTH_SECRETS="2:<secreto nuevo>,1:<secreto anterior>"`: firma con el primero y sigue descifrando con los anteriores. Esto está en el código instalado (`better-auth/dist/context/create-context.mjs`), pero **no se probó en este repositorio**: antes de usarlo en producción, probarlo en una rama de Neon con una cuenta que tenga 2FA y confirmar que el código sigue funcionando y que las sesiones anteriores se cierran. Si no se puede probar a tiempo, la alternativa segura es la de la sección anterior: desactivar 2FA, cambiar el secreto y volver a activarlo.
 - Claves de R2, `DATABASE_URL`, `CRON_SECRET`, `VAPID_PRIVATE_KEY`: generar unas nuevas en el panel correspondiente, actualizarlas en Vercel, volver a desplegar y revocar las anteriores.
