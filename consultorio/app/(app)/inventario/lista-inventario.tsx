@@ -5,6 +5,7 @@ import { useOptimistic, useState, useTransition, type FormEvent } from "react";
 import { cn } from "cn";
 import { BotonUnToque } from "@/components/ui/boton-un-toque";
 import { BotonPrimario } from "@/components/ui/boton-primario";
+import { Button } from "@/components/ui/button";
 import { Estado, type TipoEstado } from "@/components/ui/estado";
 import { Input } from "@/components/ui/input";
 import { useConfirmacion } from "@/components/ui/confirmacion";
@@ -110,22 +111,39 @@ export function ListaInventario({ items }: { items: ItemLista[] }) {
 
   return (
     <>
+      <label htmlFor="buscar-insumo" className="mb-2 block text-sm font-medium">Buscar insumo</label>
       <Input
+        id="buscar-insumo"
         type="search"
         aria-label="Buscar insumo"
         placeholder="Buscar insumo"
         autoComplete="off"
         value={busqueda}
         onChange={(e) => setBusqueda(e.target.value)}
-        className="mb-4"
+        className="mb-2"
       />
+      <p className="mb-4 text-sm text-muted-foreground" role="status">
+        {filtrados.length} {filtrados.length === 1 ? "insumo" : "insumos"}{consulta ? (filtrados.length === 1 ? " encontrado" : " encontrados") : " en inventario"}
+      </p>
       {error ? (
         <div role="alert" className="mb-4">
           <Estado tipo="alerta" texto={error} />
         </div>
       ) : null}
       {filtrados.length === 0 ? (
-        <p className="py-6 text-center text-muted-foreground">No hay insumos con ese nombre</p>
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-border p-4">
+          {consulta ? (
+            <>
+              <p>No hay insumos con ese nombre.</p>
+              <Button type="button" variant="outline" onClick={() => setBusqueda("")}>Limpiar búsqueda</Button>
+            </>
+          ) : (
+            <>
+              <p>Todavía no hay insumos en el inventario.</p>
+              <Button asChild variant="outline"><Link href="/inventario/compra">Registrar compra</Link></Button>
+            </>
+          )}
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {filtrados.map((item) => (
@@ -157,8 +175,9 @@ function FilaInsumo({ item, panel, alAbrir, alDescontar }: PropsFila) {
   const disponibles = item.variantes.filter((v) => v.existencia > 0);
 
   return (
-    <li data-cantidad={item.cantidad} className="flex flex-col gap-3 rounded-xl border border-border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <li data-cantidad={item.cantidad} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-lg">
           <Link href={`/inventario/${item.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
             {item.nombre}
@@ -170,7 +189,8 @@ function FilaInsumo({ item, panel, alAbrir, alDescontar }: PropsFila) {
         </p>
         <Estado tipo={nivel.tipo} texto={nivel.texto} />
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium text-muted-foreground">Descontar:</span>
         <BotonUnToque
           aria-label={`Descontar 1 de ${item.nombre}`}
           disabled={agotado}
@@ -185,8 +205,9 @@ function FilaInsumo({ item, panel, alAbrir, alDescontar }: PropsFila) {
           aria-expanded={panel === "varios"}
           onClick={() => alAbrir("varios")}
         >
-          −N
+          Varios
         </BotonUnToque>
+      </div>
       </div>
       {panel === "variantes" ? (
         disponibles.length === 0 ? (
@@ -230,20 +251,23 @@ function ControlVarios({
 }) {
   const [cantidad, setCantidad] = useState("");
   const [varianteId, setVarianteId] = useState("");
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ campo: "cantidad" | "variante"; texto: string } | null>(null);
   const conVariantes = item.tipoVariante !== null;
+  const idCantidad = `cantidad-${item.id}`;
+  const idVariante = `variante-${item.id}`;
+  const idAviso = `aviso-descuento-${item.id}`;
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const n = Number(cantidad);
     if (!Number.isInteger(n) || n < 1) {
-      setAviso("Escribe un número entero mayor que cero.");
+      setAviso({ campo: "cantidad", texto: "Escribe un número entero mayor que cero." });
       return;
     }
     if (conVariantes) {
       const elegida = disponibles.find((v) => String(v.id) === varianteId);
       if (!elegida) {
-        setAviso(item.tipoVariante === "color" ? "Elige el color." : "Elige el bracket.");
+        setAviso({ campo: "variante", texto: item.tipoVariante === "color" ? "Elige el color." : "Elige el bracket." });
         return;
       }
       alDescontar(item, n, elegida.id, elegida.nombre);
@@ -254,10 +278,15 @@ function ControlVarios({
 
   return (
     <form onSubmit={enviar} className="flex flex-col gap-2" noValidate>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-end gap-3">
         {conVariantes ? (
+          <div className="flex flex-col gap-2">
+          <label htmlFor={idVariante} className="text-sm font-medium">{item.tipoVariante === "color" ? "Color" : "Bracket"}</label>
           <select
+            id={idVariante}
             aria-label={item.tipoVariante === "color" ? `Color de ${item.nombre}` : `Bracket de ${item.nombre}`}
+            aria-invalid={aviso?.campo === "variante" || undefined}
+            aria-describedby={aviso?.campo === "variante" ? idAviso : undefined}
             value={varianteId}
             onChange={(e) => setVarianteId(e.target.value)}
             className={cn("h-11 min-w-0 rounded-lg border border-input bg-background px-3 text-base")}
@@ -269,24 +298,31 @@ function ControlVarios({
               </option>
             ))}
           </select>
+          </div>
         ) : null}
+        <div className="flex flex-col gap-2">
+        <label htmlFor={idCantidad} className="text-sm font-medium">Cantidad</label>
         <Input
+          id={idCantidad}
           type="number"
           inputMode="numeric"
           min={1}
           step={1}
           aria-label={`Cantidad a descontar de ${item.nombre}`}
+          aria-invalid={aviso?.campo === "cantidad" || undefined}
+          aria-describedby={aviso?.campo === "cantidad" ? idAviso : undefined}
           placeholder="Cantidad"
           value={cantidad}
           onChange={(e) => setCantidad(e.target.value)}
           className="w-28"
           autoFocus
         />
+        </div>
         <BotonPrimario type="submit" aria-label={`Descontar cantidad de ${item.nombre}`} className="w-auto">
           Descontar
         </BotonPrimario>
       </div>
-      {aviso ? <p className="text-base text-alerta">{aviso}</p> : null}
+      {aviso ? <p id={idAviso} role="alert" className="text-base text-alerta">{aviso.texto}</p> : null}
     </form>
   );
 }
