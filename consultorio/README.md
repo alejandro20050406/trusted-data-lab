@@ -12,6 +12,8 @@ App de Next.js (App Router) para el inventario del consultorio dental. Está sep
 
 Sin Neon, `DATABASE_URL=pglite:memoria` levanta una base en memoria con las migraciones y el seed (se pierde al detener el servidor). Las pruebas de Playwright usan ese modo.
 
+Sin R2, agrega `ALMACEN_LOCAL=1` a `.env.local` para guardar los archivos de pacientes en una carpeta local. El almacén local nunca se enciende en un build de producción (`NODE_ENV=production`), aunque la variable exista; ahí faltar R2 es un error.
+
 ## Comandos
 
 | Comando | Qué hace |

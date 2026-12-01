@@ -1,8 +1,8 @@
 /**
  * Almacén de archivos (D-06). En producción es un bucket **privado** de
  * Cloudflare R2 (API compatible con S3, firmada con aws4fetch). Sin las
- * variables de R2 y fuera de producción, usa una carpeta local con URL
- * firmadas por la propia app (desarrollo y pruebas de Playwright).
+ * variables de R2, con `ALMACEN_LOCAL=1` y fuera de producción, usa una carpeta
+ * local con URL firmadas por la propia app (desarrollo y pruebas de Playwright).
  */
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -161,8 +161,14 @@ export async function leerLocal(llave: string): Promise<{ datos: Buffer; tipo: s
 
 // ---------------------------------------------------------------------------
 
-export function almacenLocalPermitido(): boolean {
-  return !(process.env.VERCEL && process.env.NODE_ENV === "production");
+/**
+ * El almacén local solo se enciende a propósito (`ALMACEN_LOCAL=1`) y nunca en
+ * un build de producción, sin importar el proveedor. Así, un despliegue al que
+ * le falten las variables de R2 falla con un error claro en lugar de guardar
+ * archivos de pacientes en el disco del servidor.
+ */
+export function almacenLocalPermitido(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.ALMACEN_LOCAL === "1" && env.NODE_ENV !== "production";
 }
 
 let instancia: Almacen | undefined;
@@ -180,7 +186,9 @@ export function getAlmacen(): Almacen {
   } else if (almacenLocalPermitido()) {
     instancia = new AlmacenLocal();
   } else {
-    throw new Error("Faltan las variables de R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET).");
+    throw new Error(
+      "Faltan las variables de R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET). En desarrollo puedes usar ALMACEN_LOCAL=1.",
+    );
   }
   return instancia;
 }
