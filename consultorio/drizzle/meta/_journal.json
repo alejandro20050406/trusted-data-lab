@@ -29,6 +29,13 @@
       "when": 1795815052117,
       "tag": "0003_clinica",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796163185274,
+      "tag": "0004_seguridad",
+      "breakpoints": true
     }
   ]
 }
