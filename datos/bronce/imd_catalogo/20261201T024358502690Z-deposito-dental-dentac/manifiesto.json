@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "estado": "completa",
+  "total_anunciado": 17,
+  "paginas": [
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-dentac?view=list",
+      "consultado_utc": "2026-12-01T02:46:50.613121+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0001.html",
+      "sha256": "831db58465da88656c3aa53348015f64dfde1eaae01fbd33f3fe8ff9d412b6f4",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 17
+    }
+  ]
+}

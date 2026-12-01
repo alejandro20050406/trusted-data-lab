@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "estado": "completa",
+  "total_anunciado": 46,
+  "paginas": [
+    {
+      "fuente": "imdent_catalogo",
+      "url": "https://imdent.com/stores/deposito-dental-goldentist?view=list",
+      "consultado_utc": "2026-12-01T02:46:45.710739+00:00",
+      "estado": "ok",
+      "archivo": "pagina-0001.html",
+      "sha256": "ac02b35f8c0282eb8bd1f8c39e49b9f19f98fd93a9df6d5e06a9785688504964",
+      "robots_url": "https://imdent.com/robots.txt",
+      "robots_sha256": "2e4d24773c377bb63b0d6f2a29d01d78a795d4217bf54c06fdf29ba3224e77e8",
+      "productos_detectados": 46
+    }
+  ]
+}
