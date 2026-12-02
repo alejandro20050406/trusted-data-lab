@@ -25,7 +25,7 @@ export interface DatosMapa {
   componentes: { id: string; nombre: string; varianza_explicada: number }[];
   varianza_acumulada_2: number;
   grupos: GrupoMapa[];
-  manova: { pillai: number; p_permutacion: number; permutaciones: number };
+  alcance_lectura: "descriptivo";
   supuestos: { normalidad_rechazada: boolean; covarianzas_rechazadas: boolean | null };
   lectura_ejes: { precio_aumenta_x: boolean; detalle_aumenta_y: boolean };
   puntos: PuntoMapa[];

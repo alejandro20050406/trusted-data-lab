@@ -1,0 +1,13 @@
+{
+  "nombre": "TDL OSM Colima",
+  "filas": 5,
+  "corte_utc": "2026-11-20T22:02:57.251089+00:00",
+  "licencia": "ODbL-1.0",
+  "atribucion": "\u00a9 OpenStreetMap contributors",
+  "sha_codigo_fuente": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "origen_bronce": "datos/bronce/osm/captura-con-calles-20261120/manifiesto.json",
+  "sha256_bronce": "f6eaeb5a8ce8d679369bb12bfee3a538699045d8de182a7ead4f671ab370d426",
+  "consulta": "[out:json][timeout:30];(node[\"amenity\"=\"dentist\"](19.20,-103.78,19.30,-103.66);way[\"highway\"~\"^(primary|secondary|tertiary|residential|unclassified)$\"](19.20,-103.78,19.30,-103.66););out skel geom;",
+  "archivo": "oro_dentistas_osm.csv",
+  "sha256_datos": "9add7a7e1d3cf3e8e6c822ed6bde4505aa2f4be7af2ef08286a8f7f16889ae64"
+}

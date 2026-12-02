@@ -24,7 +24,7 @@ const fecha = (iso: string) =>
  * No requiere sesión. Los datos salen de `lib/observatorio/mapa-pca.json`.
  */
 export default function MapaObservatorio() {
-  const { puntos, grupos, componentes, manova, supuestos, lectura_ejes } = mapaPca;
+  const { puntos, grupos, componentes, supuestos, lectura_ejes } = mapaPca;
   const [cp1, cp2] = componentes;
   const dominioX = limites(puntos.map((p) => p.x));
   const dominioY = limites(puntos.map((p) => p.y));
@@ -36,15 +36,6 @@ export default function MapaObservatorio() {
   const masBarata = porMediana[0];
   const masCara = porMediana[porMediana.length - 1];
   const menor = [...grupos].sort((a, b) => a.n - b.n)[0];
-  const permutaciones = manova.permutaciones.toLocaleString("es-MX");
-  const pTexto = manova.p_permutacion.toFixed(3);
-  const ningunaMayor = manova.p_permutacion <= 1 / (manova.permutaciones + 1) + 1e-9;
-  const textoPrueba =
-    manova.p_permutacion >= 0.05
-      ? `El contraste exploratorio por permutación (${permutaciones} permutaciones, p = ${pTexto}) no detectó diferencias entre las tiendas de este corte.`
-      : ningunaMayor
-        ? `En el contraste exploratorio MANOVA, ninguna de las ${permutaciones} permutaciones al azar alcanzó el resultado observado (p = ${pTexto}).`
-        : `El contraste exploratorio MANOVA detectó diferencias en este corte (${permutaciones} permutaciones, p = ${pTexto}).`;
   const descripcion =
     `Gráfica de dispersión con ${puntos.length.toLocaleString("es-MX")} productos. ` +
     `Eje horizontal: ${cp1.nombre}; eje vertical: ${cp2.nombre}. ` +
@@ -75,7 +66,7 @@ export default function MapaObservatorio() {
           )}
           <li>
             {masBarata.nombre} concentra los precios más bajos (mediana {pesos(masBarata.precio_mediano)}) y {masCara.nombre}{" "}
-            los más altos (mediana {pesos(masCara.precio_mediano)}). {textoPrueba}
+            los más altos (mediana {pesos(masCara.precio_mediano)}). La comparación describe las fichas de este corte.
           </li>
         </ul>
         <Estado
@@ -219,8 +210,8 @@ export default function MapaObservatorio() {
             Normalidad multivariada {supuestos.normalidad_rechazada ? "rechazada" : "sin rechazo"}.
             Igualdad de covarianzas {supuestos.covarianzas_rechazadas === null ? "sin diagnóstico" :
               supuestos.covarianzas_rechazadas ? "rechazada" : "sin rechazo"}.
-            Los grupos pueden tener tamaños distintos y las fichas de una tienda comparten su surtido.
-            El contraste se interpreta como exploratorio.
+            Los grupos tienen tamaños distintos y las fichas de una tienda pueden compartir surtido y política de precios.
+            La lectura del mapa es descriptiva.
           </li>
           <li>
             {menor.nombre} tiene {menor.n} productos, así que su centro es el menos preciso.

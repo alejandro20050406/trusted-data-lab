@@ -1,9 +1,11 @@
+import hashlib
 import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 from scripts.captura_dental import capturar, permitido, validar_html
+from src.e1 import extraer_producto
 
 
 class CapturaDentalTest(unittest.TestCase):
@@ -16,18 +18,24 @@ class CapturaDentalTest(unittest.TestCase):
             validar_html(b'<html>servicio no disponible</html>')
 
     @patch('scripts.captura_dental.obtener')
-    def test_captura_guarda_original_y_metadatos(self, obtener):
+    def test_captura_minimiza_antes_de_escribir_y_conserva_oferta(self, obtener):
+        html = (b'<html>Precio $240.00 MXN<a href="mailto:privado@example.invalid">Soporte</a>'
+                b'<script type="application/ld+json">{"@type":"Product","name":"Resina",'
+                b'"offers":{"@type":"Offer","priceCurrency":"MXN","price":240},'
+                b'"email":"privado@example.invalid"}</script></html>')
         obtener.side_effect = [
             (b'User-agent: *\nAllow: /', 'text/plain', 'https://ejemplo.test/robots.txt'),
-            (b'<html>Precio $240.00 MXN</html>', 'text/html', 'https://ejemplo.test/producto'),
+            (html, 'text/html', 'https://ejemplo.test/producto'),
         ]
         fuentes = [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}]
         with tempfile.TemporaryDirectory() as carpeta:
             resultados = capturar(Path(carpeta), fuentes)
             self.assertEqual(resultados[0]['estado'], 'ok')
             ruta = Path(carpeta) / resultados[0]['archivo']
-            self.assertEqual(ruta.read_bytes(), b'<html>Precio $240.00 MXN</html>')
-            self.assertEqual(len(resultados[0]['sha256']), 64)
+            datos = ruta.read_bytes()
+            self.assertNotIn(b'privado@example.invalid', datos)
+            self.assertEqual(extraer_producto(datos.decode()), extraer_producto(html.decode()))
+            self.assertEqual(resultados[0]['sha256'], hashlib.sha256(datos).hexdigest())
 
     @patch('scripts.captura_dental.obtener')
     def test_no_descarga_producto_si_robots_lo_prohibe(self, obtener):

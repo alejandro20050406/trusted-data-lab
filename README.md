@@ -15,4 +15,4 @@ La [entrega E1](docs/E1/ENTREGA.md) incorpora un pipeline reproducible hasta Pla
 
 La captura ampliada de cuatro tiendas mexicanas de Imdent se ejecuta con `python -m scripts.captura_imdent`; después, `python -m src.e1` procesa los archivos descargados. Véanse el alcance, la cuarentena y las limitaciones en la ficha E1.
 
-La [entrega E3](docs/E3/ENTREGA.md) optimiza el pipeline con una comparativa medida antes y después ([optimización](docs/E3/optimizacion.md)) y publica la capa Oro como dataset abierto (CC BY 4.0) en [`datos/publicado/e3/`](datos/publicado/e3/), con su [datasheet](docs/E3/datasheet.md). La [relatoría](docs/relatoria-E3.md) resume la etapa.
+La [entrega E3](docs/E3/ENTREGA.md) conserva la [comparativa medida antes y después](docs/E3/optimizacion.md), el [corte analítico histórico](datos/publicado/e3/) y su [datasheet](docs/E3/datasheet.md). La redistribución de las filas comerciales está pendiente de acreditar. E4 incluye un [paquete geoespacial ODbL](datos/publicado/osm/README.md) y documenta el [alcance de publicación](docs/E4/operacion-y-privacidad.md). La [relatoría](docs/relatoria-E3.md) resume la etapa.

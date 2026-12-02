@@ -11,13 +11,15 @@ jobs:
   preparar:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      (vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -49,3 +51,23 @@ jobs:
           npx next typegen
           npm run typecheck
           npx vitest run tests/e3-mapa-observatorio.test.ts
+      - name: Generar manifiesto del candidato verificado
+        env:
+          CAPTURA_ID: ${{ github.event.workflow_run.id }}
+          CAPTURA_INTENTO: ${{ github.event.workflow_run.run_attempt }}
+          GITHUB_SHA_CANDIDATO: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          mkdir candidato-observatorio
+          cp consultorio/lib/observatorio/mapa-pca.json candidato-observatorio/
+          entrada=datos/publicado/e3/oro_inventario.csv
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            entrada=salida-captura/oro_inventario.csv
+          fi
+          python -m scripts.manifiesto_candidato candidato-observatorio/mapa-pca.json "$entrada"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true'
+        with:
+          name: candidato-observatorio-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidato-observatorio/
+          retention-days: 90
+          if-no-files-found: error

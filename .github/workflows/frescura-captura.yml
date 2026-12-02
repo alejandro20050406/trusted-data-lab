@@ -1,0 +1,26 @@
+name: Comprobar frescura de captura
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 15 * * *'
+permissions:
+  actions: read
+jobs:
+  frescura:
+    if: vars.TDL_CAPTURA_COMERCIAL_AUTORIZADA == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Revisar última captura programada exitosa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ultimo=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/captura-bronce.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // ""')
+          if [ -z "$ultimo" ]; then
+            echo "::error::No existe una captura programada exitosa"
+            exit 1
+          fi
+          if [ "${ultimo%%T*}" != "$(date -u +%F)" ]; then
+            echo "::error::No se completó una captura programada del día UTC"
+            exit 1
+          fi
+          echo "Última captura programada exitosa: $ultimo"

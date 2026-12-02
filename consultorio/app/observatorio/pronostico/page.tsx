@@ -80,6 +80,7 @@ export default function Pronostico() {
             Para {fechaMes(horizonte.fecha)}, {datos.modelo} estima una variación de {variacion(horizonte.pronostico)} %
             frente a {fechaMes(corte.fecha)}. Los límites de predicción equivalen a
             {" "}{variacion(horizonte.limite_inferior_95)} % y {variacion(horizonte.limite_superior_95)} %.
+            Es un intervalo nominal del modelo. Su cobertura puede variar si cambia la volatilidad del índice.
           </p>
         ) : <p>Los modelos evaluados no superaron el diagnóstico de residuos. La vista muestra la serie observada.</p>}
         <p className="text-muted-foreground">

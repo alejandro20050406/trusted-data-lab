@@ -4,12 +4,20 @@
     "`calidad/tiempo-angel.csv` línea 3: fecha «12 de noviembre» no está en ISO 8601",
     "`calidad/defectos-angel.csv` línea 2: fecha «12 de noviembre 2026» no está en ISO 8601"
   ],
+  "cobertura": {
+    "con_ambos": 3,
+    "con_defectos": 4,
+    "con_tiempo": 3,
+    "cruces_persona_etapa": 8
+  },
   "commits": {
     "Adrián|E1": 3,
     "Adrián|E3": 21,
+    "Adrián|posterior": 12,
     "Ángel|E1": 26,
     "Ángel|E2": 5,
-    "Ángel|E3": 25
+    "Ángel|E3": 25,
+    "Ángel|posterior": 3
   },
   "defectos": {
     "Adrián|E1": {

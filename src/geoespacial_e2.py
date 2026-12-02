@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import time
 from pathlib import Path
 import urllib.error
 import urllib.parse
@@ -39,6 +40,7 @@ def capturar(destino):
     if estado == 200 and not parser.can_fetch(AGENTE, URL):
         raise ValueError('robots.txt no permite la consulta')
     url = URL + '?' + urllib.parse.urlencode({'data': CONSULTA})
+    time.sleep(1)
     solicitud = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'application/json'})
     with urllib.request.urlopen(solicitud, timeout=60) as respuesta:
         raw = respuesta.read(5000001)
@@ -51,7 +53,7 @@ def capturar(destino):
     (destino / 'osm.json').write_bytes(raw)
     meta = {'fuente': 'OpenStreetMap/Overpass', 'url': URL, 'consulta': CONSULTA,
             'consultado_utc': dt.datetime.now(dt.timezone.utc).isoformat(), 'archivo': 'osm.json',
-            'sha256': hashlib.sha256(raw).hexdigest(), 'robots_url': ROBOTS, 'robots_http': estado,
+            'sha256': hashlib.sha256(raw).hexdigest(), 'agente': AGENTE, 'robots_url': ROBOTS, 'robots_http': estado,
             'robots_sha256': hashlib.sha256(robots.encode()).hexdigest() if estado == 200 else None}
     (destino / 'manifiesto.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
 

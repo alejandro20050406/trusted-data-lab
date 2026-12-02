@@ -1,0 +1,20 @@
+{
+  "2x2x2": {
+    "shapiro_w": 0.9548514443713345,
+    "shapiro_p": 0.34389950384358314,
+    "levene_residuos_f": 0.8167266872120644,
+    "levene_residuos_p": 0.586983873338551,
+    "durbin_watson_orden": 1.8217727641945334,
+    "r2_ajustado": 0.6572319055670279,
+    "gl_residuales": 14
+  },
+  "3x2": {
+    "shapiro_w": 0.93690479573313,
+    "shapiro_p": 0.2563327762776809,
+    "levene_residuos_f": 0.32711890932938364,
+    "levene_residuos_p": 0.8870507002501384,
+    "durbin_watson_orden": 1.8622984309396942,
+    "r2_ajustado": 0.9276195678227851,
+    "gl_residuales": 10
+  }
+}

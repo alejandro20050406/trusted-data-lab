@@ -267,6 +267,7 @@ def resumen_json(r, fecha_corte):
         'pca_varianza': r['varianza'].to_dict(orient='records'),
         'pca_nombres': r['nombres'],
         'manova': m,
+        'alcance_lectura': 'descriptivo',
         'pillai_permutacion': r['permutacion'],
         'sensibilidad_sin_log_surtido': r['sensibilidad'],
         'anovas_separados': r['anovas'].to_dict(orient='records'),
@@ -296,9 +297,7 @@ def escribir_tablero(r, fecha_corte, entrada=ENTRADA, tablero=TABLERO):
              'precio_mediano': round(float(puntos.loc[puntos['grupo'] == g, 'precio'].median()), 2)}
             for g, e in ESTILO_GRUPO.items()
         ],
-        'manova': {'pillai': round(r['manova']['pillai']['valor'], 4),
-                   'p_permutacion': r['permutacion']['p'],
-                   'permutaciones': r['permutacion']['permutaciones']},
+        'alcance_lectura': 'descriptivo',
         'supuestos': {
             'normalidad_rechazada': min(r['normalidad']['asimetria_p'], r['normalidad']['curtosis_p']) < 0.05,
             'covarianzas_rechazadas': None if r['box_m']['p'] is None else r['box_m']['p'] < 0.05,
@@ -367,7 +366,9 @@ def escribir_documento(r, fecha_corte, comando):
     var_tabla.columns = ['Valor propio', 'Varianza explicada', 'Acumulada']
     anova_filas = '\n'.join(
         f"| {ETIQUETA_VARIABLE[f.variable]} | {_fmt(f.F, 2)} | {_p(f.p)} |" for f in anovas.itertuples())
-    dicc_filas = '\n'.join(f'| `{v}` | {d} | {l} |' for v, d, l in mv.DICCIONARIO)
+    dicc_filas = '\n'.join(
+        f'| `{variable}` | {definicion} | {lectura} |' for variable, definicion, lectura in mv.DICCIONARIO
+    )
     tiendas_filas = '\n'.join(
         f'| {g} | {tiendas[g]:,} | ${medianas[g]:,.2f} | {_fmt(cent.loc[g, "CP1"], 2)} | '
         f'{_fmt(cent.loc[g, "CP2"], 2)} | {_fmt(cent.loc[g, "CP3"], 2)} |' for g in tiendas.index)
@@ -424,7 +425,7 @@ Prueba de Mardia ([`src/multivariado_e3.py`](../../src/multivariado_e3.py)), con
 
 ![Q-Q de distancias de Mahalanobis](multivariado/qq_mahalanobis.png)
 
-**Interpretación.** {lectura_normal} En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior: hay fichas mucho más alejadas del centro de lo que predice una normal de {k} dimensiones. Era previsible: dos variables son conteos discretos y los precios incluyen extremos ({baratos} fichas con precio menor a 10 MXN y un máximo de ${precios.max():,.0f}). **Consecuencia para el MANOVA:** los valores p de Wilks y Pillai suponen normalidad, así que no se toman al pie de la letra. Se reporta además un valor p por permutación de la traza de Pillai, que no supone normalidad, y se da más peso a Pillai, el estadístico más robusto cuando fallan los supuestos.
+**Interpretación.** {lectura_normal} En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior. Dos variables son conteos discretos y los precios incluyen extremos ({baratos} fichas con precio menor a 10 MXN y un máximo de ${precios.max():,.0f}). El contraste paramétrico y la permutación libre se reproducen como ejercicios diagnósticos.
 
 ## Componentes principales
 
@@ -447,7 +448,7 @@ Cada nombre se comprueba en el script: si alguna variable que lo sustenta carga 
 
 ![Biplot](multivariado/biplot.png)
 
-**Lectura del biplot.** Las flechas de precio apuntan a la derecha (CP1) y las del nombre hacia arriba (CP2), casi en ángulo recto: el nivel de precio y el detalle de la ficha son dimensiones independientes en estos datos. El surtido apunta ligeramente a la izquierda en el plano CP1-CP2 porque su peso está en CP3.
+**Lectura del biplot.** Las flechas de precio apuntan a la derecha (CP1) y las del nombre hacia arriba (CP2). Los puntajes de los componentes son ortogonales por construcción. El surtido apunta ligeramente a la izquierda en el plano CP1-CP2 y su mayor carga está en CP3.
 
 ## MANOVA: ¿las tiendas tienen perfiles distintos?
 
@@ -466,11 +467,11 @@ Hipótesis nula: el vector de medias de las {k} variables es el mismo en las tre
 | Normalidad multivariada | {lectura_normal} | {veredicto_normal} |
 | Homogeneidad de matrices de covarianza | M de Box = {_fmt(caja['M'], 1)}, χ² = {_fmt(caja['chi2'], 1)}, {caja['gl']:.0f} gl, {_p(caja['p'])} | {'Se cumple' if caja_ok else 'No se cumple'} |
 | Tamaño de grupo | {', '.join(f'{g} {tiendas[g]:,}' for g in tiendas.index)}; todos mayores que p = {k} | Se cumple, pero muy desbalanceado |
-| Independencia | Cada ficha es una URL distinta; fichas de la misma tienda comparten políticas de precio | Parcial |
+| Independencia | Las fichas se agrupan por tienda y categoría y pueden compartir políticas de precio, surtido y variantes. Una URL distinta identifica una ficha. | Sin acreditar |
 
-La M de Box es sensible a la falta de normalidad y con n grande rechaza diferencias pequeñas, pero aquí el rechazo es claro. Con covarianzas distintas y grupos desbalanceados, Wilks puede ser engañoso; Pillai es el estadístico recomendado y la permutación confirma el resultado sin suponer normalidad.
+La M de Box es sensible a la falta de normalidad. La permutación libre de etiquetas requiere intercambiabilidad bajo la hipótesis nula. La heterogeneidad, el desbalance y la dependencia potencial dentro de tiendas impiden justificarla en este diseño. Se observaron tres tiendas en un único corte, con la tienda como factor y como posible conglomerado. Faltan bloques independientes que respalden una inferencia válida a ese nivel. Los valores p se conservan como diagnósticos reproducibles y el hallazgo comunicado es descriptivo.
 
-**Interpretación.** {'Las tres tiendas difieren en su perfil multivariado' if perm['p'] < 0.05 else 'No hay evidencia de que las tiendas difieran en su perfil multivariado'} (Pillai = {m['pillai']['valor']:.3f}; Wilks = {m['wilks']['valor']:.3f}; 1 − Λ = {1 - m['wilks']['valor']:.2f}, una medida aproximada del tamaño del efecto multivariado). Los centros en el espacio de componentes muestran de dónde viene la diferencia:
+**Interpretación descriptiva.** Los centros en el espacio de componentes cuantifican cómo se distribuyen las fichas de este corte.
 
 | Tienda | Fichas | Precio mediano | Centro CP1 (precio) | Centro CP2 (ficha) | Centro CP3 (surtido) |
 | --- | --- | --- | --- | --- | --- |
@@ -478,7 +479,7 @@ La M de Box es sensible a la falta de normalidad y con n grande rechaza diferenc
 
 Ordenadas por su centro en CP1 (precio), de más barata a más cara: {orden_precio}. La distancia entre centros es mayor en CP1 (rango {rango_cp1:.2f}) que en CP2 (rango {rango_cp2:.2f}): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de {min_cp3}; esto no es un hallazgo independiente, porque `log_surtido` cuenta fichas por tienda y categoría y una tienda con catálogo chico tiene surtido bajo por construcción. {menor_tienda} tiene {tiendas[menor_tienda]} fichas y su centro es el menos preciso.
 
-**Sensibilidad sin `log_surtido`.** Como esa variable depende de la tienda por construcción y toma el mismo valor en todas las fichas de una celda, el MANOVA se repitió con las otras {len(sens['variables'])} variables: Wilks = {sens['manova']['wilks']['valor']:.4f} (F = {sens['manova']['wilks']['F']:.2f}, {_p(sens['manova']['wilks']['p'])}), Pillai = {sens['manova']['pillai']['valor']:.4f} (F = {sens['manova']['pillai']['F']:.2f}, {_p(sens['manova']['pillai']['p'])}) y Pillai por permutación p = {sens['permutacion']['p']:.4f}. {'La conclusión de que las tiendas difieren se mantiene sin esa variable.' if sens['permutacion']['p'] < 0.05 else 'Sin esa variable la diferencia entre tiendas deja de ser significativa: la conclusión depende del tamaño de catálogo.'}
+**Sensibilidad sin `log_surtido`.** La variable toma el mismo valor en todas las fichas de su celda tienda × categoría. Con las otras {len(sens['variables'])} variables, Wilks fue {sens['manova']['wilks']['valor']:.4f}, Pillai fue {sens['manova']['pillai']['valor']:.4f} y la permutación libre dio p = {sens['permutacion']['p']:.4f}. Quitar la variable conserva los problemas de agrupación, heterogeneidad y desbalance del diseño.
 
 ### Por qué no es lo mismo que correr varios ANOVA separados
 
@@ -492,7 +493,7 @@ Con {k} ANOVA separados, cada uno a α = 0.05, la probabilidad de al menos un fa
 
 ![Mapa de componentes principales](multivariado/mapa_componentes.png)
 
-El mapa está publicado en el tablero público del consultorio, en la ruta `/observatorio` ([`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx)), con los datos de [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json) que genera este script.
+El mapa está disponible en la ruta local `/observatorio` ([`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx)), con los datos de [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json). La publicación anónima del corte requiere evidencia de despliegue y revisión de derechos de uso.
 
 **Interpretación para el cliente.** Cada punto es un producto de una de tres tiendas en línea. Hacia la derecha están los productos más caros, en pesos y frente a otros de su tipo; hacia arriba, los que describen mejor marca, medida o presentación en su nombre. {cent['CP1'].idxmin()} concentra los productos de menor precio (mediana ${medianas[cent['CP1'].idxmin()]:,.2f}) y {cent['CP1'].idxmax()} los de mayor precio (mediana ${medianas[cent['CP1'].idxmax()]:,.2f}), pero las nubes se traslapan: en cualquier tienda hay productos caros y baratos, y comparar un producto concreto exige revisar marca y presentación. Los dos ejes resumen {var.loc[1, 'varianza_acumulada']:.0%} de la información de las cinco variables; el resto queda fuera del mapa.
 
@@ -501,7 +502,7 @@ El mapa está publicado en el tablero público del consultorio, en la ruta `/obs
 - Los grupos no son las zonas de Colima que planteó E0, sino tiendas de una plataforma con sede fuera de Colima. El resultado describe esas tiendas, no el mercado local.
 - Las categorías son heurísticas por texto; {int((matriz['categoria'] == 'sin_clasificar').sum()):,} de {len(matriz):,} fichas son `sin_clasificar`, y para ellas «precio frente a su categoría» compara contra un conjunto heterogéneo.
 - No se verificó que productos de tiendas distintas sean equivalentes; las tiendas no comparten ningún nombre de producto idéntico.
-- No hay normalidad multivariada ni homogeneidad de covarianzas; los valores p paramétricos son orientativos y la conclusión se apoya en la permutación.
+- La normalidad multivariada, la igualdad de covarianzas y la intercambiabilidad de las fichas carecen de soporte para la inferencia. Las medianas y centroides se limitan al corte observado.
 - {menor_tienda} tiene {tiendas[menor_tienda]} fichas; su centro y su covarianza son poco precisos.
 - `log_surtido` se asigna por celda tienda × categoría: depende de la tienda por construcción y las fichas de una misma celda comparten valor. Por eso se reporta el MANOVA sin esa variable.
 - Los precios son observaciones de un día, no cotizaciones, y no incluyen envío.
@@ -514,11 +515,11 @@ Desde la raíz del repositorio, con el entorno de [`requirements-e3.txt`](../../
 .\\.venv\\Scripts\\python.exe -m scripts.analisis_multivariado_e3
 ```
 
-Regenera este documento, las tablas y figuras de [`multivariado/`](multivariado/) y el JSON del tablero. La corrida es determinista (la permutación usa semilla fija); [`resultados.json`](multivariado/resultados.json) guarda todas las cifras con más decimales. Las pruebas: `.\\.venv\\Scripts\\python.exe -m unittest tests.test_multivariado_e3`.
+Regenera este documento, las tablas y figuras de [`multivariado/`](multivariado/) y el JSON del tablero. La corrida usa una semilla fija para el diagnóstico por permutación. Los resultados detallados están en [`resultados.json`](multivariado/resultados.json) y la reproducción guiada en el [notebook E3](../../laboratorio/e3_multivariado.ipynb). Las pruebas se ejecutan con `.\\.venv\\Scripts\\python.exe -m unittest tests.test_multivariado_e3`.
 
 ## Uso de IA
 
-Claude Code escribió el módulo, el script, las pruebas y la primera versión de este texto a partir de la salida del script. La elección de la unidad de análisis y de los grupos la decidió el equipo; la revisión de la interpretación es del equipo.
+Claude Code asistió en la primera versión del módulo, script, pruebas e informe. Codex asistió en el notebook, la reproducción y el ajuste de la interpretación descriptiva. La unidad de análisis y los grupos corresponden al diseño registrado por el equipo.
 """
     DOCUMENTO.write_text(texto, encoding='utf-8', newline='\n')
 

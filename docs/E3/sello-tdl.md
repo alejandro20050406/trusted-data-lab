@@ -1,5 +1,9 @@
 # Solicitud del Sello TDL
 
+## Corte del 2 de diciembre de 2026
+
+**Sello TDL pendiente.** El nuevo corte programado del 18 de noviembre al 1 de diciembre en UTC conserva el fallo del 19. Hay 13/14 días (92.9 %) según la regla histórica de asignación, con una ejecución de asignación ambigua. Incluso al asignarla al día faltante, el corte queda por debajo del umbral. La completitud histórica sigue respaldada para el Oro medido. Auditoría cruzada y reproducción independiente siguen sin acreditarse. [Matriz de los seis criterios](../E4/matriz.md#sello-tdl) · [IDs, alcance y mediciones](../E4/verificacion.md)
+
 ## Corte del 1 de diciembre de 2026
 
 **Sello TDL no obtenido.** La disponibilidad medida sigue bajo el umbral. El criterio de hallazgos críticos depende del reporte de auditoría externa y la reproducción independiente requiere identificar y verificar la referencia final.

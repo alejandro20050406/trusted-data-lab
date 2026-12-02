@@ -6,14 +6,14 @@
 
 ## Análisis Estadístico (unidad 5)
 
-Documento completo, generado por script: [analisis-multivariado.md](analisis-multivariado.md). Unidad de análisis: ficha de producto con precio de Imdent (2,087); grupos: las tres tiendas que publican precio. La pregunta E3 de E0 (zonas de Colima con DENUE) no tenía datos; el cambio se decidió con el equipo y se documenta.
+El [informe](analisis-multivariado.md) y el [notebook ejecutado](../../laboratorio/e3_multivariado.ipynb) reproducen el corte del 29 de noviembre de 2026. La unidad de análisis es la ficha de producto con precio de Imdent. El corte abarca 2,087 fichas de tres tiendas. La pregunta territorial de E0 por zonas de Colima queda pendiente de datos suficientes.
 
 | Criterio de la rúbrica | Evidencia | Resultado |
 | --- | --- | --- |
 | Matriz y normalidad multivariada | [`multivariado/`](multivariado/): `correlaciones.csv`, `covarianzas.csv` y sus mapas de calor, `qq_mahalanobis.png` | 5 variables por ficha. Mardia rechaza la normalidad (en conjunto y por tienda); la implementación reproduce el caso publicado de *Iris setosa* |
 | Componentes principales | `sedimentacion.png`, `pca_varianza.csv`, `pca_cargas.csv`, `biplot.png` | Variables estandarizadas. CP1 «Índice de precio relativo» y CP2 «Especificidad de la ficha» explican 69.8 %; CP3 «Amplitud del surtido» lleva el acumulado a 89.2 % |
-| MANOVA | Sección MANOVA del documento, `anovas_separados.csv` | Wilks 0.656 y Pillai 0.355 (p < 0.0001); Pillai por permutación p = 0.001. Sin `log_surtido`, que depende de la tienda por construcción, Pillai 0.296 y permutación p = 0.001. M de Box rechaza la homogeneidad; se declara y se explica la diferencia con 5 ANOVA (error de familia 22.6 %) |
-| Mapa en el tablero | Página pública `/observatorio` de la app ([`page.tsx`](../../consultorio/app/observatorio/page.tsx)), datos en [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json) | Mapa CP1-CP2 por tienda con forma distinta por grupo, texto alternativo, tabla e interpretación para el cliente con sus límites. Pruebas Vitest (pasan) y una prueba Playwright a 360 y 1280 px que no se pudo ejecutar localmente porque falta el navegador de Playwright (`npx playwright install`); la página se revisó a mano en escritorio y a 375 px |
+| MANOVA | [Supuestos y diagnósticos](analisis-multivariado.md#manova-las-tiendas-tienen-perfiles-distintos), [resultados](multivariado/resultados.json) | Wilks 0.656 y Pillai 0.355. Pillai sin `log_surtido` fue 0.296. Los valores p se conservan como diagnósticos. La heterogeneidad, dependencia potencial y diferencia de tamaños impiden justificar la permutación libre. La comparación se comunica de forma descriptiva. |
+| Mapa en el tablero | [Ruta local `/observatorio`](../../consultorio/app/observatorio/page.tsx), [datos](../../consultorio/lib/observatorio/mapa-pca.json), [verificación del tablero](../observatorio-E1-E3.md) | Mapa CP1–CP2 por tienda con forma distinta por grupo, texto alternativo y tabla. Se requiere cotejo anónimo de la versión de entrega. |
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.analisis_multivariado_e3

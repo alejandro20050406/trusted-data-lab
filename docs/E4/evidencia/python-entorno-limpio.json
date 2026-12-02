@@ -1,0 +1,41 @@
+{
+  "fecha_utc": "2026-12-02T16:01:15.303605+00:00",
+  "python": "3.14.0",
+  "plataforma": "win32",
+  "base_git": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "pasos": [
+    {
+      "comando": "python -m pip freeze",
+      "salida": 0,
+      "segundos": 4.87
+    },
+    {
+      "comando": "python -m pip check",
+      "salida": 0,
+      "segundos": 4.44
+    },
+    {
+      "comando": "python -m ruff check --select E9,F63,F7,F82 src scripts tests",
+      "salida": 0,
+      "segundos": 4.05
+    },
+    {
+      "comando": "python -m coverage run --branch --source=src,scripts -m unittest discover -s tests",
+      "salida": 0,
+      "segundos": 84.45
+    },
+    {
+      "comando": "python -m coverage report --precision=2 --fail-under=60 --format=total",
+      "salida": 0,
+      "segundos": 3.38
+    }
+  ],
+  "dependencias": {
+    "total": 79,
+    "sha256": "9c0331cd77b4c70a2f4495dde9237c12b12d0df23269e47cdb89b98f96bada7e",
+    "archivo": "dependencias-python-windows.txt",
+    "instalacion": "python -m pip install -r requirements-e3.txt ruff==0.15.7"
+  },
+  "pruebas": 113,
+  "cobertura_combinada_porcentaje": 60.53
+}

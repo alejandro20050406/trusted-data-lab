@@ -53,7 +53,7 @@ Prueba de Mardia ([`src/multivariado_e3.py`](../../src/multivariado_e3.py)), con
 
 ![Q-Q de distancias de Mahalanobis](multivariado/qq_mahalanobis.png)
 
-**Interpretación.** Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda. En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior: hay fichas mucho más alejadas del centro de lo que predice una normal de 5 dimensiones. Era previsible: dos variables son conteos discretos y los precios incluyen extremos (39 fichas con precio menor a 10 MXN y un máximo de $280,000). **Consecuencia para el MANOVA:** los valores p de Wilks y Pillai suponen normalidad, así que no se toman al pie de la letra. Se reporta además un valor p por permutación de la traza de Pillai, que no supone normalidad, y se da más peso a Pillai, el estadístico más robusto cuando fallan los supuestos.
+**Interpretación.** Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda. En la gráfica Q-Q las distancias de Mahalanobis se separan de la recta en la cola superior. Dos variables son conteos discretos y los precios incluyen extremos (39 fichas con precio menor a 10 MXN y un máximo de $280,000). El contraste paramétrico y la permutación libre se reproducen como ejercicios diagnósticos.
 
 ## Componentes principales
 
@@ -88,7 +88,7 @@ Cada nombre se comprueba en el script: si alguna variable que lo sustenta carga 
 
 ![Biplot](multivariado/biplot.png)
 
-**Lectura del biplot.** Las flechas de precio apuntan a la derecha (CP1) y las del nombre hacia arriba (CP2), casi en ángulo recto: el nivel de precio y el detalle de la ficha son dimensiones independientes en estos datos. El surtido apunta ligeramente a la izquierda en el plano CP1-CP2 porque su peso está en CP3.
+**Lectura del biplot.** Las flechas de precio apuntan a la derecha (CP1) y las del nombre hacia arriba (CP2). Los puntajes de los componentes son ortogonales por construcción. El surtido apunta ligeramente a la izquierda en el plano CP1-CP2 y su mayor carga está en CP3.
 
 ## MANOVA: ¿las tiendas tienen perfiles distintos?
 
@@ -107,11 +107,11 @@ Hipótesis nula: el vector de medias de las 5 variables es el mismo en las tres 
 | Normalidad multivariada | Se rechaza la normalidad multivariada, tanto en conjunto como dentro de cada tienda. | No se cumple |
 | Homogeneidad de matrices de covarianza | M de Box = 419.1, χ² = 410.2, 30 gl, p < 0.0001 | No se cumple |
 | Tamaño de grupo | Del Caribe 791, Goldentist 46, Q Narvarte 1,250; todos mayores que p = 5 | Se cumple, pero muy desbalanceado |
-| Independencia | Cada ficha es una URL distinta; fichas de la misma tienda comparten políticas de precio | Parcial |
+| Independencia | Las fichas se agrupan por tienda y categoría y pueden compartir políticas de precio, surtido y variantes. Una URL distinta identifica una ficha. | Sin acreditar |
 
-La M de Box es sensible a la falta de normalidad y con n grande rechaza diferencias pequeñas, pero aquí el rechazo es claro. Con covarianzas distintas y grupos desbalanceados, Wilks puede ser engañoso; Pillai es el estadístico recomendado y la permutación confirma el resultado sin suponer normalidad.
+La M de Box es sensible a la falta de normalidad. La permutación libre de etiquetas requiere intercambiabilidad bajo la hipótesis nula. La heterogeneidad, el desbalance y la dependencia potencial dentro de tiendas impiden justificarla en este diseño. Se observaron tres tiendas en un único corte, con la tienda como factor y como posible conglomerado. Faltan bloques independientes que respalden una inferencia válida a ese nivel. Los valores p se conservan como diagnósticos reproducibles y el hallazgo comunicado es descriptivo.
 
-**Interpretación.** Las tres tiendas difieren en su perfil multivariado (Pillai = 0.355; Wilks = 0.656; 1 − Λ = 0.34, una medida aproximada del tamaño del efecto multivariado). Los centros en el espacio de componentes muestran de dónde viene la diferencia:
+**Interpretación descriptiva.** Los centros en el espacio de componentes cuantifican cómo se distribuyen las fichas de este corte.
 
 | Tienda | Fichas | Precio mediano | Centro CP1 (precio) | Centro CP2 (ficha) | Centro CP3 (surtido) |
 | --- | --- | --- | --- | --- | --- |
@@ -121,7 +121,7 @@ La M de Box es sensible a la falta de normalidad y con n grande rechaza diferenc
 
 Ordenadas por su centro en CP1 (precio), de más barata a más cara: Q Narvarte, Del Caribe, Goldentist. La distancia entre centros es mayor en CP1 (rango 2.73) que en CP2 (rango 0.73): la diferencia entre tiendas está sobre todo en el precio y menos en cómo escriben sus fichas. En CP3 el centro más bajo es el de Goldentist; esto no es un hallazgo independiente, porque `log_surtido` cuenta fichas por tienda y categoría y una tienda con catálogo chico tiene surtido bajo por construcción. Goldentist tiene 46 fichas y su centro es el menos preciso.
 
-**Sensibilidad sin `log_surtido`.** Como esa variable depende de la tienda por construcción y toma el mismo valor en todas las fichas de una celda, el MANOVA se repitió con las otras 4 variables: Wilks = 0.7059 (F = 98.97, p < 0.0001), Pillai = 0.2959 (F = 90.39, p < 0.0001) y Pillai por permutación p = 0.0010. La conclusión de que las tiendas difieren se mantiene sin esa variable.
+**Sensibilidad sin `log_surtido`.** La variable toma el mismo valor en todas las fichas de su celda tienda × categoría. Con las otras 4 variables, Wilks fue 0.7059, Pillai fue 0.2959 y la permutación libre dio p = 0.0010. Quitar la variable conserva los problemas de agrupación, heterogeneidad y desbalance del diseño.
 
 ### Por qué no es lo mismo que correr varios ANOVA separados
 
@@ -139,7 +139,7 @@ Con 5 ANOVA separados, cada uno a α = 0.05, la probabilidad de al menos un fals
 
 ![Mapa de componentes principales](multivariado/mapa_componentes.png)
 
-El mapa está publicado en el tablero público del consultorio, en la ruta `/observatorio` ([`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx)), con los datos de [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json) que genera este script.
+El mapa está disponible en la ruta local `/observatorio` ([`consultorio/app/observatorio/page.tsx`](../../consultorio/app/observatorio/page.tsx)), con los datos de [`mapa-pca.json`](../../consultorio/lib/observatorio/mapa-pca.json). La publicación anónima del corte requiere evidencia de despliegue y revisión de derechos de uso.
 
 **Interpretación para el cliente.** Cada punto es un producto de una de tres tiendas en línea. Hacia la derecha están los productos más caros, en pesos y frente a otros de su tipo; hacia arriba, los que describen mejor marca, medida o presentación en su nombre. Q Narvarte concentra los productos de menor precio (mediana $149.25) y Goldentist los de mayor precio (mediana $3,490.00), pero las nubes se traslapan: en cualquier tienda hay productos caros y baratos, y comparar un producto concreto exige revisar marca y presentación. Los dos ejes resumen 70% de la información de las cinco variables; el resto queda fuera del mapa.
 
@@ -148,7 +148,7 @@ El mapa está publicado en el tablero público del consultorio, en la ruta `/obs
 - Los grupos no son las zonas de Colima que planteó E0, sino tiendas de una plataforma con sede fuera de Colima. El resultado describe esas tiendas, no el mercado local.
 - Las categorías son heurísticas por texto; 1,376 de 2,087 fichas son `sin_clasificar`, y para ellas «precio frente a su categoría» compara contra un conjunto heterogéneo.
 - No se verificó que productos de tiendas distintas sean equivalentes; las tiendas no comparten ningún nombre de producto idéntico.
-- No hay normalidad multivariada ni homogeneidad de covarianzas; los valores p paramétricos son orientativos y la conclusión se apoya en la permutación.
+- La normalidad multivariada, la igualdad de covarianzas y la intercambiabilidad de las fichas carecen de soporte para la inferencia. Las medianas y centroides se limitan al corte observado.
 - Goldentist tiene 46 fichas; su centro y su covarianza son poco precisos.
 - `log_surtido` se asigna por celda tienda × categoría: depende de la tienda por construcción y las fichas de una misma celda comparten valor. Por eso se reporta el MANOVA sin esa variable.
 - Los precios son observaciones de un día, no cotizaciones, y no incluyen envío.
@@ -161,8 +161,8 @@ Desde la raíz del repositorio, con el entorno de [`requirements-e3.txt`](../../
 .\.venv\Scripts\python.exe -m scripts.analisis_multivariado_e3
 ```
 
-Regenera este documento, las tablas y figuras de [`multivariado/`](multivariado/) y el JSON del tablero. La corrida es determinista (la permutación usa semilla fija); [`resultados.json`](multivariado/resultados.json) guarda todas las cifras con más decimales. Las pruebas: `.\.venv\Scripts\python.exe -m unittest tests.test_multivariado_e3`.
+Regenera este documento, las tablas y figuras de [`multivariado/`](multivariado/) y el JSON del tablero. La corrida usa una semilla fija para el diagnóstico por permutación. Los resultados detallados están en [`resultados.json`](multivariado/resultados.json) y la reproducción guiada en el [notebook E3](../../laboratorio/e3_multivariado.ipynb). Las pruebas se ejecutan con `.\.venv\Scripts\python.exe -m unittest tests.test_multivariado_e3`.
 
 ## Uso de IA
 
-Claude Code escribió el módulo, el script, las pruebas y la primera versión de este texto a partir de la salida del script. La elección de la unidad de análisis y de los grupos la decidió el equipo; la revisión de la interpretación es del equipo.
+Claude Code asistió en la primera versión del módulo, script, pruebas e informe. Codex asistió en el notebook, la reproducción y el ajuste de la interpretación descriptiva. La unidad de análisis y los grupos corresponden al diseño registrado por el equipo.

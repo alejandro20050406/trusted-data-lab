@@ -14,7 +14,11 @@ Los registros tienen las columnas `fecha, actividad, minutos, descripcion` (tiem
 | Rendimiento (yield) de las revisiones | **No calculable.** Requiere saber qué defectos encontró cada revisión y cuáles escaparon. |
 | Tiempo y defectos por etapa | Calculado abajo. |
 
-No se reconstruyeron estimaciones ni fases a partir de la memoria o del historial de git: serían datos inventados.
+Las estimaciones, fases y revisiones históricas requieren registros contemporáneos.
+
+## Cobertura por persona y etapa
+
+Entre los 8 cruces posibles, 3 tienen tiempo, 4 tienen defectos y 3 tienen ambos tipos de apunte. Un cruce sin apuntes indica una brecha de registro.
 
 ## Tiempo registrado por etapa
 
@@ -88,4 +92,4 @@ Con eso se calcula: exactitud de estimación = minutos reales / estimados por ta
 
 ## Uso de IA
 
-Claude Code escribió el script que calcula estas tablas y la redacción. Los registros son de cada integrante; las conclusiones las revisa el equipo.
+Claude Code asistió en la primera versión del script y el informe. Codex asistió en el cálculo de cobertura del cierre E4. Los registros son de cada integrante.

@@ -1,0 +1,305 @@
+{
+  "base_git": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "artefactos": [
+    {
+      "archivo": "datos/publicado/osm/README.md",
+      "bytes": 2452,
+      "sha256": "a5fdb80b873403b97cfa43c36fbd5be27a2991dae665f41389bb7587cc044852",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "datos/publicado/osm/SHA256SUMS.txt",
+      "bytes": 246,
+      "sha256": "2465004810a9ae3dc9a125d3204a252497a31f942bc4a53b3148e563bfc070ae",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "datos/publicado/osm/manifiesto.json",
+      "bytes": 761,
+      "sha256": "610ec4ee05498f713d0083207f68b76f3ab79f12694903f93a04b9b26c9a7980",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "datos/publicado/osm/oro_dentistas_osm.csv",
+      "bytes": 1594,
+      "sha256": "9add7a7e1d3cf3e8e6c822ed6bde4505aa2f4be7af2ef08286a8f7f16889ae64",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "datos/publicado/osm/tdl-osm-colima.zip",
+      "bytes": 2811,
+      "sha256": "439dfd163c95a17048a3ee7d76698f9eb9d8e9fe01796fe75339628f0afe0aa4",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/ENTREGA.md",
+      "bytes": 3516,
+      "sha256": "228951adb5d26748f972f6824dc869ec70228477f14a28d79908921a7b76ca38",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/demo-day.md",
+      "bytes": 4764,
+      "sha256": "8fe94cc6213ed36ea87927456ac45b6c75b216592306847a3a756a1a2508049e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/ensayo-grabado.json",
+      "bytes": 3760,
+      "sha256": "f053fde260902719dfb61d6cb4a678e84857fb9e77739e276eb4cf534c7dbc4f",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/estadistica-y-psp.md",
+      "bytes": 13073,
+      "sha256": "9658206bb5f0dbbf8ca71ab1431f6e11519177150f775f75151a3d1727eda443",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/arbol-candidato.sha256.json",
+      "bytes": 189586,
+      "sha256": "7da46322d5fbaaef9028f04693ece514d27aea240f5d9fa057e6e04bbc42b3b3",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/cobertura-python.json",
+      "bytes": 988,
+      "sha256": "2234cfcc98a29a3e185eadc701ad80fd3d77fb5517c4e971f47d236ce154c3f8",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/dependencias-python-windows.txt",
+      "bytes": 1438,
+      "sha256": "9c0331cd77b4c70a2f4495dde9237c12b12d0df23269e47cdb89b98f96bada7e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/ejecuciones-captura-2026-12-02.json",
+      "bytes": 6373,
+      "sha256": "e694bb8b621fe90aa03c8c1db70eec7b974ea0560a3e2c0a536e7d2e4481fd87",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/ensayo-sintetico-captura.json",
+      "bytes": 4078,
+      "sha256": "a09e5317fff9e31f65286730189a5f8d4fc84a7b03c97a796c3b51a086589a0e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/estabilidad-intervalo-e1.json",
+      "bytes": 3185,
+      "sha256": "dfc00f456b03ef689b5176ae6b0c747d53323051b0cb62fe9d8139080393b267",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/anova_2x2x2.csv",
+      "bytes": 698,
+      "sha256": "bf3355c56c1fd819c702e169928549b5d4892102ddce175cd81a386dfe59ff1a",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/anova_3x2.csv",
+      "bytes": 362,
+      "sha256": "9847582f3bc8e0ff186f608e1c6100c29b5e8782487236ca8e0b73d8b97bf5f5",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/confirmacion.csv",
+      "bytes": 248,
+      "sha256": "21c03f6ef7d446883ba70f8ec43a560dc9c86a6a3554fb661792b7183ccae885",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/corridas_2x2x2.csv",
+      "bytes": 3131,
+      "sha256": "a9c903f183ee5337bad034fc791b697eeebeb921d9d9312b874eef80efcf590e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/corridas_3x2.csv",
+      "bytes": 2380,
+      "sha256": "6443af6b8eb880145bcff4ecbc89f7799a3833182a8229e36004f9f3bb46c09e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/diagnostico_2x2x2.png",
+      "bytes": 69738,
+      "sha256": "1c03b83a7ca41a1aa2970209310524bda52daa54f830bd71d2a54ca750a2e9a5",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/diagnostico_3x2.png",
+      "bytes": 71677,
+      "sha256": "78e93ffb797542aee24782ded04055fa2bfbbfc96cc067427194c90fb173c35b",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/efectos_2x2x2.csv",
+      "bytes": 171,
+      "sha256": "faa2bb8a504d79d2247e2572f76980c3ba4c0bee3b900d12690ebeb3acba45e9",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/interaccion_2x2x2.png",
+      "bytes": 51309,
+      "sha256": "fc4e7cc574355716297e1f13a06f0fb65450bc2aafc55b1be13cf262dae5f695",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/interaccion_3x2.png",
+      "bytes": 42764,
+      "sha256": "5874d7f84c9c059d8b1cccc21c679c70ade44127f7a8ccd128d14cb5d6b1c114",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/matriz_teorica_2a4.csv",
+      "bytes": 168,
+      "sha256": "266f9d97103597352ea5fc18c07e22fb7aa049d4626abf7d1e5de31fa52da537",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/matriz_teorica_2a4_mitad.csv",
+      "bytes": 88,
+      "sha256": "ba9912afbabbfebea0770547e4225acd7cb573417940e987fef83804f9c3b35b",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/medias_dos_vias.csv",
+      "bytes": 159,
+      "sha256": "c5dbf371d56737b1e7cbdf3257337c06c8ca9fc7b682931342f011113fb08316",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/medicion.json",
+      "bytes": 810,
+      "sha256": "d703cb2da67553bd91cd392215e3bc15d21fe797f05dd95ec06970eb46207776",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/residuos_2x2x2.csv",
+      "bytes": 4061,
+      "sha256": "9fdc56780cd3b950152e723ff6e1a7cd4929c6e830718baff5367acbea249d49",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/residuos_3x2.csv",
+      "bytes": 3084,
+      "sha256": "a0cbbd465d401a4d5d04b8e405543aa10261f0e1ece3134534f56599cfc18107",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/supuestos.json",
+      "bytes": 584,
+      "sha256": "c96fa04e8d8459a84677ad5f20f8857b82aa594cfa4f6855e5c45b2fc7f22dcf",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/tratamientos_2x2x2.csv",
+      "bytes": 692,
+      "sha256": "3144cd2a7fa7745ba31793a1863d822db54a73c1ddbadb55f761e5aa2a22d980",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/experimento-e2-2026-12-02/tratamientos_3x2.csv",
+      "bytes": 475,
+      "sha256": "ae06268220468091d0878b08a9c95f92f1c66ef9857cdad47f88765aaa340007",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/pip-audit-e3.json",
+      "bytes": 4156,
+      "sha256": "f9407ca60b3cb233878552db58d4daaf491c6bf0b63bbf237bce78c061ae959a",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/python-entorno-limpio.json",
+      "bytes": 1123,
+      "sha256": "60cd1b3f0f06324cdda90c8c9ee0281fca896b154f0272b9bda3148b98ad03f8",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/evidencia/restauracion-bronce.json",
+      "bytes": 829,
+      "sha256": "c8b9f268ec6dd034dce097cc1c7b8d3072cfe931377b375ec443a28fce4469fd",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/matriz.md",
+      "bytes": 9987,
+      "sha256": "bb828dab8041356f3b122527a8193254a46faa38c5db12eade80279cd14ced35",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/modelo-negocio.md",
+      "bytes": 3409,
+      "sha256": "50bd01f6b32b461f4378ac91656b10c70d3a97255ddb56210cc82850232bd895",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/operacion-y-privacidad.md",
+      "bytes": 11912,
+      "sha256": "7e40b6fd96ce2e88c4f5511ef8f7c20381bc123ffe223a03c9e1ed5996b78690",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/plan-b-ensayo.mp4",
+      "bytes": 904398,
+      "sha256": "221643aa8871be703864ca33ed76b8b31d81723bb5920e46528cadd241c5b05d",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/portafolio-guion.md",
+      "bytes": 1226,
+      "sha256": "4b7e7f7dc28ae1c2445914d5fd606f7191e23364dca08ab368928d0c2869e78a",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/portafolio.mp4",
+      "bytes": 628318,
+      "sha256": "5e821b82abe531ddd4d3a7a3e059cd2793cc9b3828f1449d8361c8c8132c2f4b",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/relatoria-final.md",
+      "bytes": 5683,
+      "sha256": "5250599c342d7e4f7d7f09c61d176020ebd4c8ae7702e5eb621183d04855ae1f",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/reporte-inteligencia.pdf",
+      "bytes": 5914,
+      "sha256": "a93444ba8e96c1089132ec605fa7338bdbeeb6fb1ecd3cd791bb82e898a6e905",
+      "modo": "bytes originales"
+    },
+    {
+      "archivo": "docs/E4/reporte-tecnico.md",
+      "bytes": 7416,
+      "sha256": "0af8d7dd134df883152502cadca25ac92abb170d4d38e7459dfa57fb450cef11",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/reproduccion-base.json",
+      "bytes": 9464,
+      "sha256": "0cc52d617d4af5e8703b08bf1dc926f1df1433f5cb67c279bb95b70077135978",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/verificacion-paquete.md",
+      "bytes": 4270,
+      "sha256": "567c4ec5715471ac930c79bae7604b3074d09d5581a732265e2358d51dbd2b5e",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "docs/E4/verificacion.md",
+      "bytes": 13673,
+      "sha256": "b4a92c82eae9621b83071804a9016698bbf8599d3bfc66dedd76e6eed8df2e47",
+      "modo": "UTF-8 con finales LF"
+    },
+    {
+      "archivo": "laboratorio/e3_multivariado.ipynb",
+      "bytes": 331103,
+      "sha256": "9f3f8a336a2df50127da16316e562552e4070a736ac40df5fcde083e48a733bd",
+      "modo": "UTF-8 con finales LF"
+    }
+  ]
+}

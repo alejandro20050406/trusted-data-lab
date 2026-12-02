@@ -1,0 +1,121 @@
+{
+  "entrada": "datos/bronce/ipc_salud/20261201T222325268087Z/ipc_mexico_ocde.csv",
+  "sha256_entrada": "0d02dde8f68c5eb9cff576c56dd256527558ebffb33b8ddcda536ac526edc00d",
+  "observaciones": 292,
+  "simulaciones_por_origen": 5000,
+  "semilla": 2026,
+  "diagnostico_por_origen": [
+    {
+      "origen": "2023-10",
+      "primer_tercio": {
+        "inicio": "2004-08",
+        "fin": "2010-12",
+        "n": 77,
+        "varianza": 0.007907380677299519
+      },
+      "ultimo_tercio": {
+        "inicio": "2017-06",
+        "fin": "2023-10",
+        "n": 77,
+        "varianza": 0.021799361242501338
+      },
+      "razon_varianzas": 2.7568372046489262,
+      "ljung_box_p": [
+        0.8979042036366728,
+        0.8463368583532247
+      ],
+      "arch_p": 0.2207944231670111,
+      "brown_forsythe_bilateral_exploratorio_p": 6.507610905996761e-06,
+      "cobertura": {
+        "inicio": "2023-11",
+        "fin": "2024-10",
+        "dentro": 12,
+        "n": 12,
+        "fuera": [],
+        "ancho_promedio_puntos_indice": 1.9276320545937746
+      }
+    },
+    {
+      "origen": "2024-10",
+      "primer_tercio": {
+        "inicio": "2004-08",
+        "fin": "2011-04",
+        "n": 81,
+        "varianza": 0.00876006865973049
+      },
+      "ultimo_tercio": {
+        "inicio": "2018-02",
+        "fin": "2024-10",
+        "n": 81,
+        "varianza": 0.02241832683426117
+      },
+      "razon_varianzas": 2.5591496716591813,
+      "ljung_box_p": [
+        0.939630190807412,
+        0.9093327403681599
+      ],
+      "arch_p": 0.29503652660879687,
+      "brown_forsythe_bilateral_exploratorio_p": 2.736491542812037e-06,
+      "cobertura": {
+        "inicio": "2024-11",
+        "fin": "2025-10",
+        "dentro": 12,
+        "n": 12,
+        "fuera": [],
+        "ancho_promedio_puntos_indice": 1.9845163162172124
+      }
+    },
+    {
+      "origen": "2025-10",
+      "primer_tercio": {
+        "inicio": "2004-08",
+        "fin": "2011-08",
+        "n": 85,
+        "varianza": 0.009034031230331923
+      },
+      "ultimo_tercio": {
+        "inicio": "2018-10",
+        "fin": "2025-10",
+        "n": 85,
+        "varianza": 0.026658551628185492
+      },
+      "razon_varianzas": 2.9509031957603735,
+      "ljung_box_p": [
+        0.9727036987736208,
+        0.6519887964424
+      ],
+      "arch_p": 0.562095053320244,
+      "brown_forsythe_bilateral_exploratorio_p": 4.529040111275547e-06,
+      "cobertura": {
+        "inicio": "2025-11",
+        "fin": "2026-10",
+        "dentro": 12,
+        "n": 12,
+        "fuera": [],
+        "ancho_promedio_puntos_indice": 1.9664140414438147
+      }
+    },
+    {
+      "origen": "2026-10",
+      "primer_tercio": {
+        "inicio": "2004-08",
+        "fin": "2011-12",
+        "n": 89,
+        "varianza": 0.010239397407919957
+      },
+      "ultimo_tercio": {
+        "inicio": "2019-06",
+        "fin": "2026-10",
+        "n": 89,
+        "varianza": 0.02983287430093751
+      },
+      "razon_varianzas": 2.9135380835851152,
+      "ljung_box_p": [
+        0.4038928286361556,
+        0.20992880527468144
+      ],
+      "arch_p": 0.021586076272113817,
+      "brown_forsythe_bilateral_exploratorio_p": 8.895927082783535e-06
+    }
+  ]
+}

@@ -148,6 +148,15 @@ def escribir(resultado):
             filas_c.append(f'| {p} | {e} | {c} |')
     total_min = {p: sum(v['minutos'] for (q, _), v in resultado['tiempo'].items() if q == p) for p in personas}
     total_def = {p: sum(v['registros'] for (q, _), v in resultado['defectos'].items() if q == p) for p in personas}
+    cruces_persona_etapa = {(persona, e) for persona in personas for e in etapas}
+    con_tiempo = cruces_persona_etapa.intersection(resultado['tiempo'])
+    con_defectos = cruces_persona_etapa.intersection(resultado['defectos'])
+    cobertura = {
+        'cruces_persona_etapa': len(cruces_persona_etapa),
+        'con_tiempo': len(con_tiempo),
+        'con_defectos': len(con_defectos),
+        'con_ambos': len(con_tiempo & con_defectos),
+    }
     abiertos = [(p, e) for (p, e), v in resultado['defectos'].items() if v['abiertos']]
     faltan_t = sorted(set(COLUMNAS_PSP_TIEMPO) - set(resultado['columnas']['Adrián']['tiempo']))
     faltan_d = sorted(set(COLUMNAS_PSP_DEFECTO) - set(resultado['columnas']['Adrián']['defectos']))
@@ -169,7 +178,11 @@ Los registros tienen las columnas `{', '.join(resultado['columnas']['Adrián']['
 | Rendimiento (yield) de las revisiones | **No calculable.** Requiere saber qué defectos encontró cada revisión y cuáles escaparon. |
 | Tiempo y defectos por etapa | Calculado abajo. |
 
-No se reconstruyeron estimaciones ni fases a partir de la memoria o del historial de git: serían datos inventados.
+Las estimaciones, fases y revisiones históricas requieren registros contemporáneos.
+
+## Cobertura por persona y etapa
+
+Entre los {cobertura['cruces_persona_etapa']} cruces posibles, {cobertura['con_tiempo']} tienen tiempo, {cobertura['con_defectos']} tienen defectos y {cobertura['con_ambos']} tienen ambos tipos de apunte. Un cruce sin apuntes indica una brecha de registro.
 
 ## Tiempo registrado por etapa
 
@@ -216,11 +229,12 @@ Con eso se calcula: exactitud de estimación = minutos reales / estimados por ta
 
 ## Uso de IA
 
-Claude Code escribió el script que calcula estas tablas y la redacción. Los registros son de cada integrante; las conclusiones las revisa el equipo.
+Claude Code asistió en la primera versión del script y el informe. Codex asistió en el cálculo de cobertura del cierre E4. Los registros son de cada integrante.
 """
     DOCUMENTO.parent.mkdir(parents=True, exist_ok=True)
     DOCUMENTO.write_text(texto, encoding='utf-8', newline='\n')
     serializable = {
+        'cobertura': cobertura,
         'tiempo': {f'{p}|{e}': v for (p, e), v in resultado['tiempo'].items()},
         'defectos': {f'{p}|{e}': {k: v for k, v in d.items() if k != 'archivos'} for (p, e), d in resultado['defectos'].items()},
         'commits': {f'{p}|{e}': v for (p, e), v in resultado['commits'].items()},

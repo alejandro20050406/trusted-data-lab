@@ -1,4 +1,4 @@
-"""Descarga páginas originales de un catálogo, respetando robots y pausas."""
+"""Captura evidencia mínima del catálogo, respetando robots y pausas."""
 import argparse
 import datetime as dt
 import hashlib
@@ -8,8 +8,9 @@ import time
 from pathlib import Path
 from urllib.parse import urljoin
 
-from scripts.captura_dental import obtener, permitido
-from src.catalogo_imdent import BASE, TIENDAS, extraer_listado, metadatos_pagina
+from scripts.captura_dental import AGENTE, obtener, permitido
+from src.bronce_comercial import catalogo_minimo
+from src.catalogo_imdent import BASE, TIENDAS
 
 
 def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
@@ -30,27 +31,25 @@ def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
                 raise ValueError('Límite de páginas alcanzado antes del final')
             if not permitido(robots_texto, url):
                 raise ValueError('robots.txt no permite ' + url)
-            time.sleep(pausa)
+            time.sleep(max(1, pausa))
             fecha = dt.datetime.now(dt.timezone.utc).isoformat()
             datos, tipo, url_final = obtener(url)
             if tipo != 'text/html' or url_final != url:
                 raise ValueError('Respuesta o redirección inesperada: ' + url)
             nombre = f'pagina-{len(entradas)+1:04d}.html'
-            (destino / nombre).write_bytes(datos)
-            pendiente = {'fuente': 'imdent_catalogo', 'url': url, 'consultado_utc': fecha,
-                         'estado': 'error', 'archivo': nombre, 'sha256': hashlib.sha256(datos).hexdigest(),
-                         'robots_url': robots_url, 'robots_sha256': robots_hash}
-            html = datos.decode('utf-8', errors='strict')
-            filas = extraer_listado(html, base)
-            anunciado, siguiente = metadatos_pagina(html, url)
+            evidencia, detectados, anunciado, siguiente = catalogo_minimo(datos, base, url)
             if total is None:
                 total = anunciado
             elif total != anunciado:
                 raise ValueError('El total anunciado cambió durante la captura')
-            pendiente.update(estado='ok', productos_detectados=len(filas))
+            (destino / nombre).write_bytes(evidencia)
+            pendiente = {'fuente': 'imdent_catalogo', 'url': url, 'consultado_utc': fecha,
+                         'estado': 'ok', 'archivo': nombre, 'sha256': hashlib.sha256(evidencia).hexdigest(),
+                         'formato': 'html-minimizado-v1', 'agente': AGENTE,
+                         'robots_url': robots_url, 'robots_sha256': robots_hash, 'productos_detectados': detectados}
             entradas.append(pendiente)
             pendiente = None
-            print(f"Página {len(entradas)}: {len(filas)} tarjetas", flush=True)
+            print(f"Página {len(entradas)}: {detectados} tarjetas", flush=True)
             url = siguiente
         detectados = sum(e['productos_detectados'] for e in entradas)
         if detectados != total:
