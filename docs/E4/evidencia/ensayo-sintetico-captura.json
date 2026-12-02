@@ -1,0 +1,77 @@
+{
+  "entorno": "ensayo sint\u00e9tico local sin red",
+  "sha_base": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "sha256_script": "c5b4780502298cd3c80822f7128205e2b132a4612a7a88751d87bac50b4acda6",
+  "corte_utc": "2026-12-02",
+  "unidades": 130,
+  "puerta": {
+    "entradas": 132,
+    "validos": 131,
+    "cuarentena": 1,
+    "urls_unicas_validas": 131,
+    "capturas_imdent": [
+      {
+        "manifiesto": ".tmp\\ensayo-olf-v2\\bronce-sintetico\\catalogo\\ddc-deposito-dental-del-caribe\\manifiesto.json",
+        "estado": "completa",
+        "total_anunciado": 42,
+        "tarjetas_detectadas": 42
+      },
+      {
+        "manifiesto": ".tmp\\ensayo-olf-v2\\bronce-sintetico\\catalogo\\deposito-dental-goldentist\\manifiesto.json",
+        "estado": "completa",
+        "total_anunciado": 46,
+        "tarjetas_detectadas": 46
+      },
+      {
+        "manifiesto": ".tmp\\ensayo-olf-v2\\bronce-sintetico\\catalogo\\deposito-dental-q-narvarte\\manifiesto.json",
+        "estado": "completa",
+        "total_anunciado": 43,
+        "tarjetas_detectadas": 43
+      }
+    ],
+    "issste_validos": 0,
+    "issste_cuarentena": 0,
+    "oro_filas": 131,
+    "imputaciones_exploratorias": 0,
+    "validacion_imputacion_n": 3,
+    "validacion_imputacion_mae": 272.5,
+    "validacion_imputacion_mape": 50.048631045768296,
+    "validacion_historial_n": 0,
+    "validacion_historial_mape": null,
+    "atipicos_grupo": 0,
+    "faltantes_candidatos": {
+      "fuente": 0,
+      "url": 0,
+      "fecha_utc": 0,
+      "archivo": 0,
+      "sha256": 0,
+      "producto": 0,
+      "moneda": 0,
+      "precio": 1
+    },
+    "errores_entrada": [],
+    "nota": "Estad\u00edstica exploratoria; productos y condiciones no verificados como equivalentes."
+  },
+  "huellas": {
+    "bronce-sintetico/catalogo/ddc-deposito-dental-del-caribe/manifiesto.json": "30c9d5ad69094e754b3e592cc087cd20b1c8eb77fd3f928c2efe8cddda0b499d",
+    "bronce-sintetico/catalogo/ddc-deposito-dental-del-caribe/pagina-0001.html": "1cdc70b4f6a30db6a660f86d336b25c9e7b9c9fc9044b5825370a04b25a725bc",
+    "bronce-sintetico/catalogo/deposito-dental-goldentist/manifiesto.json": "dea7ab63889b07026a754e78fcc4237e794cf8d0c72fd3f604e5b0f2fee7cb2c",
+    "bronce-sintetico/catalogo/deposito-dental-goldentist/pagina-0001.html": "8578c222496724852e4d6ae13626fe330e14ac25d3e00921cd7624b3fb1b7d5f",
+    "bronce-sintetico/catalogo/deposito-dental-q-narvarte/manifiesto.json": "8c5ba7cfec6cd2ee984d0dac6d76b12e735a371086d20410232503acb03f7579",
+    "bronce-sintetico/catalogo/deposito-dental-q-narvarte/pagina-0001.html": "51ff00b2310e4c8bbe6e2aaffe45c439f7ecaa32753c31dbcf69c221158266f6",
+    "bronce-sintetico/dental/demo/fuente_sintetica.html": "14f04c81e65776a2219481d2e0834121a22b61e29f5d4bdaba22f7281723345a",
+    "bronce-sintetico/dental/demo/manifiesto.json": "d19d6e374395e29685526462adc08c4b7145032a095284f183ce447bb7023337",
+    "capas/cuarentena.json": "34906438e93ee8e314aed8fc49498472ad48b1e941f5d57b99c23a56d2f9ccbb",
+    "capas/cuarentena_issste.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "capas/diagnostico_faltantes.csv": "8b830b676208868b1564ade73e0296f336fe79bc8c696f72cbb6624e7c5ca4de",
+    "capas/estimaciones_cuarentena.csv": "7a6a4918aabdfff24edbdb133d2f7b7a204c1fe74effe3a6ca347e67b52f4fe7",
+    "capas/oro_inventario.csv": "d91e375e12a3f90715b2b75b540d2de443ad4ea5b248b00000072aae61ba7cda",
+    "capas/oro_metricas.csv": "a6d68568ab2b82c62bc3f79bdf8cff65e3dc3547f3c663fc580d08180ed2c80a",
+    "capas/oro_reduccion.json": "bf70d416a40b5a81a57aa640543c50d3b28cd8e2aea76903194079a975476fac",
+    "capas/plata.csv": "06720080a4231af5224905ac3318042a832572f2d87cd91c728fe5840819865b",
+    "capas/plata_issste.csv": "8c9fbac0d557a7bee129bcfcf25ec7b4e348ac6334361e0d50f55cc5798c154f",
+    "capas/resumen.json": "e22289f71e006edce5febcd4bde747ed41f75dfe15b152e2184e426ef4e3a9d9",
+    "capas/validacion_imputacion.csv": "1be81e802bfbbe942472be66037b6ffad28bdb73b0e9c7bdc85cd3aadbe5b437",
+    "mapa-pca.json": "378bb19ef40afc67b684378321a08a4626427ee05f78f0aaa872e929efcdd838"
+  }
+}

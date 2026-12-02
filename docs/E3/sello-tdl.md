@@ -1,5 +1,9 @@
 # Solicitud del Sello TDL
 
+## Corte del 2 de diciembre de 2026
+
+**Sello TDL pendiente.** El nuevo corte programado del 18 de noviembre al 1 de diciembre en UTC conserva el fallo del 19. Hay 13/14 días (92.9 %) según la regla histórica de asignación, con una ejecución de asignación ambigua. Incluso al asignarla al día faltante, el corte queda por debajo del umbral. La completitud histórica sigue respaldada para el Oro medido. Auditoría cruzada y reproducción independiente siguen sin acreditarse. [Matriz de los seis criterios](../E4/matriz.md#sello-tdl) · [IDs, alcance y mediciones](../E4/verificacion.md)
+
 ## Corte del 1 de diciembre de 2026
 
 **Sello TDL no obtenido.** La disponibilidad medida sigue bajo el umbral. El criterio de hallazgos críticos depende del reporte de auditoría externa y la reproducción independiente requiere identificar y verificar la referencia final.
@@ -42,7 +46,9 @@ El cron de captura ya está configurado para continuar diariamente. El 4 de dici
 | Cobertura de pruebas automáticas | 60 % | 70.7 % (líneas y ramas) de `src/` y `scripts/`; 1,874 de 2,583 líneas | `coverage run --branch --source=src,scripts -m unittest discover -s tests` | 2026-11-30 | **Cumple** |
 | Secretos expuestos en el repositorio | 0 | 0 en 1,305 blobs del historial completo hasta el commit `6cf1d72`; 9 valores de prueba declarados | `python -m scripts.escanear_secretos` | 2026-11-30 | **Cumple** |
 | Hallazgos críticos de auditoría abiertos | 0 | No se recibió reporte de auditoría externa; no hay hallazgos que contar | [cierre-auditoria.md](calidad/cierre-auditoria.md) | 2026-11-30 | **No verificable** |
-| Reproducibilidad | Un tercero clona y obtiene los mismos resultados | Clon limpio del commit `6cf1d72`: 21 de 23 archivos con SHA-256 idéntico; `SHA256SUMS.txt`, `datapackage.json` solo difieren en la fecha de publicación (`created`) | `python -m scripts.verificar_reproducibilidad` | 2026-11-30 | **Cumple** |
+| Reproducibilidad | Un tercero clona y obtiene los mismos resultados | Clon limpio del commit `6cf1d72`: 21 de 23 archivos con SHA-256 idéntico; `SHA256SUMS.txt`, `datapackage.json` solo difieren en la fecha de publicación (`created`) | `python -m scripts.verificar_reproducibilidad` | 2026-11-30 | **Pendiente: sin tercero** (la repetición fue interna) |
+
+> **Corte del 2 de diciembre (árbol de cierre E4).** Cobertura: 63.59 % de líneas y ramas con `python -m coverage run --branch --source=src,scripts -m unittest discover -s tests` (ver `docs/E4/verificacion-paquete.md`). Reproducibilidad: sigue sin tercero; el kit está en [`REPRODUCIR.md`](../../REPRODUCIR.md). El sello no se considera obtenido mientras falte un criterio.
 
 ## Cómo se midió cada criterio
 

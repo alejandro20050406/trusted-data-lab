@@ -15,24 +15,19 @@ Los consultorios adquieren productos recurrentemente y pueden depender de varios
 
 El proyecto se orienta a un posible proveedor de insumos que combine información comercial y apoyo a la planeación. No recomienda productos para uso clínico ni garantiza precios, disponibilidad, calidad o entregas.
 
+## Transición del proyecto
+
+La [referencia E0](../referencias-entrega-E0-E3.md) conserva el proyecto inicial sobre canasta básica. El [cambio del capturador](https://github.com/alejandro20050406/trusted-data-lab/commit/fa899df) introdujo el piloto odontológico el 11 de noviembre, después del vencimiento E0. El [cambio de propuesta](https://github.com/alejandro20050406/trusted-data-lab/commit/83953b2) siguió el 12. El piloto aplicó la comparación de precios y disponibilidad al abastecimiento de consultorios con tres fichas de resina odontológica. La equivalencia entre esas presentaciones y la oferta en Colima quedaron sujetas a verificación. La entrevista reportada fue el 21 de noviembre, posterior al cambio de alcance.
+
 ## Entrevista: dentista Amaranta López
 
 El 1 de diciembre de 2026 el usuario reportó que la entrevista se realizó el 21 de noviembre de 2026 y duró una hora. La conversación es posterior al cierre E0. La fecha y la duración proceden del relato del usuario. El siguiente cuestionario ya figuraba como hipótesis en el repositorio y no hay una minuta que permita atribuir sus respuestas a la entrevista referida.
 
-1. **¿Qué productos o insumos necesita comprar con mayor frecuencia para operar su consultorio?**  
-   **Amaranta:** Guantes, cubrebocas, gasas y desinfectantes; también materiales dentales como resinas y adhesivos. Las cantidades dependen de los tratamientos y del inventario disponible.
-
-2. **¿Cómo selecciona actualmente a sus proveedores y qué factores considera más importantes: precio, calidad, disponibilidad o tiempo de entrega?**  
-   **Amaranta:** Compararía catálogos y consultaría a proveedores conocidos. Primero revisaría que el producto sea adecuado y confiable; después consideraría precio, disponibilidad, entrega y costos adicionales.
-
-3. **¿Ha tenido problemas de desabasto o ha tenido que realizar compras de emergencia? ¿Qué consecuencias tuvo?**  
-   **Amaranta:** Podría ocurrir que un insumo se termine antes de lo esperado y haya que buscarlo de urgencia. Eso implicaría tiempo para localizarlo y quizá pagar más o cambiar la fecha de una actividad; habría que preguntarle a la persona real si le ha sucedido.
-
-4. **¿Qué dificultades encuentra actualmente al comparar precios y productos entre diferentes proveedores?**  
-   **Amaranta:** Las presentaciones pueden traer cantidades distintas y algunos precios no aclaran envío o disponibilidad. Compararía marca, contenido y precio por unidad, además de la fecha de consulta.
-
-5. **¿Le resultaría útil un proveedor que, además de venderle productos, analizara su consumo y le ayudara a anticipar cuándo necesita realizar un nuevo pedido? ¿Por qué?**  
-   **Amaranta:** Sí podría ser útil para planear pedidos y reducir urgencias, siempre que permita revisar las recomendaciones y considere cambios en la demanda, tiempos de entrega y productos apropiados para el consultorio.
+1. ¿Qué productos o insumos necesita comprar con mayor frecuencia para operar su consultorio?
+2. ¿Cómo selecciona actualmente a sus proveedores y qué factores considera más importantes: precio, calidad, disponibilidad o tiempo de entrega?
+3. ¿Ha tenido problemas de desabasto o ha tenido que realizar compras de emergencia? ¿Qué consecuencias tuvo?
+4. ¿Qué dificultades encuentra actualmente al comparar precios y productos entre diferentes proveedores?
+5. ¿Le resultaría útil un proveedor que, además de venderle productos, analizara su consumo y le ayudara a anticipar cuándo necesita realizar un nuevo pedido? ¿Por qué?
 
 **Hipótesis para validar:** comparar presentaciones y costos completos puede consumir tiempo; la disponibilidad y la confianza pueden importar tanto como el precio; y prever pedidos podría aportar valor.
 

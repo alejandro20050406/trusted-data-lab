@@ -51,11 +51,7 @@
    "precio_mediano": 3490.0
   }
  ],
- "manova": {
-  "pillai": 0.355,
-  "p_permutacion": 0.001,
-  "permutaciones": 999
- },
+ "alcance_lectura": "descriptivo",
  "supuestos": {
   "normalidad_rechazada": true,
   "covarianzas_rechazadas": true

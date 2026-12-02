@@ -10,8 +10,6 @@ jobs:
   pipeline:
     name: Puerta de calidad TDL
     runs-on: ubuntu-24.04
-    env:
-      COVERAGE_FILE: ${{ runner.temp }}/tdl.coverage
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -27,7 +25,7 @@ jobs:
       - name: Pruebas y cobertura mínima del 60 %
         run: |
           python -m coverage run --branch --source=src,scripts -m unittest discover -s tests
-          python -m coverage report --fail-under=60
+          python -m coverage report --precision=2 --fail-under=60
       - name: Escanear secretos en el historial
         run: python -m scripts.escanear_secretos
       - name: Validar Bronce, Plata y el contrato Oro
@@ -45,6 +43,10 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
   generar_capas:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      vars.TDL_CAPTURA_COMERCIAL_AUTORIZADA == 'true' &&
+      vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -77,10 +79,3 @@ jobs:
           name: capas-e1
           path: salida-e1/
           retention-days: 90
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: imdent-bronce
-          path: datos/bronce/imd_catalogo/
-          retention-days: 90
-          if-no-files-found: warn

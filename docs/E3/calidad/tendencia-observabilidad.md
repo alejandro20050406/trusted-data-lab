@@ -20,7 +20,7 @@ El producto es un precio en una fecha. Si la captura diaria falla en silencio, o
 
 ## Lo que falta y cómo agregarlo
 
-1. **Alerta de frescura.** Hoy la disponibilidad se mide después, con `scripts/medir_sello_tdl.py`. Un paso final en `captura-bronce.yml` que abra un issue cuando la fecha más reciente de `datos/bronce/imd_catalogo/` tenga más de 36 horas convertiría la medición en alerta.
+1. **Alerta de frescura.** El candidato E4 incorpora una comprobación a las 15:23 UTC que exige una ejecución programada exitosa para el día UTC cuando la captura está autorizada. La corrida falla si el resultado no está disponible y excluye reintentos manuales. Queda por verificar su ejecución remota y la recepción del aviso. La medición histórica conserva su regla de agrupación documentada. [Workflow](../../../.github/workflows/frescura-captura.yml) · [Operación](../../E4/operacion-y-privacidad.md)
 2. **Volumen contra el historial.** Comparar el número de fichas con precio de cada tienda contra la mediana de los últimos 7 días y marcar caídas mayores al 20 %. La tienda Dentac no publica precio en ninguna de sus fichas y solo `diagnostico_faltantes.csv` lo registra; nada avisa.
 3. **Distribución.** Guardar por corrida la mediana y el rango intercuartílico del precio por tienda y categoría, y alertar ante cambios bruscos. Detectaría, por ejemplo, un cambio de formato que convierta $1,199.00 en 1.199.
 4. **Tablero de salud.** Publicar en la página `/observatorio` la fecha de la última captura correcta y la disponibilidad de los últimos 14 días, para que el cliente vea la frescura del dato junto al dato.

@@ -1,4 +1,4 @@
-"""Captura Bronce de páginas públicas: conserva respuestas originales, no genera precios."""
+"""Captura Bronce de fichas dentales con evidencia mínima."""
 import datetime as dt
 import hashlib
 import json
@@ -13,7 +13,10 @@ import urllib.request
 import urllib.robotparser
 from pathlib import Path
 
+from src.bronce_comercial import ficha_minima
+
 AGENTE = 'TrustedDataLabAcademic/1.0'
+_ultima_peticion = {}
 FUENTES = [
     {'id': 'imdent', 'url': 'https://imdent.com/stores/deposito-dental-q-narvarte/products/resina-filtek-z350-xt-4-gr-3m', 'marcador': 'Filtek Z350 XT'},
     {'id': 'tu_universo_dental', 'url': 'https://www.tuuniversodental.com.mx/resina-dental-3m-filtek', 'marcador': 'Filtek'},
@@ -27,6 +30,11 @@ class SinRedireccion(urllib.request.HTTPRedirectHandler):
 
 
 def _obtener_una_vez(url):
+    dominio = urllib.parse.urlsplit(url).hostname
+    espera = _ultima_peticion.get(dominio, float('-inf')) + 1 - time.monotonic()
+    if espera > 0:
+        time.sleep(espera)
+    _ultima_peticion[dominio] = time.monotonic()
     solicitud = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/html,text/plain'})
     with urllib.request.build_opener(SinRedireccion).open(solicitud, timeout=30) as respuesta:
         datos = respuesta.read(5_000_001)
@@ -92,13 +100,16 @@ def capturar(destino, fuentes=FUENTES):
                 raise ValueError('robots.txt no permite o no confirma el acceso')
             etapa = 'producto'
             datos, tipo, url_final = obtener(fuente['url'])
-            if tipo != 'text/html':
-                raise ValueError('Respuesta no es HTML')
+            if tipo != 'text/html' or url_final != fuente['url']:
+                raise ValueError('Respuesta HTML o URL final inesperada')
             validar_html(datos, fuente.get('marcador'))
+            etapa = 'minimizacion'
+            datos = ficha_minima(datos, fuente['id'])
             archivo = fuente['id'] + '.html'
             (destino / archivo).write_bytes(datos)
             entrada.update(estado='ok', archivo=archivo, url_final=url_final,
                            sha256=hashlib.sha256(datos).hexdigest(), bytes=len(datos),
+                           formato='html-minimizado-v1', agente=AGENTE,
                            robots_url=robots_url, robots_sha256=hashlib.sha256(robots).hexdigest())
         except (OSError, ValueError, UnicodeError) as error:
             entrada.update(estado='error', etapa_error=etapa, detalle=str(error))

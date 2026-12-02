@@ -1,5 +1,7 @@
 datos/bronce/** -text
 datos/publicado/** -text
+datos/publicado/osm/oro_dentistas_osm.csv whitespace=cr-at-eol
+docs/E4/reporte-inteligencia.pdf -diff -text
 docs/E3/multivariado/** -text
 docs/E3/analisis-multivariado.md -text
 consultorio/lib/observatorio/mapa-pca.json -text

@@ -1,0 +1,61 @@
+{
+  "tipo": "Grabación de una corrida sintética local sin sesión",
+  "fecha_utc": "2026-12-02T15:52:12.573Z",
+  "comando": "python -m scripts.ensayo_olf --salida .tmp/e4-video/lote-confirmado",
+  "sha_base": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "sha256_script": "c5b4780502298cd3c80822f7128205e2b132a4612a7a88751d87bac50b4acda6",
+  "consulta": "http://127.0.0.1:3002/observatorio",
+  "navegador": "Chromium 159.0.8154.6",
+  "antes": {
+    "fecha_corte": "2026-11-29",
+    "unidades_json": 2087,
+    "texto": "Datos de 2,087 productos con precio publicados por tres tiendas de Imdent, capturados hasta el 29 de noviembre de 2026."
+  },
+  "despues": {
+    "fecha_corte": "2026-12-02",
+    "unidades_json": 130,
+    "texto": "Datos de 130 productos con precio publicados por tres tiendas de Imdent, capturados hasta el 2 de diciembre de 2026."
+  },
+  "puerta": {
+    "entrada": 132,
+    "aceptadas": 131,
+    "cuarentena": 1,
+    "plata": 131,
+    "oro": 131
+  },
+  "sha256_oro": "a8aebac1ea62fa477e97a01e6fd4358a19e2bd8f27168c06780c6bcf444bb9a7",
+  "sha256_entrada_json": "a8aebac1ea62fa477e97a01e6fd4358a19e2bd8f27168c06780c6bcf444bb9a7",
+  "sha256_json": "4e0100aef21e5b8624b6b76813d7f990297983e843c3fe625194c3277f4d9129",
+  "huellas": {
+    "bronce-sintetico/catalogo/ddc-deposito-dental-del-caribe/manifiesto.json": "1e13b2194f22cc24c3a7a84f331fe7aebb2425bc3a8a987e009f61f15413cfa4",
+    "bronce-sintetico/catalogo/ddc-deposito-dental-del-caribe/pagina-0001.html": "1cdc70b4f6a30db6a660f86d336b25c9e7b9c9fc9044b5825370a04b25a725bc",
+    "bronce-sintetico/catalogo/deposito-dental-goldentist/manifiesto.json": "0ad25d5b5e2f348f32cbf4ac8ca1a2839c998d6aeb24236b5a071b465e7faf51",
+    "bronce-sintetico/catalogo/deposito-dental-goldentist/pagina-0001.html": "8578c222496724852e4d6ae13626fe330e14ac25d3e00921cd7624b3fb1b7d5f",
+    "bronce-sintetico/catalogo/deposito-dental-q-narvarte/manifiesto.json": "033cf2f18a27e22aaa89f451bb54cca94c581d9e690d6438154992394b8cca95",
+    "bronce-sintetico/catalogo/deposito-dental-q-narvarte/pagina-0001.html": "51ff00b2310e4c8bbe6e2aaffe45c439f7ecaa32753c31dbcf69c221158266f6",
+    "bronce-sintetico/dental/demo/fuente_sintetica.html": "14f04c81e65776a2219481d2e0834121a22b61e29f5d4bdaba22f7281723345a",
+    "bronce-sintetico/dental/demo/manifiesto.json": "c4765b2c3a272a66e5910238ff6c09fa26b3ade9f8b254d5b7608a14d802e82c",
+    "capas/cuarentena.json": "518b29e44c0315d928248dd250d3f2b7bf76f1369436393e4ef591ee67eed3ef",
+    "capas/cuarentena_issste.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "capas/diagnostico_faltantes.csv": "8b830b676208868b1564ade73e0296f336fe79bc8c696f72cbb6624e7c5ca4de",
+    "capas/estimaciones_cuarentena.csv": "ecd3bdf6cd176c06c35969373cbee1146036eb29e24d6fb65ede3451b0b9cda9",
+    "capas/oro_inventario.csv": "a8aebac1ea62fa477e97a01e6fd4358a19e2bd8f27168c06780c6bcf444bb9a7",
+    "capas/oro_metricas.csv": "dd018ff943cd60322df0f48ad37f4be7c4411a07c1168531694eac5b747e6d82",
+    "capas/oro_reduccion.json": "bf70d416a40b5a81a57aa640543c50d3b28cd8e2aea76903194079a975476fac",
+    "capas/plata.csv": "b1a2bc632bb5047cc79aafa924cc2dceac001f6f547a32f5acdbbb5d0b23e2c1",
+    "capas/plata_issste.csv": "8c9fbac0d557a7bee129bcfcf25ec7b4e348ac6334361e0d50f55cc5798c154f",
+    "capas/resumen.json": "92ee26452733729c998265cc470e95ecbd4d660c20d8f8c64ddd16b1067ef299",
+    "capas/validacion_imputacion.csv": "1be81e802bfbbe942472be66037b6ffad28bdb73b0e9c7bdc85cd3aadbe5b437",
+    "mapa-pca.json": "4e0100aef21e5b8624b6b76813d7f990297983e843c3fe625194c3277f4d9129"
+  },
+  "rutas": {
+    "/observatorio/pronostico": {
+      "http": 200,
+      "redireccion": null
+    },
+    "/observatorio/mapa-colima": {
+      "http": 200,
+      "redireccion": null
+    }
+  }
+}

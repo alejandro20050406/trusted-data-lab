@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "format": 3,
+    "version": "7.18.0",
+    "timestamp": "2026-12-02T09:52:47.529300",
+    "branch_coverage": true,
+    "show_contexts": false
+  },
+  "totals": {
+    "covered_lines": 2004,
+    "num_statements": 3234,
+    "percent_covered": 60.53012048192771,
+    "percent_covered_display": "61",
+    "missing_lines": 1230,
+    "excluded_lines": 0,
+    "percent_statements_covered": 61.96660482374768,
+    "percent_statements_covered_display": "62",
+    "num_branches": 916,
+    "num_partial_branches": 136,
+    "covered_branches": 508,
+    "missing_branches": 408,
+    "percent_branches_covered": 55.45851528384279,
+    "percent_branches_covered_display": "55"
+  },
+  "sha_base": "58616b3560716bc960bd51c03be7f7a23b93681d",
+  "sistema": "Windows",
+  "python": "3.14.0",
+  "alcance": [
+    "src",
+    "scripts"
+  ],
+  "pruebas_ejecutadas": 113,
+  "pruebas_aprobadas": 113,
+  "comando": "python -m coverage run --branch --source=src,scripts -m unittest discover -s tests"
+}

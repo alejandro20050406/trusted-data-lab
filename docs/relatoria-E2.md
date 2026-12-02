@@ -30,6 +30,6 @@ La instancia inicial de Overpass agotó el plazo y el equipo usó la instancia f
 
 ## Evidencias
 
-[Ficha E2](E2/ENTREGA.md), [mapa y linaje](observatorio-E1-E3.md), [experimento](E2/experimento-imdent.md), [evaluación de calidad](E2/evaluacion-calidad.md), [auditoría](E2/auditoria-cruzada.md) y [retrospectiva PSP](E3/calidad/retrospectiva-psp.md).
+[Ficha E2](E2/ENTREGA.md), [mapa y linaje](observatorio-E1-E3.md), [experimento](E2/experimento-imdent.md), [evaluación de calidad](E2/evaluacion-calidad.md) y [auditoría](E2/auditoria-cruzada.md). La [retrospectiva PSP](E3/calidad/retrospectiva-psp.md) registra la cobertura faltante de horas y defectos de E2. La [lista del Quality Lead](E4/estadistica-y-psp.md#psp-y-revisión) requiere evidencia firmada por el equipo.
 
 Claude Code apoyó el flujo geoespacial original. Codex apoyó el experimento posterior al plazo, la unión espacial y las verificaciones.

@@ -23,7 +23,7 @@ Procesar fuentes de insumos hasta Oro con cuarentena de rechazos y verificar un 
 
 ## Defectos y correcciones
 
-Adrián dejó en revisión la equivalencia de presentaciones (fila 3 de su registro). Documentó que ISSSTE carece de precios y que la tienda Imdent de la ficha está en Ciudad de México (filas 2 y 4). Ángel registró que ciertas fuentes exigían autenticación y fueron sustituidas (fila 2 de su registro). Se citan filas porque los registros originales carecen de ID estable.
+Adrián dejó en revisión la [equivalencia de presentaciones](../calidad/defectos-adrian.csv#L3). Documentó que [ISSSTE carece de precios](../calidad/defectos-adrian.csv#L2) y que la [ficha Imdent corresponde a Ciudad de México](../calidad/defectos-adrian.csv#L4). Ángel registró [fuentes con autenticación](../calidad/defectos-angel.csv#L2). Las filas identifican el defecto en su registro original. El tiempo está por actividad y carece de un identificador común con cada defecto.
 
 ## Aprendizajes por materia
 
@@ -33,6 +33,6 @@ Adrián dejó en revisión la equivalencia de presentaciones (fila 3 de su regis
 
 ## Evidencias
 
-[Ficha E1](E1/ENTREGA.md), [fiabilidad](E1/fiabilidad.md), [notebook histórico](../laboratorio/e1_series.ipynb), [captura y tablero actualizados](observatorio-E1-E3.md), [registros de Adrián](../calidad/defectos-adrian.csv), [registros de Ángel](../calidad/defectos-angel.csv) y [retrospectiva PSP](E3/calidad/retrospectiva-psp.md).
+[Ficha E1](E1/ENTREGA.md), [fiabilidad](E1/fiabilidad.md), [notebook histórico](../laboratorio/e1_series.ipynb), [horas de Adrián](../calidad/tiempo-adrian.csv), [horas de Ángel](../calidad/tiempo-angel.csv) y [estabilidad del intervalo](E4/evidencia/estabilidad-intervalo-e1.json). La [lista del Quality Lead](E4/estadistica-y-psp.md#psp-y-revisión) requiere evidencia firmada por el equipo.
 
 Se usó Claude Code en el trabajo original y Codex en la revisión del 1 de diciembre para contrastar evidencia, implementar cambios y ejecutar verificaciones.

@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 import urllib.robotparser
@@ -64,9 +65,11 @@ def capturar(destino):
             "url": URL, "consultado_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "ficha": "https://www.datos.gob.mx/dataset/catalogo_institucional_insumos",
             "licencia": "Creative Commons Atribución 4.0 según ficha de datos.gob.mx",
-            "cobertura": "Catálogo institucional mexicano; no contiene precios ni disponibilidad en Colima"}
+            "cobertura": "Catálogo institucional mexicano; no contiene precios ni disponibilidad en Colima",
+            "agente": AGENTE, "robots_url": ROBOTS_URL}
     try:
         info["robots"] = verificar_robots()
+        time.sleep(1)
         datos = obtener(URL, LIMITE)
         registros = validar_csv(datos)
         nombre = "catalogoinsumos.csv"

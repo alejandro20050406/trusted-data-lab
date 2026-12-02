@@ -80,15 +80,18 @@ class CatalogoImdentTest(unittest.TestCase):
 
     @patch('scripts.captura_imdent.time.sleep')
     @patch('scripts.captura_imdent.obtener')
-    def test_detecta_catalogo_incompleto_y_conserva_html(self, obtener, _):
+    def test_detecta_catalogo_incompleto_y_conserva_tarjetas_minimas(self, obtener, _):
         html = ('<script type="application/ld+json">{"hasOfferCatalog":{"numberOfItems":2}}</script>'
-                '<article data-view="list" id="p"><a href="/stores/deposito-dental-q-narvarte/products/a"><h3>A</h3></a></article>').encode()
+                '<article data-view="list" id="p"><a href="/stores/deposito-dental-q-narvarte/products/a"><h3>A</h3></a>'
+                '<a href="mailto:contacto@example.invalid">Ayuda</a></article>').encode()
         obtener.side_effect = [(b'User-agent: *\nAllow: /', 'text/plain', 'https://imdent.com/robots.txt'),
                                (html, 'text/html', 'https://imdent.com/stores/deposito-dental-q-narvarte?view=list')]
         with tempfile.TemporaryDirectory() as temp:
             destino = Path(temp) / 'captura'
             self.assertFalse(capturar(destino, pausa=0))
-            self.assertEqual((destino / 'pagina-0001.html').read_bytes(), html)
+            minimo = (destino / 'pagina-0001.html').read_text(encoding='utf-8')
+            self.assertNotIn('contacto@example.invalid', minimo)
+            self.assertEqual(extraer_listado(minimo), extraer_listado(html.decode()))
             meta = json.loads((destino / 'manifiesto.json').read_text(encoding='utf-8'))
             self.assertEqual(meta['estado'], 'parcial')
             self.assertIn('Cobertura incompleta', meta['paginas'][-1]['detalle'])

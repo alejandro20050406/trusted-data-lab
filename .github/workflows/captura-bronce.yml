@@ -2,10 +2,13 @@ name: Captura Bronce odontología
 on:
   workflow_dispatch:
   schedule:
+    # Principal 12:23 UTC y dos respaldos. Un día cuenta como exitoso con al menos un éxito programado;
+    # los respaldos (16:23 y 20:23) se asignan al mismo día, así que la regla de medición no cambia.
     - cron: '23 12 * * *'
+    - cron: '23 16 * * *'
+    - cron: '23 20 * * *'
 permissions:
-  # Escritura necesaria para versionar cada captura Bronce y acumular la historia.
-  contents: write
+  contents: read
 concurrency:
   group: captura-bronce-odontologia
   cancel-in-progress: false
@@ -15,6 +18,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
@@ -23,47 +28,26 @@ jobs:
       - name: Pruebas
         id: pruebas
         run: python -m unittest discover -s tests
+      - name: Comprobar autorización de las fuentes programadas
+        env:
+          AUTORIZADA: ${{ vars.TDL_CAPTURA_COMERCIAL_AUTORIZADA }}
+        run: |
+          if [ "$AUTORIZADA" != true ]; then
+            echo "::error::Falta el registro de autorización para las fuentes comerciales configuradas"
+            exit 1
+          fi
       - name: Capturar y recuperar fuentes incompletas
         id: captura
         run: python -m scripts.recoleccion_resiliente
-      - name: Versionar Bronce en el repositorio
-        # Se ejecuta aunque alguna fuente quede incompleta: solo las capturas completas llegan a Bronce.
-        if: always() && steps.captura.outcome != 'skipped'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos/bronce/odontologia datos/bronce/imd_catalogo
-          if git diff --cached --quiet; then
-            echo "Sin capturas nuevas que versionar"
-            exit 0
-          fi
-          # [skip ci] evita que e1.yml vuelva a descargar Imdent por este commit.
-          git commit -m "datos: captura Bronce ${{ github.run_id }} [skip ci]"
-          for intento in 1 2 3; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep $((intento * 10))
-          done
-          echo "No se pudo publicar la captura; queda en el artefacto de la ejecución" >&2
-          exit 1
       - name: Validar y generar Plata y Oro
         if: always() && steps.captura.outcome == 'success'
         run: python -m src.e1 --salida salida-e1
       - name: Guardar resultados E1
-        if: always()
+        if: steps.captura.outcome == 'success' && vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: capas-e1-${{ github.run_id }}-${{ github.run_attempt }}
           path: salida-e1/
-          retention-days: 90
-          if-no-files-found: warn
-      - name: Guardar datos crudos de la ejecución
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: odontologia-bronce-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            datos/bronce/odontologia/
-            datos/bronce/imd_catalogo/
           retention-days: 90
           if-no-files-found: warn
       - name: Guardar evidencia de todos los intentos
@@ -71,7 +55,17 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: intentos-captura-${{ github.run_id }}-${{ github.run_attempt }}
-          path: intentos-captura/
+          path: intentos-captura/**/bitacora.jsonl
           retention-days: 90
           if-no-files-found: warn
+      - name: Guardar Bronce minimizado de la ejecución
+        if: vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true' && steps.captura.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bronce-minimizado-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            intentos-captura/**/*.html
+            intentos-captura/**/manifiesto.json
+          retention-days: 90
+          if-no-files-found: error
 
