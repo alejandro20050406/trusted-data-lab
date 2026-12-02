@@ -2,7 +2,11 @@ name: Captura Bronce odontología
 on:
   workflow_dispatch:
   schedule:
+    # Principal 12:23 UTC y dos respaldos. Un día cuenta como exitoso con al menos un éxito programado;
+    # los respaldos (16:23 y 20:23) se asignan al mismo día, así que la regla de medición no cambia.
     - cron: '23 12 * * *'
+    - cron: '23 16 * * *'
+    - cron: '23 20 * * *'
 permissions:
   contents: read
 concurrency:
