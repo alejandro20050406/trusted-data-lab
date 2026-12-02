@@ -12,7 +12,7 @@ import { hoyLocal } from "@/lib/inventario/estado";
 import { getAlmacen } from "./almacen";
 import {
   ArchivoInvalido,
-  BYTES_FIRMA,
+  TAMANO_MAXIMO,
   crearBoleto,
   generarLlave,
   leerBoleto,
@@ -55,23 +55,25 @@ export interface ArchivoGuardado {
 }
 
 /**
- * Verifica lo que se subió y guarda los metadatos. Si el archivo no pasa la
- * validación, se borra del bucket y se lanza `ArchivoInvalido`.
+ * Valida una instantánea acotada y la guarda bajo otra llave que ninguna URL
+ * de subida puede modificar. La creación condicional impide su sobrescritura.
  */
 export async function confirmarSubida(boleto: string, tipo: TipoArchivo, userId: string | null, fecha = hoyLocal()): Promise<ArchivoGuardado> {
   const datos = leerBoleto(boleto);
+  const llaveConfirmada = datos.llave.replace(/^archivos\//, "confirmados/");
+  if (llaveConfirmada === datos.llave) throw new ArchivoInvalido("La subida no es válida.");
+  const db = getDb();
+  const [existente] = await db.select({ id: archivoPaciente.id }).from(archivoPaciente).where(eq(archivoPaciente.llave, llaveConfirmada));
+  if (existente) throw new ArchivoInvalido("Este archivo ya se había guardado.");
   const almacen = getAlmacen();
-  const inicio = await almacen.leerInicio(datos.llave, BYTES_FIRMA);
-  if (!inicio) throw new ArchivoInvalido("No se encontró el archivo subido; vuelve a intentarlo.");
-  let tipoReal: string;
-  try {
-    tipoReal = validarSubido(datos.tipoContenido, inicio.bytes, inicio.tamano);
-  } catch (e) {
-    await almacen.borrar(datos.llave);
-    throw e;
+  const contenido = await almacen.leerCompleto(datos.llave, TAMANO_MAXIMO);
+  if (!contenido) throw new ArchivoInvalido("No se encontró el archivo subido; vuelve a intentarlo.");
+  const tipoReal = validarSubido(datos.tipoContenido, contenido, contenido.length);
+  if (contenido.length !== datos.tamano) throw new ArchivoInvalido("El tamaño del archivo no coincide con el declarado.");
+  if (!await almacen.guardarSiAusente(llaveConfirmada, contenido, tipoReal)) {
+    throw new ArchivoInvalido("Este archivo ya se había guardado o está pendiente de revisión.");
   }
 
-  const db = getDb();
   const [{ n }] = await db
     .select({ n: count() })
     .from(archivoPaciente)
@@ -82,9 +84,9 @@ export async function confirmarSubida(boleto: string, tipo: TipoArchivo, userId:
       pacienteId: datos.pacienteId,
       tipo,
       nombre: nombreAutomatico(tipo, fecha, Number(n)),
-      llave: datos.llave,
+      llave: llaveConfirmada,
       tipoContenido: tipoReal,
-      tamanoBytes: inicio.tamano,
+      tamanoBytes: contenido.length,
       fecha,
       subidoPor: userId,
     })
@@ -120,8 +122,9 @@ export async function abrirArchivo(id: number, userId: string, accion = "ver"): 
   const db = getDb();
   const [a] = await db.select({ llave: archivoPaciente.llave }).from(archivoPaciente).where(eq(archivoPaciente.id, id));
   if (!a) return null;
+  const url = await getAlmacen().urlDescarga(a.llave, SEGUNDOS_DESCARGA);
   await db.insert(accesoArchivo).values({ archivoId: id, userId, accion });
-  return getAlmacen().urlDescarga(a.llave, SEGUNDOS_DESCARGA);
+  return url;
 }
 
 /** Últimos accesos a un archivo (quién y cuándo). */

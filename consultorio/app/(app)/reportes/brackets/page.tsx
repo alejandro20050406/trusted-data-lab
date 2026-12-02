@@ -1,4 +1,6 @@
 import { requireSession } from "@/lib/sesion";
+import { notFound } from "next/navigation";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 import { contarPorDiente, contarPorPaciente, enUltimosDias, listarCaidas } from "@/lib/clinica/brackets";
 import { hoyLocal, sumarDias } from "@/lib/inventario/estado";
 import { fechaCorta } from "@/lib/inventario/formato";
@@ -47,7 +49,8 @@ function Ranking({ titulo, filas, etiqueta }: { titulo: string; filas: { clave: 
 }
 
 export default async function ReporteBrackets(props: PageProps<"/reportes/brackets">) {
-  await requireSession();
+  const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) notFound();
   const dias = leerPeriodo((await props.searchParams).dias, 90);
   const hoy = hoyLocal();
   const todas = await listarCaidas({ desde: sumarDias(hoy, -(dias - 1)) });

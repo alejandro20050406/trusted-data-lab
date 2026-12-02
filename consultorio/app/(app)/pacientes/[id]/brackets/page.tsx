@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireSession } from "@/lib/sesion";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 import { nombrePaciente } from "@/lib/clinica/pacientes";
 import { contarPorDiente, dientesOrdenados, listarCaidas } from "@/lib/clinica/brackets";
 import { fechaCorta } from "@/lib/inventario/formato";
@@ -11,7 +12,8 @@ import { Odontograma } from "./odontograma";
 export const metadata = { title: "Brackets caídos · Consultorio" };
 
 export default async function BracketsPaciente(props: PageProps<"/pacientes/[id]/brackets">) {
-  await requireSession();
+  const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) notFound();
   const id = Number((await props.params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const nombre = await nombrePaciente(id);
