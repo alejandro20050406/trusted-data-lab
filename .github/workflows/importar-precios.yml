@@ -1,0 +1,59 @@
+name: Importar precios al consultorio
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'ID de una ejecución de "Captura Bronce odontología" con artefacto capas-e1-*'
+        required: true
+  workflow_run:
+    workflows: ['Captura Bronce odontología']
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: importar-precios
+  cancel-in-progress: false
+jobs:
+  importar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.TDL_PUBLICAR_ARTEFACTOS_COMERCIALES == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: consultorio/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: capas-e1-*
+          path: capas
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Localizar oro_inventario.csv
+        id: csv
+        run: |
+          csv=$(find capas -name oro_inventario.csv | head -n 1)
+          if [ -z "$csv" ]; then
+            echo "::error::No hay oro_inventario.csv en los artefactos descargados"
+            exit 1
+          fi
+          echo "ruta=$GITHUB_WORKSPACE/$csv" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+        working-directory: consultorio
+      - name: Importar
+        working-directory: consultorio
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_CONSULTORIO }}
+          CSV: ${{ steps.csv.outputs.ruta }}
+        run: npm run observatorio:importar -- "$CSV"
