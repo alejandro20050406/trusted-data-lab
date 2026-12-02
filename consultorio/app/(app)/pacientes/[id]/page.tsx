@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/sesion";
 import { fichaPaciente, reagendaFrecuente } from "@/lib/clinica/pacientes";
 import { fechaHoraLegible, fechaHoraLocal, haceTiempo } from "@/lib/clinica/fechas";
 import { listarArchivos, tamanoLegible } from "@/lib/archivos/archivos";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 import { NOMBRE_TIPO_ARCHIVO } from "@/lib/archivos/tipos";
 import { hoyLocal } from "@/lib/inventario/estado";
 import { fechaCorta } from "@/lib/inventario/formato";
@@ -27,7 +28,8 @@ const ESTADO_CITA = {
 } as const;
 
 export default async function FichaPaciente(props: PageProps<"/pacientes/[id]">) {
-  await requireSession();
+  const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) notFound();
   const id = Number((await props.params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const [ficha, archivos] = await Promise.all([fichaPaciente(id), listarArchivos(id)]);

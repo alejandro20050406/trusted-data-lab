@@ -15,6 +15,7 @@ import {
   type Reposicion,
 } from "@/lib/clinica/brackets";
 import { ArchivoInvalido } from "@/lib/archivos/validacion";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 import { deshacerConsumo } from "@/lib/inventario/consumo";
 import { ExistenciaInsuficiente } from "@/lib/inventario/estado";
 import { ConsumoInvalido } from "@/lib/inventario/consumo";
@@ -71,6 +72,7 @@ export async function guardarNotaAccion(bracketId: number, pacienteId: number, n
 
 export async function confirmarFotoAccion(datos: { bracketId: number; pacienteId: number; boleto: string }): Promise<{ ok: true } | Fallo> {
   const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) return { ok: false, error: "Acceso denegado." };
   const d = z.object({ bracketId: id, pacienteId: id, boleto: z.string().min(10).max(2000) }).safeParse(datos);
   if (!d.success) return { ok: false, error: "Datos inválidos." };
   try {

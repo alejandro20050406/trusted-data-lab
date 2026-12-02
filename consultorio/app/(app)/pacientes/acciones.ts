@@ -17,6 +17,7 @@ import {
 import { fechaHoraLocalAUtc } from "@/lib/clinica/fechas";
 import { confirmarSubida, prepararSubida, type SubidaPreparada } from "@/lib/archivos/archivos";
 import { ArchivoInvalido, leerBoleto, TIPOS_ARCHIVO_ESCANEO } from "@/lib/archivos/validacion";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -150,7 +151,8 @@ export type ResultadoSubida = ({ ok: true } & SubidaPreparada) | { ok: false; er
 
 /** Firma la subida directa al bucket, solo con sesión. */
 export async function prepararSubidaAccion(datos: { pacienteId: number; tipoContenido: string; tamano: number }): Promise<ResultadoSubida> {
-  await requireSession();
+  const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) return { ok: false, error: "Acceso denegado." };
   const d = z
     .object({ pacienteId: z.number().int().positive(), tipoContenido: z.string().max(100), tamano: z.number().int() })
     .safeParse(datos);
@@ -167,6 +169,7 @@ export type ResultadoConfirmacion = { ok: true; id: number; nombre: string } | {
 
 export async function confirmarSubidaAccion(datos: { boleto: string; tipo: string; pacienteId: number }): Promise<ResultadoConfirmacion> {
   const sesion = await requireSession();
+  if (!puedeAccederArchivos(sesion.user.id)) return { ok: false, error: "Acceso denegado." };
   const d = z
     .object({ boleto: z.string().min(10).max(2000), tipo: z.enum(TIPOS_ARCHIVO_ESCANEO), pacienteId: z.number().int().positive() })
     .safeParse(datos);

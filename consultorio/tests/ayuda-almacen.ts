@@ -24,6 +24,19 @@ export class AlmacenMemoria implements Almacen {
     return o ? { bytes: o.slice(0, n), tamano: o.length } : null;
   }
 
+  async leerCompleto(llave: string, maximo: number) {
+    const o = this.objetos.get(llave);
+    if (!o) return null;
+    if (o.length > maximo || o.length === 0) throw new Error("Tamaño del objeto inválido o excesivo.");
+    return o.slice();
+  }
+
+  async guardarSiAusente(llave: string, datos: Uint8Array) {
+    if (this.objetos.has(llave)) return false;
+    this.objetos.set(llave, datos.slice());
+    return true;
+  }
+
   async borrar(llave: string) {
     this.borrados.push(llave);
     this.objetos.delete(llave);

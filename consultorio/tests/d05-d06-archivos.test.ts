@@ -18,6 +18,7 @@ import {
   validarSubido,
 } from "@/lib/archivos/validacion";
 import { dimensionesReducidas } from "@/lib/archivos/cliente";
+import { puedeAccederArchivos } from "@/lib/archivos/autorizacion";
 import { crearPaciente } from "@/lib/clinica/pacientes";
 
 // La ruta de descarga lee la sesión; aquí se controla qué devuelve.
@@ -33,6 +34,15 @@ vi.mock("@/lib/sesion", () => ({
 process.env.BETTER_AUTH_SECRET ??= "secreto-de-pruebas-0123456789abcdef0123456789";
 
 describe("D-06 validación del tipo real", () => {
+  it("la lista de usuarios deniega por defecto en producción y exige coincidencia exacta", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ARCHIVOS_USUARIOS_AUTORIZADOS", "");
+    expect(puedeAccederArchivos("usuario")).toBe(false);
+    vi.stubEnv("ARCHIVOS_USUARIOS_AUTORIZADOS", "usuario-otro, usuario");
+    expect(puedeAccederArchivos("usuario")).toBe(true);
+    expect(puedeAccederArchivos("usu")).toBe(false);
+    vi.unstubAllEnvs();
+  });
   it("reconoce JPEG, PNG, WebP y PDF por sus bytes", () => {
     expect(detectarTipo(JPEG)).toBe("image/jpeg");
     expect(detectarTipo(PNG)).toBe("image/png");
@@ -133,17 +143,16 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     expect(a).toMatchObject({ nombre: "Receta 27 nov 2026", tipoContenido: "image/jpeg", tamanoBytes: JPEG.length });
     expect(b.nombre).toBe("Receta 27 nov 2026 (2)");
     const [fila] = await db.select().from(archivoPaciente).where(eq(archivoPaciente.id, a.id));
-    expect(fila.llave).toMatch(/^archivos\//);
+    expect(fila.llave).toMatch(/^confirmados\//);
     expect((await listarArchivos(pacienteId)).map((x) => x.id)).toEqual([b.id, a.id]);
   });
 
-  it("rechaza y borra del bucket un archivo con extensión falsa", async () => {
+  it("rechaza un archivo con extensión falsa sin registrar metadatos", async () => {
     const prep = await prepararSubida(pacienteId, "image/jpeg", FALSO.length);
     const { llave } = leerBoleto(prep.boleto);
     almacen.poner(llave, FALSO);
     await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow(ArchivoInvalido);
-    expect(almacen.borrados).toContain(llave);
-    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, llave))).toHaveLength(0);
+    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, llave.replace("archivos/", "confirmados/")))).toHaveLength(0);
   });
 
   it("no confirma un boleto si el archivo no se subió, ni lo guarda dos veces", async () => {
@@ -152,6 +161,60 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     almacen.poner(leerBoleto(prep.boleto).llave, PNG);
     await confirmarSubida(prep.boleto, "otro", USUARIO);
     await expect(confirmarSubida(prep.boleto, "otro", USUARIO)).rejects.toThrow("ya se había guardado");
+  });
+
+  it("reutilizar la URL temporal no altera ni elimina el objeto confirmado", async () => {
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
+    const temporal = leerBoleto(prep.boleto).llave;
+    almacen.poner(temporal, JPEG);
+    const archivo = await confirmarSubida(prep.boleto, "receta", USUARIO);
+    const [fila] = await db.select().from(archivoPaciente).where(eq(archivoPaciente.id, archivo.id));
+    almacen.poner(temporal, FALSO);
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow("ya se había guardado");
+    expect(almacen.objetos.get(fila.llave)).toEqual(JPEG);
+  });
+
+  it("rechaza el tamaño real si no coincide con el declarado", async () => {
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length + 1);
+    almacen.poner(leerBoleto(prep.boleto).llave, JPEG);
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow("tamaño");
+  });
+
+  it("solo una confirmación concurrente crea el objeto definitivo", async () => {
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
+    const temporal = leerBoleto(prep.boleto).llave;
+    almacen.poner(temporal, JPEG);
+    const resultados = await Promise.allSettled([
+      confirmarSubida(prep.boleto, "receta", USUARIO),
+      confirmarSubida(prep.boleto, "receta", USUARIO),
+    ]);
+    expect(resultados.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const filas = await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, temporal.replace("archivos/", "confirmados/")));
+    expect(filas).toHaveLength(1);
+  });
+
+  it("si falla el almacenamiento no registra metadatos y permite reintentar", async () => {
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
+    const temporal = leerBoleto(prep.boleto).llave;
+    almacen.poner(temporal, JPEG);
+    const falla = vi.spyOn(almacen, "guardarSiAusente").mockRejectedValueOnce(new Error("fallo de almacenamiento"));
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow("fallo de almacenamiento");
+    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, temporal.replace("archivos/", "confirmados/")))).toHaveLength(0);
+    falla.mockRestore();
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).resolves.toMatchObject({ pacienteId });
+  });
+
+  it("si falla la base conserva el objeto promovido para conciliación", async () => {
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
+    const temporal = leerBoleto(prep.boleto).llave;
+    const definitiva = temporal.replace("archivos/", "confirmados/");
+    almacen.poner(temporal, JPEG);
+    const insercion = vi.spyOn(db, "insert").mockImplementationOnce(() => { throw new Error("fallo de base"); });
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow("fallo de base");
+    insercion.mockRestore();
+    expect(almacen.objetos.get(definitiva)).toEqual(JPEG);
+    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, definitiva))).toHaveLength(0);
+    await expect(confirmarSubida(prep.boleto, "receta", USUARIO)).rejects.toThrow();
   });
 
   it("no firma subidas para pacientes que no existen", async () => {
@@ -167,6 +230,14 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     expect(accesos).toHaveLength(1);
     expect(accesos[0]).toMatchObject({ userId: USUARIO, accion: "ver" });
     expect(await abrirArchivo(424242, USUARIO)).toBeNull();
+  });
+
+  it("no registra un acceso cuando falla la firma de descarga", async () => {
+    const archivo = await subir(JPEG, "image/jpeg", "radiografia");
+    const firma = vi.spyOn(almacen, "urlDescarga").mockRejectedValueOnce(new Error("fallo de almacenamiento"));
+    await expect(abrirArchivo(archivo.id, USUARIO)).rejects.toThrow("fallo de almacenamiento");
+    firma.mockRestore();
+    expect(await db.select().from(accesoArchivo).where(eq(accesoArchivo.archivoId, archivo.id))).toHaveLength(0);
   });
 
   it("la ruta de descarga responde 401 sin sesión y redirige con sesión", async () => {
@@ -193,6 +264,21 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     await expect(prepararSubidaAccion({ pacienteId, tipoContenido: "image/jpeg", tamano: 10 })).rejects.toThrow("/login");
   });
 
+  it("una sesión no autorizada no puede preparar, confirmar ni descargar", async () => {
+    const { prepararSubidaAccion, confirmarSubidaAccion } = await import("@/app/(app)/pacientes/acciones");
+    const { confirmarFotoAccion } = await import("@/app/(app)/pacientes/[id]/brackets/acciones");
+    const { GET } = await import("@/app/api/archivos/[id]/route");
+    vi.stubEnv("ARCHIVOS_USUARIOS_AUTORIZADOS", "otro-usuario");
+    sesionFalsa.actual = { user: { id: USUARIO } };
+    expect(await prepararSubidaAccion({ pacienteId, tipoContenido: "image/jpeg", tamano: 10 })).toEqual({ ok: false, error: "Acceso denegado." });
+    expect(await confirmarSubidaAccion({ pacienteId, tipo: "receta", boleto: "x".repeat(20) })).toEqual({ ok: false, error: "Acceso denegado." });
+    expect(await confirmarFotoAccion({ pacienteId, bracketId: 1, boleto: "x".repeat(20) })).toEqual({ ok: false, error: "Acceso denegado." });
+    expect((await GET(new Request("http://localhost/api/archivos/1"), { params: Promise.resolve({ id: "1" }) } as never)).status).toBe(403);
+    expect(almacen.descargas).toHaveLength(0);
+    sesionFalsa.actual = null;
+    vi.unstubAllEnvs();
+  });
+
   it("no confirma un boleto de subida para otro paciente", async () => {
     const { confirmarSubidaAccion } = await import("@/app/(app)/pacientes/acciones");
     const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
@@ -201,7 +287,7 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     sesionFalsa.actual = { user: { id: USUARIO } };
     const resultado = await confirmarSubidaAccion({ boleto: prep.boleto, tipo: "receta", pacienteId: pacienteId + 1 });
     expect(resultado).toEqual({ ok: false, error: "El archivo no corresponde a este paciente." });
-    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, llave))).toHaveLength(0);
+    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, llave.replace("archivos/", "confirmados/")))).toHaveLength(0);
     sesionFalsa.actual = null;
   });
 });

@@ -26,6 +26,7 @@ Los archivos escaneados pueden contener datos de salud (datos personales **sensi
 
 - Se prevé acceso de la dentista y su asistente, quien también atiende recepción. Ambas gestionarán pacientes e inventario; la dentista administrará el sistema y editará productos pedidos. La separación de permisos y las cuentas individuales están pendientes de implementación y verificación. El registro público está desactivado (`disableSignUp`).
 - Cada página y cada Server Action del módulo clínico llama a `requireSession()`.
+- Las operaciones de archivos comprueban además la lista temporal `ARCHIVOS_USUARIOS_AUTORIZADOS`, con IDs de Better Auth separados por comas y configurados en el servidor. En producción una lista ausente o vacía deniega el acceso; en desarrollo y pruebas una lista vacía permite sesiones autenticadas. Esta barrera general no implementa roles ni autorización por paciente; ambos controles y su verificación siguen pendientes.
 - Los desarrolladores (Angel y Adrián) trabajan con **pacientes ficticios** en sus ramas de Neon (`dev-angel`, `dev-adrian`) y en la base en memoria de las pruebas. No tienen acceso a la rama de producción salvo para soporte autorizado por la clienta.
 
 ## 3. Aviso de privacidad y consentimiento
@@ -49,7 +50,7 @@ Sugerencia: escanear el consentimiento firmado con el tipo "Consentimiento" en l
 | Descarga por `/api/archivos/[id]`: verifica la sesión (401 sin sesión) y redirige a una URL firmada válida por **60 segundos** | `app/api/archivos/[id]/route.ts` |
 | Llaves aleatorias (UUID), sin el nombre del paciente | `lib/archivos/validacion.ts` |
 | Límite de tamaño (10 MB) y tipos permitidos (JPEG, PNG, WebP, PDF) | `lib/archivos/validacion.ts` |
-| Validación del **tipo real** con los primeros bytes; se rechaza y borra un archivo con extensión falsa | `lib/archivos/validacion.ts` |
+| Verificación de la firma de los primeros bytes y del tamaño real antes de confirmar; no inspecciona todo el contenido ni detecta malware | `lib/archivos/validacion.ts` |
 | Registro de quién y cuándo abrió cada archivo | tabla `acceso_archivo` |
 | HTTPS y TLS de proveedores | Configuración real pendiente de verificar |
 
@@ -58,10 +59,12 @@ Sugerencia: escanear el consentimiento firmado con el tipo "Consentimiento" en l
 | Proveedor | Qué guarda | Región a elegir | Anotar aquí la elegida |
 |---|---|---|---|
 | Neon (PostgreSQL) | Pacientes, citas, metadatos de archivos, accesos | AWS `us-east-2` (Ohio) o la más cercana disponible | _pendiente_ |
-| Cloudflare R2 | Escaneos y fotos | Jurisdicción automática o "ENAM" (Norteamérica) | _pendiente_ |
+| Cloudflare R2 | Escaneos y fotos | Automática o preferencia de ubicación; no garantizan residencia | _pendiente_ |
 | Vercel | Ejecuta la app; no guarda datos de pacientes en disco | Región de funciones `iad1` o la más cercana a Neon | _pendiente_ |
 
 Las regiones efectivamente contratadas y el papel jurídico de cada proveedor están pendientes de verificación. La comunicación a un encargado y la transferencia a un tercero deben distinguirse conforme a la ley aplicable.
+
+Las restricciones jurisdiccionales son distintas de las preferencias de ubicación y requieren un endpoint específico; consultar [operación de R2](operacion-r2.md) antes de crear el bucket. La configuración, los permisos y las pruebas reales siguen pendientes.
 
 ## 6. Conservación y respaldo
 
@@ -77,3 +80,4 @@ Las regiones efectivamente contratadas y el papel jurídico de cada proveedor es
 - [ ] La clienta confirmó la conservación de la NOM-004-SSA3-2012 y quién hace los respaldos.
 - [ ] Se anotaron las regiones elegidas de Neon, R2 y Vercel.
 - [ ] El bucket de R2 de producción está creado como privado y sus llaves solo están en Vercel.
+- [ ] La lista de usuarios autorizados está configurada y probada, incluyendo la denegación de usuarios excluidos; se implementaron y verificaron los permisos diferenciados necesarios.
