@@ -34,6 +34,8 @@ export default defineConfig({
       SEED_DENTISTA_PASSWORD: E2E_DENTISTA.password,
       SEED_DENTISTA_NOMBRE: "Dentista de prueba",
       NEXT_DIST_DIR: ".next-e2e",
+      // Sin R2 en pruebas: los archivos van a una carpeta temporal (solo con next dev).
+      ALMACEN_LOCAL: "1",
     },
   },
 });
