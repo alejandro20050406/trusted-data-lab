@@ -7,3 +7,12 @@ datos/e1/
 graphify-out/
 .coverage
 htmlcov/
+
+# Archivos de agente y documentos de trabajo locales
+.claude/
+/CLAUDE.md
+/consultorio/CLAUDE.md
+/docs/auditoria-proyecto-integrador.md
+/docs/prompt-maestro-cierre-final-E4.md
+/docs/prompt-maestro-cierre-trusted-data-lab.md
+/docs/proyecto_integrador_trusted_data_lab.md
