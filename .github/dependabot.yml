@@ -1,0 +1,36 @@
+# Dependabot: avisa cada semana de versiones nuevas y de avisos de seguridad.
+# Las actualizaciones de seguridad llegan además en cuanto se publican, si
+# están activadas en Settings > Code security.
+version: 2
+updates:
+  # App del consultorio (Next.js).
+  - package-ecosystem: npm
+    directory: /consultorio
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Mexico_City
+    open-pull-requests-limit: 5
+    groups:
+      # Las de desarrollo van juntas para no llenar la lista de PR.
+      desarrollo:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  # Pipeline de datos (requirements-*.txt en la raíz).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Mexico_City
+    open-pull-requests-limit: 5
+
+  # Acciones de GitHub fijadas por SHA en .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Mexico_City
+    open-pull-requests-limit: 5

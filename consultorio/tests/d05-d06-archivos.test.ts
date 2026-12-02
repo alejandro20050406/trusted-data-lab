@@ -81,9 +81,11 @@ describe("D-06 validación del tipo real", () => {
 
   it("las URL del almacén local solo valen con firma vigente", async () => {
     const { getAlmacen } = await import("@/lib/archivos/almacen");
+    vi.stubEnv("ALMACEN_LOCAL", "1");
     usarAlmacen(undefined);
     const llave = generarLlave();
     const url = new URL(await getAlmacen().urlDescarga(llave, 60), "http://localhost");
+    vi.unstubAllEnvs();
     const exp = url.searchParams.get("exp");
     const firma = url.searchParams.get("firma");
     expect(verificarFirmaLocal("GET", llave, exp, firma)).toBe(true);

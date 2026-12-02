@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Sustituto local de R2 para desarrollo y pruebas: acepta PUT y GET solo con
- * una URL firmada por la app y vigente. En producción en Vercel no existe.
+ * una URL firmada por la app y vigente. Responde 404 salvo con ALMACEN_LOCAL=1
+ * fuera de producción (ver `almacenLocalPermitido`).
  */
 async function llaveDe(ctx: RouteContext<"/api/almacen-local/[...llave]">) {
   return (await ctx.params).llave.join("/");
