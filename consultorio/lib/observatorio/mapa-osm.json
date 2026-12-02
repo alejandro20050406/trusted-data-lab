@@ -1,0 +1,43 @@
+{
+  "consultado_utc": "2026-11-20T22:02:57.251089+00:00",
+  "sha256_bronce": "f6eaeb5a8ce8d679369bb12bfee3a538699045d8de182a7ead4f671ab370d426",
+  "bronce": "datos/bronce/osm/captura-con-calles-20261120/osm.json",
+  "total_vias": 6133,
+  "filas": [
+    {
+      "nodo": "node/4893240250",
+      "vias": [
+        "way/115782155"
+      ],
+      "distancia_m": 10.53
+    },
+    {
+      "nodo": "node/4896082643",
+      "vias": [
+        "way/115782155"
+      ],
+      "distancia_m": 8.71
+    },
+    {
+      "nodo": "node/4896161230",
+      "vias": [
+        "way/115782155"
+      ],
+      "distancia_m": 9.17
+    },
+    {
+      "nodo": "node/6315320292",
+      "vias": [
+        "way/385762323"
+      ],
+      "distancia_m": 12.22
+    },
+    {
+      "nodo": "node/7330840369",
+      "vias": [
+        "way/459229508"
+      ],
+      "distancia_m": 17.59
+    }
+  ]
+}

@@ -67,6 +67,24 @@ def extraer_vias(elementos):
     return vias
 
 
+def unir_via_mas_cercana(puntos, elementos):
+    """Une cada nodo con la geometría vial más cercana, incluidas las empatadas."""
+    geometrias = extraer_vias(elementos)
+    if not geometrias:
+        return puntos.assign(vias_osm_mas_cercanas=None, distancia_via_m=None)
+
+    identificadores = [f"way/{e['id']}" for e in elementos if e.get('type') == 'way']
+    vias = gpd.GeoDataFrame({'via_osm': identificadores}, geometry=geometrias, crs='EPSG:4326')
+    unidas = gpd.sjoin_nearest(puntos, vias.to_crs(puntos.crs), how='left', distance_col='distancia_via_m')
+    vias_por_nodo = unidas.groupby('identificador')['via_osm'].agg(
+        lambda ids: '|'.join(sorted(set(ids))))
+    distancias = unidas.groupby('identificador')['distancia_via_m'].min()
+    return puntos.assign(
+        vias_osm_mas_cercanas=puntos['identificador'].map(vias_por_nodo),
+        distancia_via_m=puntos['identificador'].map(distancias).round(2),
+    )
+
+
 def procesar(manifiesto, salida):
     manifiesto, salida = Path(manifiesto), Path(salida)
     meta = json.loads(manifiesto.read_text(encoding='utf-8'))
@@ -97,9 +115,9 @@ def procesar(manifiesto, salida):
     vias = extraer_vias(elementos)
     salida.mkdir(parents=True, exist_ok=False)
     frame = pd.DataFrame(filas)
-    frame.to_csv(salida / 'oro_dentistas_osm.csv', index=False, encoding='utf-8-sig')
     geo = gpd.GeoDataFrame(frame, geometry=gpd.points_from_xy(frame.longitud, frame.latitud), crs='EPSG:4326')
-    geo = geo.to_crs('EPSG:32613')
+    geo = unir_via_mas_cercana(geo.to_crs('EPSG:32613'), elementos)
+    geo.drop(columns='geometry').to_csv(salida / 'oro_dentistas_osm.csv', index=False, encoding='utf-8-sig')
     fig, ax = plt.subplots(figsize=(8, 7))
     ax.set_facecolor('#f4f2ec')
     if vias:

@@ -2,55 +2,44 @@ name: E1 calidad y capas
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'src/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'datos/bronce/odontologia/**'
-      - 'datos/bronce/issste_insumos/**'
-      - 'datos/referencias/**'
-      - 'requirements-e1.txt'
-      - 'requirements-e2.txt'
-      - 'requirements-lab.txt'
-      - 'requirements-e3.txt'
-      - 'datos/bronce/ipc_salud/**'
-      - '.github/workflows/e1.yml'
+  pull_request:
+permissions:
+  contents: read
 jobs:
   pipeline:
+    name: Puerta de calidad TDL
     runs-on: ubuntu-24.04
+    env:
+      COVERAGE_FILE: ${{ runner.temp }}/tdl.coverage
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-e2.txt -r requirements-lab.txt
-      - run: python -m unittest discover -s tests
-      - name: Capturar catálogo Imdent
-        id: imdent
-        run: python -m scripts.captura_imdent
-      - name: Generar Plata y Oro
-        if: always() && steps.imdent.outcome != 'skipped'
-        run: python -m src.e1 --salida salida-e1
-      - name: Empaquetar dataset Oro E3 (contrato Oro)
-        if: always() && hashFiles('salida-e1/oro_inventario.csv') != ''
-        run: python -m scripts.publicar_dataset_e3 --desde salida-e1 --destino salida-e3/dataset --zip salida-e3/trusted-data-lab-oro-e3.zip
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-e3.txt ruff==0.15.7
+      - name: Linter Python
+        run: python -m ruff check --select E9,F63,F7,F82 src scripts tests
+      - name: Pruebas y cobertura mínima del 60 %
+        run: |
+          python -m coverage run --branch --source=src,scripts -m unittest discover -s tests
+          python -m coverage report --fail-under=60
+      - name: Escanear secretos en el historial
+        run: python -m scripts.escanear_secretos
+      - name: Validar Bronce, Plata y el contrato Oro
+        run: |
+          python -m src.e1 --salida "$RUNNER_TEMP/salida-e1"
+          python -m scripts.publicar_dataset_e3 --desde "$RUNNER_TEMP/salida-e1" --destino "$RUNNER_TEMP/validacion-oro"
+      - name: Conservar informe de cobertura
+        if: always() && !cancelled()
+        run: python -m coverage json -o "$RUNNER_TEMP/cobertura.json"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !cancelled()
         with:
-          name: dataset-oro-e3
-          path: salida-e3/
-          retention-days: 90
-          if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: capas-e1
-          path: salida-e1/
-          retention-days: 90
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: imdent-bronce
-          path: datos/bronce/imd_catalogo/
-          retention-days: 90
-          if-no-files-found: warn
+          name: cobertura-tdl
+          path: ${{ runner.temp }}/cobertura.json
+          retention-days: 30
+          if-no-files-found: ignore

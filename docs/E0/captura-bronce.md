@@ -12,10 +12,10 @@ El 12 de noviembre de 2026 la ejecución local capturó las tres páginas correc
 
 Desde la raíz del proyecto: `python scripts/captura_dental.py`. Para ejecutar las pruebas: `python -m unittest discover -s tests`. El extractor revisa robots.txt antes de cada página, limita el tamaño, no sigue redirecciones y registra fallos sin inventar precios.
 
-`.github/workflows/captura-bronce.yml` está configurado para ejecutarse diariamente a las 12:23 UTC y manualmente. Guarda los datos como artefactos durante 90 días, por lo que deben conservarse antes de que caduquen. La ejecución programada aún no se ha observado; el archivo debe estar en la rama predeterminada para que funcione. El flujo no acumula automáticamente los artefactos.
+El [workflow de captura](../../.github/workflows/captura-bronce.yml) se programa diariamente a las 12:23 UTC, admite ejecución manual y conserva artefactos durante 90 días. La versión actual registra los intentos, genera el artefacto de Plata y Oro cuando la captura se completa y versiona Bronce en Git. Las ejecuciones programadas observadas se detallan en la [medición E1](../E1/fiabilidad.md).
 
 Antes de reutilizar o publicar contenido de los proveedores deben revisarse sus términos y permisos; robots.txt por sí solo no concede licencia. Las páginas y condiciones pueden cambiar. La captura del ISSSTE permanece como antecedente separado, no como fuente de esta máquina.
 
 ## Alcance y pendientes
 
-Las páginas son una muestra odontológica, no una cobertura del mercado médico general. No existe todavía una capa Plata que homologue productos ni una capa Oro de indicadores. Verificar marca, variante, presentación, envío y vendedor real antes de comparar precios. De acuerdo con la indicación compartida del profesor, E0 no requiere 36 periodos; los datos actuales tampoco bastan por sí solos para un pronóstico robusto.
+Las páginas son una muestra odontológica. La [ficha E1](../E1/ENTREGA.md) describe cómo se homologaron los productos en Plata y Oro. La marca, variante, presentación, envío y vendedor requieren cotejo antes de comparar precios. El documento base pide 36 periodos. El [IPC Salud conservado en Bronce](fuentes-y-serie.md) los supera, con cobertura nacional y una captura posterior al plazo de E0.

@@ -4,7 +4,7 @@ import json
 import hashlib
 from pathlib import Path
 from unittest.mock import patch
-from src.catalogo_imdent import extraer_listado, siguiente_pagina, total_anunciado
+from src.catalogo_imdent import extraer_listado, metadatos_pagina, siguiente_pagina, total_anunciado
 from src.e1 import ejecutar, transformar
 from scripts.captura_imdent import capturar
 
@@ -38,6 +38,19 @@ class CatalogoImdentTest(unittest.TestCase):
         base = 'https://imdent.com/stores/ddc-deposito-dental-del-caribe'
         html = '<article data-view="list" id="p"><a href="/stores/ddc-deposito-dental-del-caribe/products/a"><h3>Gasa</h3></a><p><span class="font-bold">1.234,50 MXN</span></p></article>'
         self.assertEqual(extraer_listado(html, base)[0]['precio'], 1234.5)
+
+    def test_metadatos_compartidos_preservan_conteo_y_paginacion(self):
+        url = 'https://imdent.com/stores/deposito-dental-q-narvarte?view=list'
+        html = ('<!-- <a href="?page=3">Página siguiente</a> -->'
+                '<div><script type="application/ld+json">'
+                '{"hasOfferCatalog":{"numberOfItems":60}}</script></div>'
+                '<nav><a href="?view=list&amp;page=2"><span>Página</span>'
+                '<strong>siguiente</strong></a></nav>')
+        self.assertEqual(metadatos_pagina(html, url),
+                         (total_anunciado(html), siguiente_pagina(html, url)))
+
+        with self.assertRaisesRegex(ValueError, 'Paginación ambigua'):
+            metadatos_pagina(html + '<a href="?page=2">Página siguiente</a>', url)
 
     def test_no_mezcla_precios_de_productos_diferentes(self):
         df = transformar([{'url': 'a', 'precio': 10.0}, {'url': 'b', 'precio': 200.0}])

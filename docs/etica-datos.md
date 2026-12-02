@@ -14,6 +14,10 @@ Revisión: 20 de noviembre de 2026. Finalidad académica: estudiar insumos odont
 
 ## Privacidad, sesgos y límites
 
+La [revisión del 1 de diciembre](E0/fuentes-y-serie.md) enlaza los términos de Imdent y registra el alcance de la búsqueda para las demás fuentes. La autorización de redistribuir los datos de las tiendas y el CSV institucional sigue pendiente. Las solicitudes OSM del proyecto limitan el contenido a identificadores, geometrías y etiquetas pertinentes a la consulta.
+
+Una revisión adicional identificó el mismo CSV ISSSTE en la ficha secundaria de Ominis, que reproduce Libre Uso MX, y un registro en DataMX sin licencia indicada. Los lineamientos federales apoyan el uso y redistribución de datos abiertos con cita. La ficha oficial del recurso devolvió 403, de modo que la atribución CC BY 4.0 anotada en el manifiesto no se ha confirmado directamente. Los enlaces, condiciones y límites constan en la [corroboración por fuente](E0/fuentes-y-serie.md#corroboración-de-reutilización--1-de-diciembre-de-2026).
+
 La consulta OSM solicita identidades y coordenadas de nodos y geometrías de vías seleccionadas (`out skel geom`); no descarga etiquetas, nombres, direcciones, teléfonos, cuentas ni metadatos de colaboradores. No se recolectan pacientes, usuarios ni datos de redes sociales. La ubicación de un consultorio puede coincidir con un domicilio; el mapa debe utilizarse para análisis territorial, no para perfilar personas. Si se detecta información personal o sensible, retirarla y evaluar el incidente antes de publicar.
 
 OSM depende de aportaciones voluntarias y no es un censo: hay omisiones, errores, antigüedad variable y disparidad espacial. La consulta solo incluye nodos `amenity=dentist`, no polígonos ni otros tipos de establecimiento, y su rectángulo no es un límite municipal. No comparar densidades ni inferir acceso sin denominadores, fuentes complementarias y validación de cobertura. Los precios observados dependen de tiendas y fechas seleccionadas y no representan el mercado completo; las correspondencias ISSSTE requieren revisión humana y no transfieren precios.

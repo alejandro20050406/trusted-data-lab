@@ -12,6 +12,7 @@ Lee `datos/publicado/e3/oro_inventario.csv` y escribe:
 Es determinista: dos corridas sobre la misma entrada producen archivos idénticos.
 """
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -24,6 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src import multivariado_e3 as mv  # noqa: E402
+from src.contrato_oro import revisar_oro  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 ENTRADA = RAIZ / 'datos' / 'publicado' / 'e3' / 'oro_inventario.csv'
@@ -272,11 +274,12 @@ def resumen_json(r, fecha_corte):
     }
 
 
-def escribir_tablero(r, fecha_corte):
+def escribir_tablero(r, fecha_corte, entrada=ENTRADA, tablero=TABLERO):
     puntos = r['puntos']
     varianza = r['varianza']
     datos = {
         'generado_por': 'scripts/analisis_multivariado_e3.py',
+        'sha256_entrada': _sha256(entrada),
         'fecha_corte_datos': fecha_corte,
         'n_unidades': int(len(puntos)),
         'componentes': [
@@ -296,14 +299,23 @@ def escribir_tablero(r, fecha_corte):
         'manova': {'pillai': round(r['manova']['pillai']['valor'], 4),
                    'p_permutacion': r['permutacion']['p'],
                    'permutaciones': r['permutacion']['permutaciones']},
+        'supuestos': {
+            'normalidad_rechazada': min(r['normalidad']['asimetria_p'], r['normalidad']['curtosis_p']) < 0.05,
+            'covarianzas_rechazadas': None if r['box_m']['p'] is None else r['box_m']['p'] < 0.05,
+        },
+        'lectura_ejes': {
+            'precio_aumenta_x': bool((r['cargas'].loc[['log_precio', 'desv_categoria'], 'CP1'] >= 0.5).all()),
+            'detalle_aumenta_y': bool((r['cargas'].loc[['palabras_nombre', 'digitos_nombre'], 'CP2'] >= 0.5).all()),
+        },
         'puntos': [
             {'x': round(float(f.CP1), 3), 'y': round(float(f.CP2), 3), 'g': f.grupo,
              'n': mv.limpiar_nombre(f.producto), 'p': round(float(f.precio), 2)}
             for f in puntos.itertuples()
         ],
     }
-    TABLERO.parent.mkdir(parents=True, exist_ok=True)
-    TABLERO.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    tablero.parent.mkdir(parents=True, exist_ok=True)
+    tablero.write_text(json.dumps(datos, ensure_ascii=False, indent=1, allow_nan=False) + '\n',
+                        encoding='utf-8', newline='\n')
 
 
 def escribir_documento(r, fecha_corte, comando):
@@ -513,17 +525,36 @@ Claude Code escribió el módulo, el script, las pruebas y la primera versión d
 
 def principal(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.parse_args(argv)
-    r = analizar()
+    parser.add_argument('--solo-tablero', action='store_true', help='Conserva el informe y genera únicamente el mapa')
+    parser.add_argument('--entrada', type=Path, help='CSV Oro validado para --solo-tablero')
+    parser.add_argument('--tablero', type=Path, help='JSON de salida para --solo-tablero')
+    args = parser.parse_args(argv)
+    if (args.entrada or args.tablero) and not args.solo_tablero:
+        parser.error('--entrada y --tablero requieren --solo-tablero para preservar el informe del corte de E3')
+    entrada = args.entrada or ENTRADA
+    tablero = args.tablero or TABLERO
+    resumen_entrada = entrada.with_name('resumen.json')
+    if resumen_entrada.exists() and json.loads(resumen_entrada.read_text(encoding='utf-8')).get('errores_entrada'):
+        raise ValueError('La corrida Oro registra errores de entrada')
+    with entrada.open(encoding='utf-8-sig', newline='') as archivo:
+        violaciones = revisar_oro(csv.DictReader(archivo))
+    if violaciones:
+        raise ValueError(f'El contrato Oro tiene {len(violaciones)} violaciones. Primera: {violaciones[0]["regla"]}')
+    r = analizar(entrada)
+    if set(r['matriz']['grupo']) != set(ESTILO_GRUPO):
+        raise ValueError('Falta al menos una tienda del diseño E3')
     fechas = pd.to_datetime(r['matriz'].merge(r['oro'][['identificador', 'fecha_utc']], on='identificador')['fecha_utc'],
                             utc=True)
     fecha_corte = fechas.max().date().isoformat()
+    escribir_tablero(r, fecha_corte, entrada, tablero)
+    if args.solo_tablero:
+        print(f"{len(r['matriz'])} unidades; corte {fecha_corte}; tablero {tablero}")
+        return
     escribir_tablas(r)
     escribir_figuras(r)
     (SALIDA / 'resultados.json').write_text(
         json.dumps(resumen_json(r, fecha_corte), ensure_ascii=False, indent=2, default=float) + '\n',
         encoding='utf-8', newline='\n')
-    escribir_tablero(r, fecha_corte)
     escribir_documento(r, fecha_corte, 'python -m scripts.analisis_multivariado_e3')
     print(f"{len(r['matriz'])} unidades; Pillai {r['manova']['pillai']['valor']:.4f}; "
           f"p permutación {r['permutacion']['p']:.4f}; salidas en {SALIDA.name}/")

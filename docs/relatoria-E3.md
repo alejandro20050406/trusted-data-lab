@@ -1,23 +1,36 @@
 # Relatoría de etapa E3
 
-La etapa empezó midiendo. Con todo el Bronce acumulado hasta el 29 de noviembre de 2026 (34,953 registros comerciales y 1,583 filas del ISSSTE), el pipeline de E1 tardaba unos 12 minutos por corrida. Además, en la CI su duración había crecido de 4 a 11 minutos conforme se sumaban capturas diarias. El perfil con `cProfile` mostró la causa: la puerta Pandera creaba un DataFrame y ejecutaba el esquema completo por cada registro. En una muestra pequeña, eso ocupaba 80 de 92 segundos. El siguiente costo era analizar cada página HTML completa, aunque solo se leían las tarjetas de producto o el JSON-LD.
+## Objetivo
 
-Se cambió la validación para hacerla por lote. Solo las filas que fallan se revalidan una por una, de modo que el motivo de cuarentena sea exactamente el mismo de antes. Las filas que fallan de la misma forma, como las cientos de tarjetas sin precio, comparten una sola validación. Las páginas se recortan a sus elementos `<article>` o `<script>` antes de analizarlas, y el historial por ficha se calcula una vez en lugar de tres. La comparativa formal ([optimizacion.md](E3/optimizacion.md)) corrió ambas versiones tres veces sobre las mismas entradas. El tiempo bajó de 699 a 70 segundos (−89.9 %) y las 12 salidas resultaron idénticas byte a byte. La memoria pico no mejoró (+2.9 %): la determinan los datos que el pipeline conserva, no los objetos temporales que se eliminaron, y así se reporta.
+Comparar al menos tres grupos en varias variables, reproducir las cifras del tablero y verificar los seis criterios del Sello TDL.
 
-Para medir la reducción de errores se inyectaron nueve fallas en una copia de Bronce real. Con la versión anterior, seis de ellas detenían toda la corrida y no se generaba Oro: manifiestos con JSON truncado o versión desconocida, catálogo ISSSTE con hash distinto y referencias con columnas inesperadas. Ahora esos problemas se registran en `errores_entrada` y el resto se procesa; los registros afectados siguen fuera de Plata y Oro. También se agregó un contrato de la capa Oro que se revisa antes de publicar: llave única, linaje, fecha con zona, precio en rango en ofertas y ningún precio en filas ISSSTE. No encontró violaciones.
+## Cronología
 
-Al revisar Oro para publicarlo apareció un defecto de origen. El CSV del ISSSTE escribe el mismo nivel de atención de varias formas (`1 er Nivel`, `2º y 3er Nivel`, `2ro y 3er Nivel`). Se agregó `nivel_atencion_normalizado`, que unifica 30 filas y conserva el texto original. La fila con `3ro y 3er Nivel` no se corrigió porque no se puede saber qué quiso decir; queda marcada para revisión.
+| Fecha | Responsable o evidencia disponible | Actividad y tiempo |
+| --- | --- | --- |
+| 25–30 de noviembre | Ángel, registro PSP | 695 min en 12 actividades de E3, incluidos trabajos de la aplicación. El total no equivale al esfuerzo del observatorio. |
+| 29 de noviembre | Equipo, benchmark y Git | Se optimizó la puerta Pandera y el análisis HTML. La mediana del pipeline pasó de 699 a 70 s sobre la misma entrada, con 12 salidas iguales. |
+| 30 de noviembre | Equipo, informe E3 | Se realizó el análisis multivariado y se midió el Sello. Adrián registró defectos de E3 sin tiempo asociado. |
+| 1 de diciembre | Revisión técnica con Codex | Se repitieron verificaciones, se actualizó el tablero y se precisaron los límites de la licencia. |
 
-El dataset se publicó en `datos/publicado/e3/` con licencia CC BY 4.0: 2,089 ofertas comerciales y 1,579 entradas ISSSTE, con diccionario, metadatos Frictionless y huellas SHA-256. La [datasheet](E3/datasheet.md) documenta la motivación, la composición, el proceso de recolección y el preprocesamiento. También documenta los usos recomendados y los no recomendados: no sirve para cotizar, ni para afirmar disponibilidad en Colima, ni para asignar precios a claves ISSSTE. Quedan pendientes revisar los términos de uso de las tiendas y la licencia específica del CSV del ISSSTE antes de cualquier uso comercial. El tag `e3` se creó sobre el merge del PR 13; la Release sigue pendiente.
+## Decisiones y alternativas
 
-## Análisis multivariado, calidad y sello (30 de noviembre)
+- Comparar tres tiendas de Imdent con 2 087 fichas en el corte conservado. La pregunta territorial por zonas requería datos que OSM no cubre.
+- Sustentar la comparación con Pillai y permutaciones. Mardia y Box M detectaron incumplimientos de supuestos. La sensibilidad sin la variable de surtido mantuvo la conclusión en ese corte.
+- Conservar los resultados del pipeline antes y después e identificar las condiciones para redistribuir el dataset. El diccionario puede empaquetarse sin filas de terceros.
 
-El 30 de noviembre, con apoyo de Claude Code, se completaron las partes de Análisis Estadístico y Calidad. La primera decisión fue la unidad de análisis. La pregunta E3 de E0 comparaba zonas de Colima con DENUE, pero DENUE nunca se integró y OSM solo tiene cinco consultorios. El equipo decidió comparar las tres tiendas de Imdent que publican precio, con una fila por ficha de producto (2,087). Se descartaron las variables de historial porque ningún precio cambió entre capturas, y la combinación tienda × categoría porque dejaba muy pocos casos para el MANOVA.
+## Defectos y correcciones
 
-Las pruebas estadísticas se verificaron primero contra casos publicados. Con *Iris setosa*, Mardia reproduce los valores del paquete MVN de R, y la M de Box los de biotools. Sobre los datos reales no hay normalidad multivariada ni homogeneidad de covarianzas, y así se reporta. Por eso la conclusión se apoya en Pillai y en una prueba por permutación (p = 0.001). Una revisión del diff señaló que la variable de surtido depende de la tienda por construcción; el MANOVA repetido sin ella mantiene la conclusión. Las tiendas difieren sobre todo en precio: Q Narvarte es la más barata y Goldentist la más cara, con nubes que se traslapan. El mapa se publicó en una página nueva y pública de la app, `/observatorio`, con texto alternativo, una tabla y sus límites.
+Ángel registró en su CSV el costo de validar Pandera fila por fila. Se aplicó la validación por lote conservando los motivos de cuarentena. Las incidencias individuales carecen de ID estable. Los [resultados PSP](E3/calidad/retrospectiva-psp.md) conservan sus estados y separan las revisiones internas de la auditoría cruzada.
 
-En calidad, la primera medición de cobertura dio 59 %, por debajo del umbral de 60 %, porque los scripts nuevos no tenían pruebas (salida de `coverage report` durante la sesión; ese archivo no se guardó). Se escribieron antes de pedir el sello y la cobertura medida al cierre fue de 70.7 %. La disponibilidad medida de la captura fue de 12 de 14 días (85.7 %): fallaron el 17 y el 19 de noviembre, antes de la recolección resiliente. No se recibió el reporte de auditoría de E2 y no se reconstruyó; ese criterio queda sin verificar. Por eso el sello no se solicita como concedido ([sello-tdl.md](E3/sello-tdl.md)). La retrospectiva PSP mostró que los registros no tienen estimaciones ni fases, así que esas métricas no se pudieron calcular; se agregaron plantillas para registrarlas.
+## Aprendizajes por materia
 
-## Herramientas de IA
+- **Ingeniería de Datos.** Redujo el tiempo de procesamiento sobre entradas comparables. El benchmark conserva diferencias de memoria y comportamiento ante entradas inválidas.
+- **Análisis Estadístico.** Las diferencias entre tiendas describen ofertas observadas en el corte. La composición de los catálogos y la dependencia entre productos limitan inferencias sobre el mercado.
+- **Calidad en SI.** La completitud de Oro no compensa la falta de auditoría y una disponibilidad inferior al umbral. La evidencia actual no permite conceder el Sello.
 
-En E3 se usó Claude Code para perfilar y optimizar el pipeline, escribir pruebas y scripts (benchmark, publicación, análisis multivariado, mediciones del sello y retrospectiva PSP), la página del mapa, la datasheet y los documentos de esta etapa. Las decisiones (unidad de análisis, no reconstruir la auditoría, el escáner de secretos propio) y la revisión son del equipo. Los integrantes deben registrar sus tiempos reales de la etapa.
+## Evidencias
+
+[Ficha E3](E3/ENTREGA.md), [benchmark](E3/optimizacion.md), [multivariado](E3/analisis-multivariado.md), [PSP](E3/calidad/retrospectiva-psp.md), [sello](E3/sello-tdl.md), [defectos de Ángel](../calidad/defectos-angel.csv) y [referencias](referencias-entrega-E0-E3.md).
+
+Claude Code apoyó el análisis, el pipeline y la documentación original. Codex apoyó las mediciones y los cambios del 1 de diciembre.

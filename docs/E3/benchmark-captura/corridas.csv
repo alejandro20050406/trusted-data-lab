@@ -1,0 +1,11 @@
+bloque,orden,metadatos,alcance,selector,segundos,paginas,tarjetas,paginas_con_error,errores,detalle_errores,sha256_salida,version
+1,1,separado,recorte,css,9.269817299998977,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,antes
+1,2,filtrado,recorte,nativo,6.9098940000003495,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,despues
+2,1,filtrado,recorte,nativo,6.121995100002096,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,despues
+2,2,separado,recorte,css,8.720193299999664,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,antes
+3,1,separado,recorte,css,7.52581310000096,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,antes
+3,2,filtrado,recorte,nativo,4.714636500000779,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,despues
+4,1,separado,recorte,css,9.043692200000805,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,antes
+4,2,filtrado,recorte,nativo,6.5417935000004945,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,despues
+5,1,filtrado,recorte,nativo,5.11995559999923,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,despues
+5,2,separado,recorte,css,7.191935999999259,22,1275,0,0,[],bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8,antes

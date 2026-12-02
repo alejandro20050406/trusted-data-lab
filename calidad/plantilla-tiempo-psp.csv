@@ -1,1 +1,1 @@
-fecha,actividad,fase,minutos_estimados,minutos,interrupciones_min,descripcion
+fecha,id_actividad,actividad,fase,minutos_estimados,minutos,interrupciones_min,id_revision,resultado_revision,evidencia,descripcion

@@ -21,6 +21,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from src.contrato_oro import OBLIGATORIOS
 
@@ -44,7 +45,9 @@ def obtener_ejecuciones():
     repo = _gh_json('repo', 'view', '--json', 'nameWithOwner')['nameWithOwner']
     datos = _gh_json('api', f'repos/{repo}/actions/workflows/{WORKFLOW}/runs?per_page=100')
     campos = ('id', 'event', 'status', 'conclusion', 'created_at', 'run_started_at', 'head_branch', 'html_url')
-    return {'repositorio': repo, 'consultado_utc': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+    consultado = dt.datetime.now(dt.timezone.utc)
+    return {'repositorio': repo, 'consultado_utc': consultado.isoformat(timespec='seconds'),
+            'fecha_consulta': consultado.astimezone(ZoneInfo('America/Mexico_City')).date().isoformat(),
             'ejecuciones': [{c: e.get(c) for c in campos} for e in datos['workflow_runs']]}
 
 
@@ -55,8 +58,10 @@ def disponibilidad(registro, hoy=None):
     ejecución programada asignada a ese día terminó en `success`. Un día sin ejecución cuenta
     como fallido. Se excluyen las ejecuciones manuales (workflow_dispatch).
     """
-    consultado = dt.datetime.fromisoformat(registro['consultado_utc'])
-    hoy = hoy or consultado.date()
+    if hoy is None:
+        fecha_consulta = registro.get('fecha_consulta')
+        hoy = (dt.date.fromisoformat(fecha_consulta) if fecha_consulta
+               else dt.datetime.fromisoformat(registro['consultado_utc']).date())
     dias = [hoy - dt.timedelta(days=d) for d in range(DIAS, 0, -1)]
     por_dia = {d: [] for d in dias}
     for e in registro['ejecuciones']:
@@ -271,19 +276,30 @@ El equipo no recibió el reporte de auditoría de otro equipo que pedía la E2. 
 def principal(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--sin-red', action='store_true', help='reutiliza ejecuciones_captura.json')
+    parser.add_argument('--salida-ventana', type=Path, metavar='DIRECTORIO_NUEVO',
+                        help='guarda evidencia de disponibilidad en otro directorio y conserva la solicitud')
     args = parser.parse_args(argv)
-    EVIDENCIA.mkdir(parents=True, exist_ok=True)
     ruta_ejec = EVIDENCIA / 'ejecuciones_captura.json'
     if args.sin_red:
         registro = json.loads(ruta_ejec.read_text(encoding='utf-8'))
     else:
         registro = obtener_ejecuciones()
+    if args.salida_ventana:
+        args.salida_ventana.mkdir(parents=True, exist_ok=False)
+        ventana = disponibilidad(registro)
+        for nombre, datos in [('ejecuciones_captura.json', registro), ('disponibilidad.json', ventana)]:
+            (args.salida_ventana / nombre).write_text(
+                json.dumps(datos, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        print(f"disponibilidad {ventana['exitosas']}/{ventana['esperadas']} = {ventana['proporcion']:.3f}")
+        return
+    EVIDENCIA.mkdir(parents=True, exist_ok=True)
+    if not args.sin_red:
         ruta_ejec.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     secretos = _leer('secretos.json')
     reproducibilidad = _leer('reproducibilidad.json')
     medicion = {
         'fecha': dt.date.today().isoformat(),
-        'fecha_disponibilidad': registro['consultado_utc'][:10],
+        'fecha_disponibilidad': registro.get('fecha_consulta') or registro['consultado_utc'][:10],
         'fecha_secretos': (secretos.get('fecha_utc', '')[:10] if secretos else ''),
         'cambios_sin_escanear': cambios_desde(secretos['commit_escaneado']) if secretos else [],
         'cambios_sin_reproducir': cambios_desde(reproducibilidad['commit']) if reproducibilidad else [],

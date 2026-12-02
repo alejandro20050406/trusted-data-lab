@@ -190,4 +190,16 @@ describe("D-05 y D-06 subida, confirmación y descarga", () => {
     sesionFalsa.actual = null;
     await expect(prepararSubidaAccion({ pacienteId, tipoContenido: "image/jpeg", tamano: 10 })).rejects.toThrow("/login");
   });
+
+  it("no confirma un boleto de subida para otro paciente", async () => {
+    const { confirmarSubidaAccion } = await import("@/app/(app)/pacientes/acciones");
+    const prep = await prepararSubida(pacienteId, "image/jpeg", JPEG.length);
+    const llave = leerBoleto(prep.boleto).llave;
+    almacen.poner(llave, JPEG);
+    sesionFalsa.actual = { user: { id: USUARIO } };
+    const resultado = await confirmarSubidaAccion({ boleto: prep.boleto, tipo: "receta", pacienteId: pacienteId + 1 });
+    expect(resultado).toEqual({ ok: false, error: "El archivo no corresponde a este paciente." });
+    expect(await db.select().from(archivoPaciente).where(eq(archivoPaciente.llave, llave))).toHaveLength(0);
+    sesionFalsa.actual = null;
+  });
 });

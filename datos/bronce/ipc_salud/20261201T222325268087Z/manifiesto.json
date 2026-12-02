@@ -1,0 +1,31 @@
+{
+  "fuente": "OCDE - Consumer price indices (DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL), México",
+  "origen_primario": "INEGI - Índice Nacional de Precios al Consumidor",
+  "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0/MEX.M.N.CPI.IX.CP06%2B_T.N._Z?format=csvfile",
+  "consultado_utc": "2026-12-01T22:23:25.268764+00:00",
+  "terminos": [
+    "https://www.oecd.org/en/about/terms-conditions.html",
+    "https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf"
+  ],
+  "series": {
+    "CP06": "Salud (COICOP 2018, división 06), índice 2015=100",
+    "_T": "Índice general, 2015=100"
+  },
+  "robots": "robots.txt ausente (HTTP 404)",
+  "cobertura": {
+    "_T": {
+      "periodos": 694,
+      "inicio": "1969-01",
+      "fin": "2026-10"
+    },
+    "CP06": {
+      "periodos": 292,
+      "inicio": "2002-07",
+      "fin": "2026-10"
+    }
+  },
+  "estado": "ok",
+  "archivo": "ipc_mexico_ocde.csv",
+  "bytes": 111455,
+  "sha256": "0d02dde8f68c5eb9cff576c56dd256527558ebffb33b8ddcda536ac526edc00d"
+}

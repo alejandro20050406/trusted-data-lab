@@ -1,0 +1,41 @@
+{
+  "fecha_utc_inicio": "2026-12-01T23:04:45.823989+00:00",
+  "semilla": 4435,
+  "sistema": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.0",
+  "beautifulsoup4": "4.15.0",
+  "lote": "datos/bronce/imd_catalogo/20261113T041858593172Z/manifiesto.json",
+  "manifiesto_sha256": "1fcf2c5dfb26347dd04d4765a9d2f687284c7b0ca24d98a8629efd7392d6cdfa",
+  "sha256_salida": "bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8",
+  "salidas_identicas": true,
+  "configuracion_antes": [
+    "separado",
+    "recorte",
+    "css"
+  ],
+  "configuracion_despues": [
+    "filtrado",
+    "recorte",
+    "nativo"
+  ],
+  "antes": {
+    "corridas": 5,
+    "segundos_mediana": 8.720193299999664,
+    "segundos_min": 7.191935999999259,
+    "segundos_max": 9.269817299998977,
+    "errores": 0,
+    "paginas_por_corrida": 22,
+    "tarjetas_por_corrida": 1275
+  },
+  "despues": {
+    "corridas": 5,
+    "segundos_mediana": 6.121995100002096,
+    "segundos_min": 4.714636500000779,
+    "segundos_max": 6.9098940000003495,
+    "errores": 0,
+    "paginas_por_corrida": 22,
+    "tarjetas_por_corrida": 1275
+  },
+  "cambio_mediana_pct": -29.795190434570628,
+  "mediana_diferencia_pareada_s": -2.501898700000311
+}

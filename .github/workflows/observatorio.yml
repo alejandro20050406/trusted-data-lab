@@ -1,0 +1,51 @@
+name: Preparar tablero multivariado
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Captura Bronce odontología']
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  preparar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-e3.txt
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_run'
+        with:
+          name: capas-e1-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: salida-captura
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Regenerar datos del tablero a partir de Oro
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_run' ]; then
+            python -m scripts.analisis_multivariado_e3 --solo-tablero --entrada salida-captura/oro_inventario.csv
+          else
+            python -m scripts.analisis_multivariado_e3 --solo-tablero
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: consultorio/package-lock.json
+      - name: Comprobar consumo del JSON por el tablero
+        working-directory: consultorio
+        run: |
+          npm ci
+          npx next typegen
+          npm run typecheck
+          npx vitest run tests/e3-mapa-observatorio.test.ts

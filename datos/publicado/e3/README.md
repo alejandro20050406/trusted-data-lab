@@ -1,6 +1,6 @@
 # Trusted Data Lab — Capa Oro de insumos dentales (ofertas públicas y catálogo ISSSTE)
 
-Versión 1.0.0. Licencia CC BY 4.0 (ver `LICENSE.md`).
+Versión 1.0.0. Licencia de la compilación y condiciones pendientes en `LICENSE.md`.
 
 - `oro_inventario.csv`: 3668 filas (2089 ofertas comerciales, 1579 entradas ISSSTE).
 - `diccionario_datos.csv`: descripción de cada columna.

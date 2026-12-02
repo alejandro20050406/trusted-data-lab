@@ -2,7 +2,7 @@
 import re
 import json
 from urllib.parse import parse_qs, urljoin, urlsplit
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, SoupStrainer
 from src.html_recorte import fragmento_articulos
 
 BASE = 'https://imdent.com/stores/deposito-dental-q-narvarte'
@@ -11,8 +11,12 @@ TIENDAS = ('deposito-dental-q-narvarte', 'ddc-deposito-dental-del-caribe',
 
 
 def total_anunciado(html):
+    return _total_anunciado(BeautifulSoup(html, 'html.parser'))
+
+
+def _total_anunciado(soup):
     totales = []
-    for script in BeautifulSoup(html, 'html.parser').find_all('script', type='application/ld+json'):
+    for script in soup.find_all('script', type='application/ld+json'):
         try:
             obj = json.loads(script.string or script.get_text())
         except (TypeError, ValueError):
@@ -27,7 +31,10 @@ def total_anunciado(html):
 
 
 def siguiente_pagina(html, actual):
-    soup = BeautifulSoup(html, 'html.parser')
+    return _siguiente_pagina(BeautifulSoup(html, 'html.parser'), actual)
+
+
+def _siguiente_pagina(soup, actual):
     enlaces = [a for a in soup.find_all('a', href=True)
                if 'página siguiente' in a.get_text(' ', strip=True).casefold()]
     if len(enlaces) > 1:
@@ -48,14 +55,23 @@ def siguiente_pagina(html, actual):
     return url
 
 
+def metadatos_pagina(html, actual):
+    soup = BeautifulSoup(html, 'html.parser', parse_only=SoupStrainer(['script', 'a']))
+    return _total_anunciado(soup), _siguiente_pagina(soup, actual)
+
+
 def extraer_listado(html, base=BASE):
-    if base not in {'https://imdent.com/stores/' + slug for slug in TIENDAS}:
-        raise ValueError('Tienda no configurada')
-    # Solo se analizan las tarjetas <article>; si el recorte no es seguro, la página completa.
+    # Si el recorte no es seguro, se analiza la página completa.
     recorte = fragmento_articulos(html)
     soup = BeautifulSoup(html if recorte is None else recorte, 'html.parser')
+    return _leer_tarjetas(soup.find_all('article', attrs={'data-view': 'list'}), base)
+
+
+def _leer_tarjetas(tarjetas, base):
+    if base not in {'https://imdent.com/stores/' + slug for slug in TIENDAS}:
+        raise ValueError('Tienda no configurada')
     resultado = []
-    for articulo in soup.select('article[data-view="list"]'):
+    for articulo in tarjetas:
         titulo = articulo.find('h3')
         enlace = titulo.find_parent('a', href=True) if titulo else None
         url = urljoin(base, enlace['href']) if enlace else ''

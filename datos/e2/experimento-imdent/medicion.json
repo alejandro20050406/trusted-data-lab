@@ -1,0 +1,27 @@
+{
+  "fecha_utc_inicio": "2026-12-01T22:21:29.327922+00:00",
+  "semilla": 4434,
+  "python": "3.14.0",
+  "sistema": "Windows-11-10.0.26200-SP0",
+  "procesador": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "beautifulsoup4": "4.15.0",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "lote": "datos/bronce/imd_catalogo/20261113T041858593172Z/manifiesto.json",
+  "manifiesto_sha256": "1fcf2c5dfb26347dd04d4765a9d2f687284c7b0ca24d98a8629efd7392d6cdfa",
+  "control": {
+    "segundos": 8.9571892999993,
+    "paginas": 22,
+    "tarjetas": 1275,
+    "paginas_con_error": 0,
+    "errores": 0,
+    "detalle_errores": "[]",
+    "sha256_salida": "bfa0aa05af8b1cdd7965fc5fb18bcbc39c68c01e45885813e126504d6fef27d8"
+  },
+  "ganador_2x2x2": [
+    "filtrado",
+    "recorte",
+    "nativo"
+  ]
+}

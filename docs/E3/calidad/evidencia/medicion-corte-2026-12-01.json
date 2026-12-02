@@ -1,0 +1,956 @@
+{
+  "fecha_corte": "2026-12-01",
+  "zona": "America/Mexico_City",
+  "sello_obtenido": false,
+  "referencia_historial_local": "b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+  "disponibilidad": {
+    "desde": "2026-11-17",
+    "hasta": "2026-11-30",
+    "esperadas": 14,
+    "exitosas": 12,
+    "proporcion": 0.8571428571428571,
+    "detalle": [
+      {
+        "dia_programado": "2026-11-17",
+        "ejecuciones": [
+          44176375324
+        ],
+        "conclusiones": [
+          "failure"
+        ],
+        "exitoso": false
+      },
+      {
+        "dia_programado": "2026-11-18",
+        "ejecuciones": [
+          44394102021
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-19",
+        "ejecuciones": [
+          44612703335
+        ],
+        "conclusiones": [
+          "failure"
+        ],
+        "exitoso": false
+      },
+      {
+        "dia_programado": "2026-11-20",
+        "ejecuciones": [
+          44812506962
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-21",
+        "ejecuciones": [
+          44941412965
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-22",
+        "ejecuciones": [
+          45063139887
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-23",
+        "ejecuciones": [
+          45294362024
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-24",
+        "ejecuciones": [
+          45502608230
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-25",
+        "ejecuciones": [
+          45708054032
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-26",
+        "ejecuciones": [
+          45900228629
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-27",
+        "ejecuciones": [
+          46070547680
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-28",
+        "ejecuciones": [
+          46186054583
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-29",
+        "ejecuciones": [
+          46308069258
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      },
+      {
+        "dia_programado": "2026-11-30",
+        "ejecuciones": [
+          46563180795
+        ],
+        "conclusiones": [
+          "success"
+        ],
+        "exitoso": true
+      }
+    ]
+  },
+  "completitud": {
+    "archivo": "datos/publicado/e3/oro_inventario.csv",
+    "filas": 3668,
+    "celdas_evaluadas": 45595,
+    "celdas_no_vacias": 45595,
+    "proporcion_celdas": 1.0,
+    "filas_completas": 3668,
+    "proporcion_filas": 1.0,
+    "por_columna": [
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "archivo_bronce",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "categoria",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "clave_issste_verificada",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "estado_vinculo_issste",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "fecha_utc",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "fuente",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "identificador",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "nivel_atencion",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "producto",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "registro_origen",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "sha256",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "tipo_registro",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "catalogo_issste",
+        "campo": "unidad",
+        "evaluadas": 1579,
+        "no_vacias": 1579,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "archivo_bronce",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "categoria",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "estado_vinculo_issste",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "fecha_utc",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "fuente",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "identificador",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "precio_observado_mxn",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "producto",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "registro_origen",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "sha256",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "tipo_registro",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      },
+      {
+        "tipo_registro": "oferta_comercial",
+        "campo": "url",
+        "evaluadas": 2089,
+        "no_vacias": 2089,
+        "proporcion": 1.0
+      }
+    ]
+  },
+  "cobertura": {
+    "version": "7.18.0",
+    "alcance": [
+      "src",
+      "scripts"
+    ],
+    "pruebas_aprobadas": 112,
+    "covered_lines": 1935,
+    "num_statements": 2994,
+    "percent_covered": 63.12240663900415,
+    "percent_covered_display": "63",
+    "missing_lines": 1059,
+    "excluded_lines": 0,
+    "percent_statements_covered": 64.62925851703407,
+    "percent_statements_covered_display": "65",
+    "num_branches": 862,
+    "num_partial_branches": 133,
+    "covered_branches": 499,
+    "missing_branches": 363,
+    "percent_branches_covered": 57.88863109048724,
+    "percent_branches_covered_display": "58"
+  },
+  "secretos": {
+    "gitleaks_version": "8.30.1",
+    "gitleaks_commits": 82,
+    "gitleaks_historial_detecciones_revisadas": [
+      {
+        "regla": "generic-api-key",
+        "archivo": "tests/test_sello_e3.py",
+        "linea": 61,
+        "commit": "ebd7648ee3dd2fc69ab4c7051f93d378fd702efe",
+        "clasificacion": "contexto_de_prueba_revisado"
+      },
+      {
+        "regla": "generic-api-key",
+        "archivo": "consultorio/playwright.config.ts",
+        "linea": 10,
+        "commit": "6d936b978ec2f8aafc0b9142beb0fe100cfc8511",
+        "clasificacion": "contexto_de_prueba_revisado"
+      },
+      {
+        "regla": "generic-api-key",
+        "archivo": "consultorio/playwright.config.ts",
+        "linea": 31,
+        "commit": "6d936b978ec2f8aafc0b9142beb0fe100cfc8511",
+        "clasificacion": "contexto_de_prueba_revisado"
+      },
+      {
+        "regla": "generic-api-key",
+        "archivo": "consultorio/tests/a01-sesion.test.ts",
+        "linea": 15,
+        "commit": "6d936b978ec2f8aafc0b9142beb0fe100cfc8511",
+        "clasificacion": "contexto_de_prueba_revisado"
+      },
+      {
+        "regla": "generic-api-key",
+        "archivo": "consultorio/tests/a01-sesion.test.ts",
+        "linea": 34,
+        "commit": "6d936b978ec2f8aafc0b9142beb0fe100cfc8511",
+        "clasificacion": "contexto_de_prueba_revisado"
+      }
+    ],
+    "gitleaks_muestra_archivos_locales": 56,
+    "gitleaks_muestra_detecciones_revisadas": [
+      {
+        "regla": "generic-api-key",
+        "archivo": "tests/test_sello_e3.py",
+        "linea": 96,
+        "commit": null,
+        "clasificacion": "contexto_de_prueba_revisado"
+      }
+    ],
+    "escaneo_complementario": {
+      "herramienta": "scripts/escanear_secretos.py (patrones estilo gitleaks)",
+      "alcance": "todos los blobs alcanzables desde git rev-list --all",
+      "commit_escaneado": "b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+      "fecha_utc": "2026-12-01T23:07:18+00:00",
+      "blobs_revisados": 1376,
+      "bytes_revisados": 235550883,
+      "reglas": [
+        "anthropic_key",
+        "asignacion_generica",
+        "aws_access_key",
+        "clave_privada",
+        "github_pat",
+        "github_token",
+        "google_api_key",
+        "jwt",
+        "neon_password",
+        "openai_key",
+        "slack_token",
+        "stripe_live",
+        "url_con_credenciales",
+        "asignacion_sin_comillas",
+        "archivo_env_versionado"
+      ],
+      "hallazgos_por_clasificacion": {
+        "fecha_de_escaneo": 1,
+        "valor_de_prueba_declarado": 9
+      },
+      "secretos_expuestos": 0
+    },
+    "credenciales_confirmadas_en_historial": 0
+  },
+  "dependencias": {
+    "pip_audit_version": "2.10.0",
+    "requisitos": "requirements-e3.txt",
+    "auditadas": 77,
+    "omitidas": 0,
+    "vulnerabilidades_conocidas": 0
+  },
+  "auditoria_externa": {
+    "hallazgos_criticos_abiertos": null,
+    "estado": "sin informe externo"
+  },
+  "reproduccion_interna_en_clon": {
+    "commit": "b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+    "arbol_local_con_cambios_sin_commit": true,
+    "fecha_utc": "2026-12-01T22:23:00+00:00",
+    "python_anfitrion": "3.14.0",
+    "sistema": "Windows-11",
+    "pasos": [
+      {
+        "comando": "git clone <repositorio local> <temporal>/repo",
+        "codigo_salida": 0,
+        "segundos": 4.4,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "git checkout --quiet b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+        "codigo_salida": 0,
+        "segundos": 0.8,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "python -m venv <temporal>/venv",
+        "codigo_salida": 0,
+        "segundos": 62.5,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "python -m pip install --quiet -r requirements-e3.txt",
+        "codigo_salida": 0,
+        "segundos": 2486.3,
+        "ultimas_lineas": [
+          "[notice] A new release of pip is available: 25.2 -> 26.3",
+          "[notice] To update, run: <temporal>\\venv\\Scripts\\python.exe -m pip install --upgrade pip"
+        ]
+      },
+      {
+        "comando": "python -m src.e1 --salida <temporal>\\salida-e1",
+        "codigo_salida": 0,
+        "segundos": 210.6,
+        "ultimas_lineas": [
+          "  \"nota\": \"Estad�stica exploratoria; productos y condiciones no verificados como equivalentes.\"",
+          "}",
+          "Salida: <temporal>\\salida-e1"
+        ]
+      },
+      {
+        "comando": "python -m scripts.publicar_dataset_e3 --desde <temporal>\\salida-e1 --destino <temporal>\\dataset",
+        "codigo_salida": 0,
+        "segundos": 0.8,
+        "ultimas_lineas": [
+          "  },",
+          "  \"destino\": \"<temporal>\\\\dataset\"",
+          "}"
+        ]
+      },
+      {
+        "comando": "python -m scripts.analisis_multivariado_e3",
+        "codigo_salida": 0,
+        "segundos": 21.8,
+        "ultimas_lineas": [
+          "2087 unidades; Pillai 0.3550; p permutaci�n 0.0010; salidas en multivariado/"
+        ]
+      },
+      {
+        "comando": "python -m unittest discover -s tests",
+        "codigo_salida": 0,
+        "segundos": 29.0,
+        "ultimas_lineas": [
+          "Ran 110 tests in 20.464s",
+          "",
+          "OK"
+        ]
+      }
+    ],
+    "dataset": [
+      {
+        "archivo": "LICENSE.md",
+        "sha256_versionado": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+        "sha256_reproducido": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+        "igual": true
+      },
+      {
+        "archivo": "README.md",
+        "sha256_versionado": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+        "sha256_reproducido": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+        "igual": true
+      },
+      {
+        "archivo": "SHA256SUMS.txt",
+        "sha256_versionado": "9aabddd0a6a63824188df9e76ff9b5c418c6176dcce94ea7b2f095c92baa131a",
+        "sha256_reproducido": "023ed440279771e3a323b13986361d8bd8da229d090be2906a791952557f5f1b",
+        "igual": false,
+        "igual_sin_fecha_de_publicacion": false
+      },
+      {
+        "archivo": "datapackage.json",
+        "sha256_versionado": "bfa3d8bb679f31d695b5772f18a33b6d6415264251faa09b9c783bd874da8848",
+        "sha256_reproducido": "a97713da7309b9b1724a546b6b93223c904d5e674bd9816a3a9a6be878c5c4e7",
+        "igual": false,
+        "igual_sin_fecha_de_publicacion": false
+      },
+      {
+        "archivo": "diccionario_datos.csv",
+        "sha256_versionado": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+        "sha256_reproducido": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+        "igual": true
+      },
+      {
+        "archivo": "oro_inventario.csv",
+        "sha256_versionado": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+        "sha256_reproducido": "67bbebbde878b131e03cf204431b04cc33ef261de3a293b8efdee48c1a30bda3",
+        "igual": false
+      }
+    ],
+    "analisis": [
+      {
+        "archivo": "consultorio/lib/observatorio/mapa-pca.json",
+        "sha256_versionado": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+        "sha256_reproducido": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/analisis-multivariado.md",
+        "sha256_versionado": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+        "sha256_reproducido": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/anovas_separados.csv",
+        "sha256_versionado": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+        "sha256_reproducido": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/biplot.png",
+        "sha256_versionado": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+        "sha256_reproducido": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/correlaciones.csv",
+        "sha256_versionado": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+        "sha256_reproducido": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/correlaciones.png",
+        "sha256_versionado": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+        "sha256_reproducido": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/covarianzas.csv",
+        "sha256_versionado": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+        "sha256_reproducido": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/covarianzas.png",
+        "sha256_versionado": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+        "sha256_reproducido": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/descriptivos_por_tienda.csv",
+        "sha256_versionado": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+        "sha256_reproducido": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/diccionario_variables.csv",
+        "sha256_versionado": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+        "sha256_reproducido": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/mapa_componentes.png",
+        "sha256_versionado": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+        "sha256_reproducido": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/matriz_multivariada.csv",
+        "sha256_versionado": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+        "sha256_reproducido": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/pca_cargas.csv",
+        "sha256_versionado": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+        "sha256_reproducido": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/pca_varianza.csv",
+        "sha256_versionado": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+        "sha256_reproducido": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/qq_mahalanobis.png",
+        "sha256_versionado": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+        "sha256_reproducido": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/resultados.json",
+        "sha256_versionado": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+        "sha256_reproducido": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/sedimentacion.png",
+        "sha256_versionado": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+        "sha256_reproducido": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+        "igual": true
+      }
+    ],
+    "completado": true,
+    "archivos_comparados": 23,
+    "archivos_iguales": 20,
+    "diferentes": [
+      "SHA256SUMS.txt",
+      "datapackage.json",
+      "oro_inventario.csv"
+    ],
+    "diferentes_solo_por_fecha_de_publicacion": [],
+    "diferencias_reales": [
+      "SHA256SUMS.txt",
+      "datapackage.json",
+      "oro_inventario.csv"
+    ]
+  },
+  "reproduccion_independiente": {
+    "estado": "pendiente de verificacion de la referencia final"
+  },
+  "diagnostico_del_conjunto_oro": {
+    "filas_versionadas": 3668,
+    "filas_regeneradas": 3668,
+    "diferencias_de_claves": 0,
+    "ultima_observacion_versionada_utc": "2026-11-29T20:46:44.212631+00:00",
+    "ultima_observacion_regenerada_utc": "2026-12-01T02:46:45.710739+00:00",
+    "filas_diferentes_por_columna": {
+      "fecha_utc": 2089,
+      "archivo_bronce": 2089,
+      "sha256": 2088
+    },
+    "artefactos_multivariados_identicos": 17
+  },
+  "comprobacion_oro_con_bronce_fijo_y_entorno_local": {
+    "commit_codigo": "b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+    "commit_bronce": "6cf1d72acf52702f1aedc2f767ac07a0515e7132",
+    "sha256_versionado": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+    "sha256_regenerado": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+    "identico": true
+  },
+  "reproduccion_interna_en_clon_con_bronce_fijo": {
+    "commit": "b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+    "arbol_local_con_cambios_sin_commit": true,
+    "fecha_utc": "2026-12-01T23:11:57+00:00",
+    "python_anfitrion": "3.14.0",
+    "sistema": "Windows-11",
+    "pasos": [
+      {
+        "comando": "git clone <repositorio local> <temporal>/repo",
+        "codigo_salida": 0,
+        "segundos": 2.8,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "git checkout --quiet b4afaa13f716bbf9fbf23647e1b92b91432ef569",
+        "codigo_salida": 0,
+        "segundos": 0.7,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "git rev-parse --verify --end-of-options 6cf1d72acf52702f1aedc2f767ac07a0515e7132^{commit}",
+        "codigo_salida": 0,
+        "segundos": 0.1,
+        "ultimas_lineas": [
+          "6cf1d72acf52702f1aedc2f767ac07a0515e7132"
+        ]
+      },
+      {
+        "comando": "git restore --source=6cf1d72acf52702f1aedc2f767ac07a0515e7132 --worktree -- datos/bronce/odontologia datos/bronce/imd_catalogo",
+        "codigo_salida": 0,
+        "segundos": 0.1,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "python -m venv <temporal>/venv",
+        "codigo_salida": 0,
+        "segundos": 17.1,
+        "ultimas_lineas": []
+      },
+      {
+        "comando": "python -m pip install --quiet -r requirements-e3.txt",
+        "codigo_salida": 0,
+        "segundos": 254.8,
+        "ultimas_lineas": [
+          "[notice] A new release of pip is available: 25.2 -> 26.3",
+          "[notice] To update, run: <temporal>\\venv\\Scripts\\python.exe -m pip install --upgrade pip"
+        ]
+      },
+      {
+        "comando": "python -m src.e1 --salida <temporal>\\salida-e1",
+        "codigo_salida": 0,
+        "segundos": 151.1,
+        "ultimas_lineas": [
+          "  \"nota\": \"Estad�stica exploratoria; productos y condiciones no verificados como equivalentes.\"",
+          "}",
+          "Salida: <temporal>\\salida-e1"
+        ]
+      },
+      {
+        "comando": "python -m scripts.publicar_dataset_e3 --desde <temporal>\\salida-e1 --destino <temporal>\\dataset",
+        "codigo_salida": 0,
+        "segundos": 0.6,
+        "ultimas_lineas": [
+          "  },",
+          "  \"destino\": \"<temporal>\\\\dataset\"",
+          "}"
+        ]
+      },
+      {
+        "comando": "python -m scripts.analisis_multivariado_e3",
+        "codigo_salida": 0,
+        "segundos": 15.5,
+        "ultimas_lineas": [
+          "2087 unidades; Pillai 0.3550; p permutaci�n 0.0010; salidas en multivariado/"
+        ]
+      },
+      {
+        "comando": "python -m unittest discover -s tests",
+        "codigo_salida": 0,
+        "segundos": 23.0,
+        "ultimas_lineas": [
+          "Ran 110 tests in 16.335s",
+          "",
+          "OK"
+        ]
+      }
+    ],
+    "commit_bronce": "6cf1d72acf52702f1aedc2f767ac07a0515e7132",
+    "dataset": [
+      {
+        "archivo": "LICENSE.md",
+        "sha256_versionado": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+        "sha256_reproducido": "19b25d73489c460ce90f601e98719501508b0b03d49b50d22591d1f1efe82941",
+        "igual": true
+      },
+      {
+        "archivo": "README.md",
+        "sha256_versionado": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+        "sha256_reproducido": "b186e7c0d1c52f214d3643a31983127609ca5c00e2c3ef526356faab7f7535ef",
+        "igual": true
+      },
+      {
+        "archivo": "SHA256SUMS.txt",
+        "sha256_versionado": "9aabddd0a6a63824188df9e76ff9b5c418c6176dcce94ea7b2f095c92baa131a",
+        "sha256_reproducido": "fc980eda532e8bc3b88a36164370b74ae72bae740298d50ccd090bddc6ab6be8",
+        "igual": false,
+        "igual_sin_fecha_de_publicacion": true
+      },
+      {
+        "archivo": "datapackage.json",
+        "sha256_versionado": "bfa3d8bb679f31d695b5772f18a33b6d6415264251faa09b9c783bd874da8848",
+        "sha256_reproducido": "5a60ab424d5accf363866c662ff914da9b067690ebbb355393f8803d3c4684b4",
+        "igual": false,
+        "igual_sin_fecha_de_publicacion": true
+      },
+      {
+        "archivo": "diccionario_datos.csv",
+        "sha256_versionado": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+        "sha256_reproducido": "acc2ec73d10b79dae43992060dc4d6a442be00a30a756002d38da6317855f2da",
+        "igual": true
+      },
+      {
+        "archivo": "oro_inventario.csv",
+        "sha256_versionado": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+        "sha256_reproducido": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda",
+        "igual": true
+      }
+    ],
+    "analisis": [
+      {
+        "archivo": "consultorio/lib/observatorio/mapa-pca.json",
+        "sha256_versionado": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+        "sha256_reproducido": "1a2b9cc61fd7784e0760edbf7e907c41acf76ab433fb572c1072aa421b42c98c",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/analisis-multivariado.md",
+        "sha256_versionado": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+        "sha256_reproducido": "a63cf525d0cc71d97708c1c24c1799d705b11c3003a02078feb8e4289f5c9573",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/anovas_separados.csv",
+        "sha256_versionado": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+        "sha256_reproducido": "95c191adb8cf65311db864ba9c025ce845eca0bc08d607108c467a63c1885cc2",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/biplot.png",
+        "sha256_versionado": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+        "sha256_reproducido": "c17f6442900fcc066414988b2540cfeaccefb81f3d9f37c9bd2fbfd0dc215f5a",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/correlaciones.csv",
+        "sha256_versionado": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+        "sha256_reproducido": "3dd92f8a218dff95f0dfdc9f31e2df5ed2ef74b5117a85ae7149d835604682cf",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/correlaciones.png",
+        "sha256_versionado": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+        "sha256_reproducido": "54f4e614aba766efa5c2c04d8ac7aadfcea8f02aa32aeb992912bd0e1f39c49b",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/covarianzas.csv",
+        "sha256_versionado": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+        "sha256_reproducido": "62211124652cfc0273d63e1946a66569111b99a3a24280867502f37476bc70af",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/covarianzas.png",
+        "sha256_versionado": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+        "sha256_reproducido": "558174747a99a67404a10e69585684c77987783c97b6869965f8d01a37b558a5",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/descriptivos_por_tienda.csv",
+        "sha256_versionado": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+        "sha256_reproducido": "72492131924418d61bddcbdcb2a7b0e0887f6b74844e56e5adcd74b456ff45b3",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/diccionario_variables.csv",
+        "sha256_versionado": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+        "sha256_reproducido": "e4e1da05996cd0b6aaccc21f0e857ae472bd68cba6bf7ed8873ab4cf4e74718e",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/mapa_componentes.png",
+        "sha256_versionado": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+        "sha256_reproducido": "05c970c156e89d7b5beb91a0b222c08649bd9e1373cda334536f468f343b2ddb",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/matriz_multivariada.csv",
+        "sha256_versionado": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+        "sha256_reproducido": "a94bfe641a528866730cf3c33ac547ba8b26bdd10fb7addec4bb9ea2bb75681f",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/pca_cargas.csv",
+        "sha256_versionado": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+        "sha256_reproducido": "87e66a45f3db1a41a6b37b4c16782937d79c9c3fd8c6d0320b64b473d4aa85f2",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/pca_varianza.csv",
+        "sha256_versionado": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+        "sha256_reproducido": "68e3a00499f89984f3d07e70ac04639fe7d7ba1790a78c28e1a695fbdb6af76f",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/qq_mahalanobis.png",
+        "sha256_versionado": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+        "sha256_reproducido": "dc9aac62d90b919bef0da292ccc8d96e9bc0ec068c5ae116faa77dbab3320b53",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/resultados.json",
+        "sha256_versionado": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+        "sha256_reproducido": "b56b3a3806df02e3ab8bc1036d78e10f221fea4abfe9819fe9a75c9aabd2d440",
+        "igual": true
+      },
+      {
+        "archivo": "docs/E3/multivariado/sedimentacion.png",
+        "sha256_versionado": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+        "sha256_reproducido": "195d9170544280cbcb8f4a311c022b57076fbd20f33a562c759c31722fb74f0a",
+        "igual": true
+      }
+    ],
+    "completado": true,
+    "archivos_comparados": 23,
+    "archivos_iguales": 21,
+    "diferentes": [
+      "SHA256SUMS.txt",
+      "datapackage.json"
+    ],
+    "diferentes_solo_por_fecha_de_publicacion": [
+      "SHA256SUMS.txt",
+      "datapackage.json"
+    ],
+    "diferencias_reales": []
+  }
+}

@@ -1,5 +1,6 @@
 """Reintenta fuentes incompletas sin mezclar intentos parciales con Bronce."""
 import datetime as dt
+import json
 import shutil
 import time
 from pathlib import Path
@@ -8,15 +9,30 @@ from pathlib import Path
 def recolectar(fuentes, intentos, esperas=(60, 300, 900), dormir=time.sleep):
     pendientes = dict(fuentes)
     ejecucion = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    ruta_ejecucion = intentos / ejecucion
+    ruta_ejecucion.mkdir(parents=True)
     for numero in range(1, len(esperas) + 2):
         for nombre, (capturar, bronce) in list(pendientes.items()):
-            destino = intentos / ejecucion / f'intento-{numero}' / nombre
+            destino = ruta_ejecucion / f'intento-{numero}' / nombre
             print(f'Intento {numero}: {nombre}', flush=True)
+            inicio_utc = dt.datetime.now(dt.timezone.utc)
+            inicio = time.perf_counter()
+            tipo_error = None
             try:
                 completa = capturar(destino)
             except (OSError, ValueError) as error:
-                print(f'{nombre}: {type(error).__name__}: {error}', flush=True)
+                tipo_error = type(error).__name__
+                print(f'{nombre}: {tipo_error}', flush=True)
                 completa = False
+            registro = {
+                'intento': numero, 'fuente': nombre, 'inicio_utc': inicio_utc.isoformat(),
+                'fin_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
+                'duracion_segundos': time.perf_counter() - inicio,
+                'estado': 'completa' if completa else 'incompleta',
+                'tipo_error': tipo_error,
+            }
+            with (ruta_ejecucion / 'bitacora.jsonl').open('a', encoding='utf-8') as archivo:
+                archivo.write(json.dumps(registro, ensure_ascii=False) + '\n')
             if completa:
                 bronce.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(destino, bronce / f'{ejecucion}-{nombre}')

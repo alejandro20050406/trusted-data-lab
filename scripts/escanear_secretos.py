@@ -57,6 +57,8 @@ MARCA_PRUEBA = re.compile(
 # La marca en la línea (no en el valor) solo cuenta dentro de archivos de prueba.
 ARCHIVO_PRUEBA = re.compile(r'(^|/)(tests?|e2e)/|\.(test|spec)\.[a-z]+$|(^|/)playwright[^/]*\.config\.[a-z]+$')
 CODIGO_LOCAL_DEPENDENCIAS = re.compile(r'(^|/)(node_modules|\.venv)/')
+EVIDENCIA_SELLO = 'docs/E3/calidad/evidencia/sello.json'
+FECHA_DE_ESCANEO = re.compile(rb'\s*"fecha_secretos"\s*:\s*"\d{4}-\d{2}-\d{2}"\s*,?')
 
 
 def _git(*args, entrada=None):
@@ -106,6 +108,13 @@ def leer_blobs(lista):
 
 def clasificar(rutas, valor, contexto):
     """Clasifica un hallazgo. Las excepciones exigen que todas las rutas del blob califiquen."""
+    if rutas == (EVIDENCIA_SELLO,) and FECHA_DE_ESCANEO.fullmatch(contexto):
+        try:
+            dt.date.fromisoformat(valor.decode('ascii'))
+        except ValueError:
+            pass
+        else:
+            return 'fecha_de_escaneo'
     if all(CONTENIDO_TERCEROS.search(r) for r in rutas):
         return 'contenido_de_terceros_capturado'
     if all(CODIGO_LOCAL_DEPENDENCIAS.search(r) for r in rutas):

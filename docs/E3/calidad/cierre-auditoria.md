@@ -8,6 +8,8 @@ La E2 terminaba cuando «existe un reporte de auditoría de su sistema hecho por
 
 El 30 de noviembre de 2026 el equipo confirmó que **no recibió ese reporte**. No está en el repositorio, en `docs/E2/ENTREGA.md` ni en la relatoría E2. Tampoco lo tiene el equipo fuera del repositorio.
 
+El usuario volvió a confirmar el 1 de diciembre la ausencia de reportes E2. El [protocolo de coordinación](../../E2/auditoria-cruzada.md) conserva el formato y el borrador para ambas auditorías.
+
 ## Lo que no se hizo, a propósito
 
 - No se redactó un reporte en nombre del equipo auditor ni se inventaron hallazgos para cerrarlos.
@@ -16,9 +18,9 @@ El 30 de noviembre de 2026 el equipo confirmó que **no recibió ese reporte**. 
 
 ## Tabla de cierre
 
-| Hallazgo | Severidad | Acción correctiva | Evidencia | Estado |
-| --- | --- | --- | --- | --- |
-| Sin reporte recibido | — | Solicitar el reporte al equipo auditor asignado en E2 | Esta página | Pendiente del reporte |
+| Hallazgo | Severidad | Responsable | Acción correctiva | Evidencia | Fecha | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sin reporte recibido | — | Equipo auditor, por confirmar | Coordinar la solicitud de reporte | Confirmación del usuario | 1 de diciembre de 2026, fecha de revisión | Pendiente del reporte |
 
 ## Qué hacer cuando llegue el reporte
 

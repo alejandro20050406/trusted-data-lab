@@ -57,7 +57,7 @@ Commits sin merges en `origin/main`, excluidos los del bot de captura. Sirve par
 | Adrián | E0 | 0 |
 | Adrián | E1 | 3 |
 | Adrián | E2 | 0 |
-| Adrián | E3 | 9 |
+| Adrián | E3 | 21 |
 | Ángel | E0 | 0 |
 | Ángel | E1 | 26 |
 | Ángel | E2 | 5 |
@@ -68,7 +68,7 @@ Commits sin merges en `origin/main`, excluidos los del bot de captura. Sirve par
 - **E0:** 0 min registrados (nadie registró tiempo), 0 defectos y 0 commits.
 - **E1:** 285 min registrados (Adrián, Ángel), 4 defectos y 29 commits.
 - **E2:** 0 min registrados (nadie registró tiempo), 0 defectos y 5 commits.
-- **E3:** 695 min registrados (Ángel), 8 defectos y 34 commits.
+- **E3:** 695 min registrados (Ángel), 8 defectos y 46 commits.
 - **Lectura:** en E0 no hay registros ni commits fechados antes del 7 de noviembre (el tag `e0` está en un commit del 8). En E2 hay commits pero ningún registro de tiempo ni de defectos: ese trabajo existe en git y no en PSP. En E3 el registro de tiempo de Ángel se vuelve detallado (una fila por tarea, con minutos y alcance) y los defectos de ambos traen archivo, causa y corrección verificable; Adrián registra defectos de E3 pero no tiempo. Ninguna etapa tiene estimaciones. Con estos datos no se puede afirmar que la productividad o la calidad del proceso hayan mejorado; solo que los registros de E3 están mejor documentados que los anteriores.
 
 ## Problemas de calidad del propio registro
@@ -81,8 +81,8 @@ Commits sin merges en `origin/main`, excluidos los del bot de captura. Sirve par
 
 Se agregan plantillas vacías en [`calidad/plantilla-tiempo-psp.csv`](../../../calidad/plantilla-tiempo-psp.csv) y [`calidad/plantilla-defectos-psp.csv`](../../../calidad/plantilla-defectos-psp.csv). Los registros actuales no se modifican.
 
-- Tiempo: `fecha` (ISO 8601), `actividad`, `fase` (planeación, diseño, código, revisión de código, pruebas, documentación), `minutos_estimados` (antes de empezar), `minutos` (reales), `interrupciones_min`, `descripcion`.
-- Defectos: `fecha`, `archivo`, `tipo` (datos, lógica, interfaz, documentación, configuración), `fase_inyeccion`, `fase_eliminacion`, `minutos_correccion`, `defecto`, `correccion`, `estado`.
+- Tiempo: asignar un `id_actividad` y registrar la estimación antes de empezar. Anotar minutos netos e interrupciones por separado, fase, fecha ISO 8601 y evidencia. Para cada revisión, asignar `id_revision` y registrar el resultado, incluso si no se detectaron defectos.
+- Defectos: asignar un `id_defecto` estable, enlazar actividad y revisión cuando se conozcan, registrar tipo, fases de inyección, detección y eliminación, minutos de corrección, estado y evidencia. Dejar sin valor las fases que no se puedan determinar.
 
 Con eso se calcula: exactitud de estimación = minutos reales / estimados por tarea; defectos inyectados y eliminados por fase; y rendimiento de revisión = defectos eliminados en revisión / (eliminados en revisión + los que escaparon a fases posteriores).
 

@@ -54,6 +54,7 @@ def _correr(pasos, comando, cwd, python=None):
     })
     if proceso.returncode != 0:
         raise RuntimeError(f'falló: {pasos[-1]["comando"]}')
+    return proceso.stdout
 
 
 def _sin_marca_de_tiempo(nombre, ruta):
@@ -86,7 +87,7 @@ def comparar(original, reproducido, nombres):
     return filas
 
 
-def verificar():
+def verificar(ref_bronce=None):
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=RAIZ, capture_output=True, text=True,
                             check=True).stdout.strip()
     sucio = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=RAIZ,
@@ -102,6 +103,12 @@ def verificar():
         _correr(pasos, ['git', 'clone', '--quiet', '--no-hardlinks', str(RAIZ), str(clon)], temporal)
         pasos[-1]['comando'] = 'git clone <repositorio local> <temporal>/repo'
         _correr(pasos, ['git', 'checkout', '--quiet', commit], clon)
+        if ref_bronce:
+            corte = _correr(pasos, ['git', 'rev-parse', '--verify', '--end-of-options',
+                                   f'{ref_bronce}^{{commit}}'], clon).strip()
+            resultado['commit_bronce'] = corte
+            _correr(pasos, ['git', 'restore', f'--source={corte}', '--worktree', '--',
+                            'datos/bronce/odontologia', 'datos/bronce/imd_catalogo'], clon)
         _correr(pasos, [sys.executable, '-m', 'venv', str(temporal / 'venv')], temporal)
         pasos[-1]['comando'] = 'python -m venv <temporal>/venv'
         py = str(temporal / 'venv' / ('Scripts' if sys.platform == 'win32' else 'bin') / 'python')
@@ -145,8 +152,10 @@ def verificar():
 def principal(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--salida', type=Path)
+    parser.add_argument('--bronce-ref', metavar='COMMIT',
+                        help='usa las capturas comerciales de ese commit en el clon temporal')
     args = parser.parse_args(argv)
-    r = verificar()
+    r = verificar(args.bronce_ref)
     if args.salida:
         args.salida.parent.mkdir(parents=True, exist_ok=True)
         args.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')

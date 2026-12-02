@@ -1,5 +1,12 @@
 # Entrega E2
 
+## Evidencias por materia
+
+- **Ingeniería de Datos.** [Mapa y unión espacial](../observatorio-E1-E3.md), [Oro geoespacial](../../datos/e2/union-osm/oro_dentistas_osm.csv), [ética y legalidad](../etica-datos.md) y linaje abajo. Los cinco objetos OSM reflejan el recorte consultado.
+- **Análisis Estadístico.** [Experimento local de ingeniería](experimento-imdent.md) y [notebook reproducible](../../laboratorio/e2_experimento_imdent.ipynb). El diseño de negocio se conserva como propuesta.
+- **Calidad en los Sistemas de Información.** [ISO/IEC 25010 y 25012](evaluacion-calidad.md) y [preparación de auditoría cruzada](auditoria-cruzada.md). El usuario confirmó que siguen faltando ambos informes de auditoría.
+- [Relatoría E2](../relatoria-E2.md) y [referencia histórica](../referencias-entrega-E0-E3.md).
+
 ## Alcance
 
 Fuente especializada: OpenStreetMap, nodos `amenity=dentist` y geometrías de calles seleccionadas en el rectángulo 19.20–19.30° N y 103.78–103.66° O, consultados mediante Overpass. GeoPandas proyecta a UTM 13N y genera un mapa estático con calles y atribución. Es una muestra de objetos mapeados, no un censo municipal. Véase [ética y legalidad](../etica-datos.md).
