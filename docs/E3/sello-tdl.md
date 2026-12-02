@@ -46,7 +46,9 @@ El cron de captura ya está configurado para continuar diariamente. El 4 de dici
 | Cobertura de pruebas automáticas | 60 % | 70.7 % (líneas y ramas) de `src/` y `scripts/`; 1,874 de 2,583 líneas | `coverage run --branch --source=src,scripts -m unittest discover -s tests` | 2026-11-30 | **Cumple** |
 | Secretos expuestos en el repositorio | 0 | 0 en 1,305 blobs del historial completo hasta el commit `6cf1d72`; 9 valores de prueba declarados | `python -m scripts.escanear_secretos` | 2026-11-30 | **Cumple** |
 | Hallazgos críticos de auditoría abiertos | 0 | No se recibió reporte de auditoría externa; no hay hallazgos que contar | [cierre-auditoria.md](calidad/cierre-auditoria.md) | 2026-11-30 | **No verificable** |
-| Reproducibilidad | Un tercero clona y obtiene los mismos resultados | Clon limpio del commit `6cf1d72`: 21 de 23 archivos con SHA-256 idéntico; `SHA256SUMS.txt`, `datapackage.json` solo difieren en la fecha de publicación (`created`) | `python -m scripts.verificar_reproducibilidad` | 2026-11-30 | **Cumple** |
+| Reproducibilidad | Un tercero clona y obtiene los mismos resultados | Clon limpio del commit `6cf1d72`: 21 de 23 archivos con SHA-256 idéntico; `SHA256SUMS.txt`, `datapackage.json` solo difieren en la fecha de publicación (`created`) | `python -m scripts.verificar_reproducibilidad` | 2026-11-30 | **Pendiente: sin tercero** (la repetición fue interna) |
+
+> **Corte del 2 de diciembre (árbol de cierre E4).** Cobertura: 63.59 % de líneas y ramas con `python -m coverage run --branch --source=src,scripts -m unittest discover -s tests` (ver `docs/E4/verificacion-paquete.md`). Reproducibilidad: sigue sin tercero; el kit está en [`REPRODUCIR.md`](../../REPRODUCIR.md). El sello no se considera obtenido mientras falte un criterio.
 
 ## Cómo se midió cada criterio
 
