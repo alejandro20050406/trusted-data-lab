@@ -1,0 +1,60 @@
+{
+  "archivos_bronce": 41,
+  "archivos_bronce_ausentes": 0,
+  "columnas_documentadas_en_orden": true,
+  "columnas_oro": 19,
+  "fechas_utc_por_fuente": {
+    "ISSSTE": [
+      "2026-11-13T01:57:45.411610+00:00",
+      "2026-11-13T01:57:45.411610+00:00"
+    ],
+    "dentalink_market": [
+      "2026-11-29T20:43:51.710741+00:00",
+      "2026-11-29T20:43:51.710741+00:00"
+    ],
+    "imdent_catalogo": [
+      "2026-11-29T20:43:54.512858+00:00",
+      "2026-11-29T20:46:44.212631+00:00"
+    ],
+    "tu_universo_dental": [
+      "2026-11-29T20:43:50.254824+00:00",
+      "2026-11-29T20:43:50.254824+00:00"
+    ]
+  },
+  "filas_completas_obligatorios_condicionales": 3668,
+  "filas_con_huella_bronce_verificada": 3668,
+  "filas_oro": 3668,
+  "filas_por_fuente": {
+    "ISSSTE": 1579,
+    "dentalink_market": 1,
+    "imdent_catalogo": 2087,
+    "tu_universo_dental": 1
+  },
+  "lote_e1_separado": {
+    "cuarentena": 178,
+    "entradas": 4356,
+    "issste_cuarentena": 4,
+    "issste_validos": 1579,
+    "validos": 4178
+  },
+  "muestra_exactitud_imdent": {
+    "ddc-deposito-dental-del-caribe": {
+      "archivo_bronce": "datos/bronce/imd_catalogo/20261129T204346606838Z-ddc-deposito-dental-del-caribe/pagina-0001.html",
+      "coincide": true,
+      "registro_origen": "prod-4a88b510-4c94-433c-a712-15d26efb4c42"
+    },
+    "deposito-dental-goldentist": {
+      "archivo_bronce": "datos/bronce/imd_catalogo/20261129T204346606838Z-deposito-dental-goldentist/pagina-0001.html",
+      "coincide": true,
+      "registro_origen": "prod-de7a87b8-edd1-4427-a3a6-d54012d836d1"
+    },
+    "deposito-dental-q-narvarte": {
+      "archivo_bronce": "datos/bronce/imd_catalogo/20261129T204346606838Z-deposito-dental-q-narvarte/pagina-0001.html",
+      "coincide": true,
+      "registro_origen": "prod-c717d4f5-f656-4b6a-aa30-fc7e79a4bd8a"
+    }
+  },
+  "ofertas_disponibilidad_no_verificada": 2088,
+  "reglas_oro_violadas": 0,
+  "sha256_csv_oro": "979d0accdc45b47eef965672fd135510814338b23236099363e89c0ad44bedda"
+}

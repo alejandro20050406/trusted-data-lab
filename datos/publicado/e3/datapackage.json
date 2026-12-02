@@ -3,13 +3,12 @@
   "title": "Trusted Data Lab — Capa Oro de insumos dentales (ofertas públicas y catálogo ISSSTE)",
   "version": "1.0.0",
   "description": "Última oferta válida por URL de insumos dentales en tiendas públicas mexicanas (Imdent, Tu Universo Dental, Dentalink Market) y catálogo institucional de insumos del ISSSTE, con linaje a la captura original. Ver datasheet en docs/E3/datasheet.md.",
-  "licenses": [
-    {
-      "name": "CC-BY-4.0",
-      "title": "Creative Commons Attribution 4.0 International",
-      "path": "https://creativecommons.org/licenses/by/4.0/"
-    }
-  ],
+  "compilationLicense": {
+    "name": "CC-BY-4.0",
+    "title": "Creative Commons Attribution 4.0 International",
+    "path": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "redistributionStatus": "pending_source_clearance",
   "homepage": "https://github.com/alejandro20050406/trusted-data-lab",
   "created": "2026-11-30T01:32:12+00:00",
   "contributors": [

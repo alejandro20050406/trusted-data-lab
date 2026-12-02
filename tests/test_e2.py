@@ -46,6 +46,8 @@ class E2Test(unittest.TestCase):
             self.assertEqual(len(oro), 1)
             self.assertEqual(oro.iloc[0]['registro_origen'], 'node/1')
             self.assertEqual(oro.iloc[0]['sha256'], meta['sha256'])
+            self.assertEqual(oro.iloc[0]['vias_osm_mas_cercanas'], 'way/7')
+            self.assertAlmostEqual(oro.iloc[0]['distancia_via_m'], 0.0)
             self.assertTrue((root / 'salida' / 'mapa_dentistas_osm.png').exists())
             (root / 'osm.json').write_bytes(b'{}')
             with self.assertRaises(ValueError):

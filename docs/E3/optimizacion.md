@@ -73,3 +73,23 @@ La puerta de calidad no se relajó. Un catálogo ISSSTE con hash distinto sigue 
 ```
 
 Tarda alrededor de 40 minutos, casi todo en la versión anterior. `--tracemalloc` agrega una corrida por versión con el pico de memoria asignada por Python; no se usó aquí porque multiplica el tiempo de la versión anterior. Los tiempos dependen del equipo y de las capturas presentes, así que en otra máquina cambian las cifras absolutas, no la equivalencia de las salidas.
+## Validación de la configuración de captura elegida en E2
+
+El [ensayo de E2](../E2/experimento-imdent.md) eligió analizar el total anunciado y la paginación en un único DOM filtrado a scripts y enlaces, conservar el recorte de artículos y localizar las tarjetas mediante `find_all`. El extractor usa esta configuración en [`scripts/captura_imdent.py`](../../scripts/captura_imdent.py) y [`src/catalogo_imdent.py`](../../src/catalogo_imdent.py). En comparación, la versión de referencia hacía dos análisis completos para los metadatos y usaba la selección CSS. Los controles de total anunciado, progresión de página y tienda permanecen activos.
+
+El banco usa el mismo lote Bronce que el factorial y vuelve a comprobar el SHA-256 de sus páginas. Cada bloque alterna las configuraciones anterior y posterior en un orden aleatorio determinista (semilla 4435). Se cronometra únicamente el procesamiento serial de la copia HTML, sin red ni pausas de cortesía. El resultado posterior pasa por las funciones que invoca la captura. Cada corrida se compara con la referencia mediante el conteo por página, el total, la paginación y el SHA-256 de la salida estructurada completa. Las mediciones del pipeline Bronce → Plata → Oro se conservan por separado.
+
+| Métrica, 1 de diciembre de 2026 | Antes | Después |
+| --- | ---: | ---: |
+| Tiempo por lote, mediana de cinco corridas | 8.720 s | 6.122 s |
+| Tiempo por lote, mínimo–máximo | 7.192–9.270 s | 4.715–6.910 s |
+| Páginas procesadas con error | 0 de 110 | 0 de 110 |
+| Tarjetas por corrida | 1,275 | 1,275 |
+| Salida con la misma huella estructurada | 5 de 5 | 5 de 5 |
+
+La mediana bajó **29.8 %** y la configuración posterior fue más rápida en los cinco pares. La mediana de las diferencias pareadas fue −2.502 s. El benchmark verifica la equivalencia de la salida para la tienda piloto y el lote archivado. La ganancia sobre la captura en línea puede ser menor porque la descarga y las pausas también consumen tiempo. [Corridas](benchmark-captura/corridas.csv) y [resumen con entorno y huellas](benchmark-captura/resultados.json).
+
+```powershell
+python -m pip install -r requirements-lab.txt
+python -m scripts.experimento_imdent_e2 comparar --benchmark salida-benchmark-captura
+```

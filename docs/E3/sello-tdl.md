@@ -1,5 +1,34 @@
 # Solicitud del Sello TDL
 
+## Corte del 1 de diciembre de 2026
+
+**Sello TDL no obtenido.** La disponibilidad medida sigue bajo el umbral. El criterio de hallazgos críticos depende del reporte de auditoría externa y la reproducción independiente requiere identificar y verificar la referencia final.
+
+| Criterio | Umbral | Evidencia del corte |
+| --- | --- | --- |
+| Disponibilidad de captura | ≥95 % en 14 días | **85.7 % (12/14)** del 17 al 30 de noviembre. Actions registra dos fallos, el 17 y el 19. La ejecución del día 30 completó a las 20:47 hora de Ciudad de México. |
+| Completitud del Oro versionado | ≥95 % | **100 % (45,595/45,595 celdas obligatorias y 3,668/3,668 filas)**. Se evaluaron 2,089 ofertas × 12 campos y 1,579 filas ISSSTE × 13 campos. Este denominador mide los campos aplicables después de validar y reducir Oro. |
+| Cobertura Python | ≥60 % | **63.12 % combinada** para `src/` y `scripts/` en la corrida local de 112 pruebas. Véase la medición adjunta para denominadores y alcance. |
+| Secretos expuestos | 0 | Gitleaks 8.30.1 inspeccionó 82 commits. Las cinco coincidencias históricas resultaron ser valores o referencias de pruebas. El alcance de revisión no incluye credenciales de plataformas externas. |
+| Hallazgos críticos abiertos | 0 | **Bloqueado por intervención externa.** Se necesita el informe externo y la verificación del cierre de los hallazgos aplicables. |
+| Reproducibilidad independiente | Mismos resultados | **Verificación interna satisfactoria con Bronce fijado:** 21/23 archivos idénticos y dos distintos solo por la fecha de publicación. La verificación por un tercero sobre la referencia final sigue pendiente. |
+
+Evidencias del corte: [ejecuciones de Actions](calidad/evidencia/ejecuciones-corte-2026-12-01.json), [medición estructurada](calidad/evidencia/medicion-corte-2026-12-01.json), [seguridad y respaldo](../E1/seguridad.md), [cierre de auditoría](calidad/cierre-auditoria.md).
+
+Se asigna cada ejecución programada al día de su cron (12:23 UTC), excluyendo las ejecuciones manuales. Esta convención asigna [46563180795](https://github.com/alejandro20050406/trusted-data-lab/actions/runs/46563180795) al 30 de noviembre aunque se inició a las 02:43 UTC del 1 de diciembre. Los días completos anteriores al corte forman el denominador. Un día sin ejecución exitosa cuenta como incumplido. Las ejecuciones programadas informan sobre captura y procesamiento por lote.
+
+El control interno ejecutó un clon limpio del commit local `b4afaa1` con instalación nueva, antes de los cambios locales de esta revisión. El Oro versionado termina el 29 de noviembre en UTC y el regenerado con todo el Bronce del clon llega al 1 de diciembre en UTC. Las mismas 3,668 claves se encontraron en ambas tablas. Los cambios afectan `fecha_utc` y `archivo_bronce` de las 2,089 ofertas, además de 2,088 hashes de origen; no cambiaron las columnas analíticas. El paquete actual requiere identificar el corte de Bronce del que parte. Para comprobar el corte comercial histórico con el código del clon, usar:
+
+```powershell
+python -m scripts.verificar_reproducibilidad --bronce-ref 6cf1d72acf52702f1aedc2f767ac07a0515e7132 --salida salida-reproduccion-e3.json
+```
+
+Al fijar Bronce, la repetición con clon limpio y entorno virtual nuevo terminó con código 0. Coincidieron exactamente 21 de 23 archivos, incluido `oro_inventario.csv`. `datapackage.json` cambió solo en `created` y `SHA256SUMS.txt` solo en el hash correspondiente. El código y el paquete de referencia eran los versionados en `b4afaa1`. Los cambios locales de documentación de licencia quedan fuera de esa prueba. El resultado interno sirve como evidencia para la reproducción independiente de una futura referencia de entrega.
+
+El cron de captura ya está configurado para continuar diariamente. El 4 de diciembre, con acceso de lectura a Actions, ejecutar `python -m scripts.medir_sello_tdl --salida-ventana docs/E3/calidad/evidencia/ventana-2026-12-04`. El comando guarda por separado la ventana del 20 de noviembre al 3 de diciembre y los IDs que estaban disponibles en la consulta. El criterio necesita 14 éxitos porque 13/14 ≈92.9 %.
+
+## Solicitud anterior · corte del 30 de noviembre de 2026
+
 > Generado por `python -m scripts.medir_sello_tdl` el 2026-11-30. Las cifras salen de las mediciones guardadas en [`calidad/evidencia/`](calidad/evidencia/); no se editan a mano.
 
 ## Resultado

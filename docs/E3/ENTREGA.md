@@ -39,7 +39,7 @@ Documento completo, generado por script: [analisis-multivariado.md](analisis-mul
 | Comparativa antes y después: tiempo de ejecución | [optimizacion.md](optimizacion.md), [`benchmark/`](benchmark/) | 699.3 s → 70.5 s (mediana de 3), **−89.9 %** |
 | Comparativa antes y después: uso de memoria | Ídem | 249.2 MB → 256.5 MB de pico, +2.9 %. No mejoró; se explica por qué |
 | Comparativa antes y después: reducción de errores | Ídem, [`inyeccion_fallas.csv`](benchmark/inyeccion_fallas.csv) | Corridas abortadas por fallas inyectadas: 6 de 9 → **0 de 9**. Niveles ISSSTE sin unificar en el dataset: 30 → 0. Contrato Oro: 0 violaciones |
-| Dataset limpio con licencia abierta | [`datos/publicado/e3/`](../../datos/publicado/e3/) | `oro_inventario.csv`, 3,668 filas, **CC BY 4.0**, con `datapackage.json`, diccionario y `SHA256SUMS.txt` |
+| Dataset, integridad y condiciones | [`datos/publicado/e3/`](../../datos/publicado/e3/) | `oro_inventario.csv`, 3 668 filas, diccionario, metadatos y huellas. CC BY 4.0 cubre la compilación. Redistribución de los datos de terceros pendiente. [Alternativa sin esas filas](paquete-sin-datos-de-terceros.md). |
 | Datasheet for Datasets | [datasheet.md](datasheet.md) | Motivación, composición, recolección, preprocesamiento, usos recomendados y no recomendados, distribución y mantenimiento |
 | Ficha de entrega y relatoría | Este archivo y [relatoría E3](../relatoria-E3.md) | |
 
@@ -84,14 +84,16 @@ El workflow [`e1.yml`](../../.github/workflows/e1.yml) corre las pruebas, captur
 
 - Las cifras son de un solo equipo. En otra máquina cambian los tiempos absolutos, no la equivalencia de resultados.
 - El dataset es un corte al 29 de noviembre de 2026. La captura diaria sigue agregando Bronce y una nueva versión requiere volver a correr la publicación.
-- La licencia CC BY 4.0 cubre la compilación propia. No se han revisado los términos de uso de las tiendas ni la licencia específica del CSV del ISSSTE. La [datasheet](datasheet.md) lo advierte.
+- La licencia CC BY 4.0 cubre la compilación propia. La revisión de [condiciones de las fuentes](../E0/fuentes-y-serie.md) localizó los términos de Imdent y deja pendiente la autorización de redistribución de las tiendas y la licencia aplicable al CSV del ISSSTE.
 - Los precios son observaciones en una fecha, no cotizaciones. No hay equivalencias aprobadas entre ofertas y claves ISSSTE.
 
 ## Pendiente para la entrega
 
+Consultar la [referencia de entrega](../referencias-entrega-E0-E3.md), la [relatoría E3](../relatoria-E3.md) y el [flujo local y automático del tablero](../observatorio-E1-E3.md). El corte histórico `e3` se conserva.
+
 1. ~~Hacer merge del PR de `trabajo-e3` a `main`~~ (PR 13, fusionado el 29 de noviembre).
-2. ~~Crear el tag `e3`~~: existe sobre el merge del PR 13. Al fusionar el trabajo de Análisis Estadístico y Calidad, el equipo decide si el tag debe moverse al nuevo merge.
-3. Crear una Release con el tag `e3` y adjuntar el ZIP del dataset (todavía no existe ninguna Release). Se puede generar con el comando de publicación o descargar del artefacto `dataset-oro-e3`.
+2. Si los docentes aceptan una actualización, acordar un nuevo commit o referencia con fecha de actualización y autorización expresa.
+3. Una Release con el dataset completo queda pendiente de verificar las condiciones de redistribución y de obtener autorización.
 4. Pedir el reporte de auditoría de E2 y cerrarlo según [cierre-auditoria.md](calidad/cierre-auditoria.md).
 5. Registrar tiempos y defectos de E3 con las [plantillas PSP](../../calidad/) y volver a correr `python -m scripts.retrospectiva_psp`.
 6. Volver a medir la disponibilidad el 4 de diciembre con `python -m scripts.medir_sello_tdl`.

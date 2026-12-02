@@ -1,3 +1,5 @@
+import datetime as dt
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +26,15 @@ class RecoleccionResilienteTests(unittest.TestCase):
             self.assertEqual([p.read_text() for p in publicados], ['completa'])
             self.assertEqual(len(list((root / 'intentos').glob('**/manifiesto.json'))), 2)
             self.assertEqual(pausas, [1])
+            bitacora, = (root / 'intentos').glob('*/bitacora.jsonl')
+            intentos = [json.loads(linea) for linea in bitacora.read_text(encoding='utf-8').splitlines()]
+            self.assertEqual([i['intento'] for i in intentos], [1, 2])
+            self.assertEqual([i['estado'] for i in intentos], ['incompleta', 'completa'])
+            for intento in intentos:
+                self.assertEqual(intento['fuente'], 'dental')
+                self.assertGreaterEqual(intento['duracion_segundos'], 0)
+                self.assertLessEqual(dt.datetime.fromisoformat(intento['inicio_utc']),
+                                     dt.datetime.fromisoformat(intento['fin_utc']))
 
     def test_agotamiento_falla_y_no_publica_datos_parciales(self):
         with tempfile.TemporaryDirectory() as tmp:

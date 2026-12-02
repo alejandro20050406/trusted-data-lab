@@ -140,7 +140,8 @@ def publicar(desde, destino, zip_destino=None, permitir_errores_entrada=False):
         'description': ('Última oferta válida por URL de insumos dentales en tiendas públicas mexicanas '
                         '(Imdent, Tu Universo Dental, Dentalink Market) y catálogo institucional de insumos '
                         'del ISSSTE, con linaje a la captura original. Ver datasheet en docs/E3/datasheet.md.'),
-        'licenses': [LICENCIA],
+        'compilationLicense': LICENCIA,
+        'redistributionStatus': 'pending_source_clearance',
         'homepage': 'https://github.com/alejandro20050406/trusted-data-lab',
         'created': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'contributors': [{'title': 'Adrián', 'role': 'author'}, {'title': 'Ángel', 'role': 'author'}],
@@ -166,16 +167,15 @@ def publicar(desde, destino, zip_destino=None, permitir_errores_entrada=False):
     (destino / 'datapackage.json').write_text(json.dumps(paquete, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     (destino / 'LICENSE.md').write_text(
         '# Licencia\n\n'
-        'La compilación, limpieza, validación y linaje de este dataset se publican bajo '
+        'El trabajo propio de compilación, limpieza, validación y linaje está bajo '
         '[Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es).\n\n'
         'Cita sugerida: Adrián y Ángel (2026). *Trusted Data Lab — Capa Oro de insumos dentales*, '
         f'versión {VERSION}. https://github.com/alejandro20050406/trusted-data-lab\n\n'
-        'Los nombres de producto, precios y marcas pertenecen a sus fuentes. CC BY 4.0 cubre el trabajo '
-        'propio de compilación; no otorga derechos sobre marcas ni sobre contenido de terceros que no se '
-        'incluye (descripciones, imágenes). El catálogo ISSSTE es información gubernamental pública. '
-        'Antes de un uso comercial, revise los términos de cada fuente.\n', encoding='utf-8', newline='\n')
+        'Los datos de las tiendas y el catálogo ISSSTE requieren verificación de las condiciones aplicables '
+        'antes de redistribuir el paquete completo. Véase la declaración de ética del repositorio.\n',
+        encoding='utf-8', newline='\n')
     (destino / 'README.md').write_text(
-        f'# {TITULO}\n\nVersión {VERSION}. Licencia CC BY 4.0 (ver `LICENSE.md`).\n\n'
+        f'# {TITULO}\n\nVersión {VERSION}. Licencia de la compilación y condiciones pendientes en `LICENSE.md`.\n\n'
         f'- `oro_inventario.csv`: {len(filas)} filas ({conteos.get("oferta_comercial", 0)} ofertas comerciales, '
         f'{conteos.get("catalogo_issste", 0)} entradas ISSSTE).\n'
         '- `diccionario_datos.csv`: descripción de cada columna.\n'

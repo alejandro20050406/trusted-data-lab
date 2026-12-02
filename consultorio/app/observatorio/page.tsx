@@ -5,8 +5,6 @@ import { escala, limites, mapaPca, marcas, porcentaje, trazoForma } from "@/lib/
 
 export const metadata: Metadata = { title: "Mapa de tiendas · Observatorio" };
 
-const URL_MATRIZ =
-  "https://github.com/alejandro20050406/trusted-data-lab/blob/main/docs/E3/multivariado/matriz_multivariada.csv";
 const ANCHO = 720;
 const ALTO = 520;
 const MARGEN = { arriba: 16, derecha: 16, abajo: 56, izquierda: 56 };
@@ -26,7 +24,7 @@ const fecha = (iso: string) =>
  * No requiere sesión. Los datos salen de `lib/observatorio/mapa-pca.json`.
  */
 export default function MapaObservatorio() {
-  const { puntos, grupos, componentes, manova } = mapaPca;
+  const { puntos, grupos, componentes, manova, supuestos, lectura_ejes } = mapaPca;
   const [cp1, cp2] = componentes;
   const dominioX = limites(puntos.map((p) => p.x));
   const dominioY = limites(puntos.map((p) => p.y));
@@ -34,23 +32,24 @@ export default function MapaObservatorio() {
   const y = escala(dominioY, [ALTO - MARGEN.abajo, MARGEN.arriba]);
   const porGrupo = new Map(grupos.map((g) => [g.nombre, g]));
   const ordenados = [...grupos].sort((a, b) => a.centro[0] - b.centro[0]);
-  const masBarata = ordenados[0];
-  const masCara = ordenados[ordenados.length - 1];
+  const porMediana = [...grupos].sort((a, b) => a.precio_mediano - b.precio_mediano);
+  const masBarata = porMediana[0];
+  const masCara = porMediana[porMediana.length - 1];
   const menor = [...grupos].sort((a, b) => a.n - b.n)[0];
   const permutaciones = manova.permutaciones.toLocaleString("es-MX");
   const pTexto = manova.p_permutacion.toFixed(3);
   const ningunaMayor = manova.p_permutacion <= 1 / (manova.permutaciones + 1) + 1e-9;
   const textoPrueba =
     manova.p_permutacion >= 0.05
-      ? `Con una prueba MANOVA por permutación (${permutaciones} repeticiones, p = ${pTexto}) no hay evidencia de que las tiendas difieran.`
+      ? `El contraste exploratorio por permutación (${permutaciones} permutaciones, p = ${pTexto}) no detectó diferencias entre las tiendas de este corte.`
       : ningunaMayor
-        ? `Las diferencias entre las tres tiendas son estadísticamente claras: en una prueba MANOVA con ${permutaciones} permutaciones al azar, ninguna dio una diferencia tan grande como la real (p = ${pTexto}).`
-        : `Las diferencias entre las tres tiendas son estadísticamente significativas (MANOVA por permutación, ${permutaciones} repeticiones, p = ${pTexto}).`;
+        ? `En el contraste exploratorio MANOVA, ninguna de las ${permutaciones} permutaciones al azar alcanzó el resultado observado (p = ${pTexto}).`
+        : `El contraste exploratorio MANOVA detectó diferencias en este corte (${permutaciones} permutaciones, p = ${pTexto}).`;
   const descripcion =
     `Gráfica de dispersión con ${puntos.length.toLocaleString("es-MX")} productos. ` +
     `Eje horizontal: ${cp1.nombre}; eje vertical: ${cp2.nombre}. ` +
     grupos.map((g) => `${g.nombre}, ${g.n} productos, forma ${g.forma}`).join("; ") +
-    `. ${masBarata.nombre} queda más a la izquierda (precios más bajos) y ${masCara.nombre} más a la derecha.`;
+    `. ${masBarata.nombre} tiene la mediana de precio más baja y ${masCara.nombre} la más alta.`;
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8">
@@ -68,14 +67,12 @@ export default function MapaObservatorio() {
           Qué muestra
         </h2>
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li>
-            <strong>Hacia la derecha</strong> están los productos más caros, en pesos y frente a otros de su mismo tipo (
-            {cp1.nombre.toLowerCase()}).
-          </li>
-          <li>
-            <strong>Hacia arriba</strong> están los productos cuyo nombre detalla marca, medida, tono o presentación (
-            {cp2.nombre.toLowerCase()}). Este eje es independiente del eje de precio.
-          </li>
+          {lectura_ejes.precio_aumenta_x && (
+            <li><strong>Hacia la derecha</strong> suelen estar los productos más caros, incluso frente a otros de su tipo.</li>
+          )}
+          {lectura_ejes.detalle_aumenta_y && (
+            <li><strong>Hacia arriba</strong> suelen estar las fichas que detallan medidas, tonos o presentaciones en su nombre.</li>
+          )}
           <li>
             {masBarata.nombre} concentra los precios más bajos (mediana {pesos(masBarata.precio_mediano)}) y {masCara.nombre}{" "}
             los más altos (mediana {pesos(masCara.precio_mediano)}). {textoPrueba}
@@ -126,7 +123,7 @@ export default function MapaObservatorio() {
               </g>
             ))}
             <text x={(ANCHO + MARGEN.izquierda) / 2} y={ALTO - 12} textAnchor="middle" fontSize="13" fill="#0F2A5C">
-              {cp1.nombre} ({porcentaje(cp1.varianza_explicada)}) · más caro →
+              {cp1.nombre} ({porcentaje(cp1.varianza_explicada)})
             </text>
             <text
               transform={`translate(16 ${(ALTO - MARGEN.abajo) / 2}) rotate(-90)`}
@@ -134,7 +131,7 @@ export default function MapaObservatorio() {
               fontSize="13"
               fill="#0F2A5C"
             >
-              {cp2.nombre} ({porcentaje(cp2.varianza_explicada)}) · más detallada →
+              {cp2.nombre} ({porcentaje(cp2.varianza_explicada)})
             </text>
             <g aria-hidden="true">
               {puntos.map((p, i) => {
@@ -175,13 +172,8 @@ export default function MapaObservatorio() {
           </svg>
         </div>
         <figcaption className="text-sm text-muted-foreground">
-          Cada figura pequeña es un producto; la figura grande con borde es el centro de cada tienda. En computadora, pasa el
-          cursor sobre un punto para ver el producto y su precio. La lista completa, con nombre, tienda, precio y las cinco
-          variables del análisis, está en{" "}
-          <a href={URL_MATRIZ} className="text-primary underline">
-            el archivo de datos del análisis (CSV)
-          </a>
-          .
+          Cada figura pequeña representa un producto. La figura grande con borde muestra el centro de una tienda.
+          En computadora, pasa el cursor sobre un punto para consultar el producto y su precio.
         </figcaption>
       </figure>
 
@@ -196,8 +188,8 @@ export default function MapaObservatorio() {
                 <th scope="col" className="py-2 pr-4">Tienda</th>
                 <th scope="col" className="py-2 pr-4">Productos</th>
                 <th scope="col" className="py-2 pr-4">Precio mediano</th>
-                <th scope="col" className="py-2 pr-4">Centro en precio</th>
-                <th scope="col" className="py-2">Centro en detalle de ficha</th>
+                <th scope="col" className="py-2 pr-4">Centro en CP1</th>
+                <th scope="col" className="py-2">Centro en CP2</th>
               </tr>
             </thead>
             <tbody>
@@ -224,12 +216,22 @@ export default function MapaObservatorio() {
           <li>Los precios son los publicados el día de la captura, sin envío; no son cotizaciones ni garantizan existencias.</li>
           <li>No se comprobó que productos de tiendas distintas sean equivalentes.</li>
           <li>
+            Normalidad multivariada {supuestos.normalidad_rechazada ? "rechazada" : "sin rechazo"}.
+            Igualdad de covarianzas {supuestos.covarianzas_rechazadas === null ? "sin diagnóstico" :
+              supuestos.covarianzas_rechazadas ? "rechazada" : "sin rechazo"}.
+            Los grupos pueden tener tamaños distintos y las fichas de una tienda comparten su surtido.
+            El contraste se interpreta como exploratorio.
+          </li>
+          <li>
             {menor.nombre} tiene {menor.n} productos, así que su centro es el menos preciso.
           </li>
         </ul>
         <p className="text-sm text-muted-foreground">
-          Método, supuestos y cifras completas en el documento de análisis multivariado del repositorio
-          (docs/E3/analisis-multivariado.md).
+          Fuente Imdent, con procesamiento de Trusted Data Lab. El método y las cifras del corte original están en el{" "}
+          <a className="text-primary underline"
+            href="https://github.com/alejandro20050406/trusted-data-lab/blob/main/docs/E3/analisis-multivariado.md">
+            informe de análisis multivariado
+          </a>.
         </p>
       </section>
     </main>

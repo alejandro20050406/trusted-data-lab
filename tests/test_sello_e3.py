@@ -82,6 +82,14 @@ class EscanerSecretos(unittest.TestCase):
     CLAVE_AWS = 'AKIA' + 'Q7XK2M9P4R8T1V6W'
     TOKEN_GH = 'ghp_' + 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8'
 
+    def test_fecha_del_escaneo_solo_se_clasifica_en_la_evidencia_generada(self):
+        fecha = b'2026-11-30'
+        linea = b'  "fecha_secretos": "' + fecha + b'",'
+        self.assertEqual(es.clasificar((es.EVIDENCIA_SELLO,), fecha, linea), 'fecha_de_escaneo')
+        self.assertEqual(es.clasificar(('config.json',), fecha, linea), 'secreto_expuesto')
+        self.assertEqual(es.clasificar((es.EVIDENCIA_SELLO, 'config.json'), fecha, linea),
+                         'secreto_expuesto')
+
     def test_detecta_clasifica_y_no_guarda_el_valor(self):
         tmp, raiz = _repo_con({
             'config.py': f'clave = "{self.CLAVE_AWS}"\n',

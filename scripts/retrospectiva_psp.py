@@ -51,7 +51,8 @@ def etapa(fecha):
 def leer_csv(ruta):
     with open(ruta, encoding='utf-8-sig', newline='') as f:
         lector = csv.DictReader(f)
-        filas = [f for f in lector if any((v or '').strip() for v in f.values())]
+        filas = [(numero, fila) for numero, fila in enumerate(lector, start=2)
+                 if any((v or '').strip() for v in fila.values())]
         return lector.fieldnames, filas
 
 
@@ -78,7 +79,7 @@ def analizar():
         resultado['columnas'][persona] = {'tiempo': campos_t, 'defectos': campos_d}
         for registro, filas, tipo in ((resultado['tiempo'], tiempos, 'tiempo'),
                                       (resultado['defectos'], defectos, 'defectos')):
-            for numero, fila in enumerate(filas, start=2):
+            for numero, fila in filas:
                 fecha, formato = leer_fecha(fila['fecha'])
                 if formato != 'iso':
                     resultado['calidad_registro'].append(
@@ -208,8 +209,8 @@ Commits sin merges en `origin/main`, excluidos los del bot de captura. Sirve par
 
 Se agregan plantillas vacías en [`calidad/plantilla-tiempo-psp.csv`](../../../calidad/plantilla-tiempo-psp.csv) y [`calidad/plantilla-defectos-psp.csv`](../../../calidad/plantilla-defectos-psp.csv). Los registros actuales no se modifican.
 
-- Tiempo: `fecha` (ISO 8601), `actividad`, `fase` (planeación, diseño, código, revisión de código, pruebas, documentación), `minutos_estimados` (antes de empezar), `minutos` (reales), `interrupciones_min`, `descripcion`.
-- Defectos: `fecha`, `archivo`, `tipo` (datos, lógica, interfaz, documentación, configuración), `fase_inyeccion`, `fase_eliminacion`, `minutos_correccion`, `defecto`, `correccion`, `estado`.
+- Tiempo: asignar un `id_actividad` y registrar la estimación antes de empezar. Anotar minutos netos e interrupciones por separado, fase, fecha ISO 8601 y evidencia. Para cada revisión, asignar `id_revision` y registrar el resultado, incluso si no se detectaron defectos.
+- Defectos: asignar un `id_defecto` estable, enlazar actividad y revisión cuando se conozcan, registrar tipo, fases de inyección, detección y eliminación, minutos de corrección, estado y evidencia. Dejar sin valor las fases que no se puedan determinar.
 
 Con eso se calcula: exactitud de estimación = minutos reales / estimados por tarea; defectos inyectados y eliminados por fase; y rendimiento de revisión = defectos eliminados en revisión / (eliminados en revisión + los que escaparon a fases posteriores).
 

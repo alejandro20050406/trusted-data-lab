@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from scripts.captura_dental import obtener, permitido
-from src.catalogo_imdent import BASE, TIENDAS, extraer_listado, siguiente_pagina, total_anunciado
+from src.catalogo_imdent import BASE, TIENDAS, extraer_listado, metadatos_pagina
 
 
 def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
@@ -42,12 +42,11 @@ def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
                          'robots_url': robots_url, 'robots_sha256': robots_hash}
             html = datos.decode('utf-8', errors='strict')
             filas = extraer_listado(html, base)
-            anunciado = total_anunciado(html)
+            anunciado, siguiente = metadatos_pagina(html, url)
             if total is None:
                 total = anunciado
             elif total != anunciado:
                 raise ValueError('El total anunciado cambió durante la captura')
-            siguiente = siguiente_pagina(html, url)
             pendiente.update(estado='ok', productos_detectados=len(filas))
             entradas.append(pendiente)
             pendiente = None

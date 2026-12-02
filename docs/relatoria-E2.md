@@ -1,11 +1,35 @@
 # Relatoría de etapa E2
 
-Se seleccionó OpenStreetMap por su cobertura abierta y su relación con el contexto odontológico. Se diseñó una consulta acotada de nodos y geometrías de vías que evita etiquetas y metadatos personales, con verificación de robots y hash del lote. GeoPandas transforma los puntos y calles a UTM 13N y genera una visualización atribuida, sin usar teselas de terceros.
+## Objetivo
 
-Se amplió el linaje de inventario Oro con ruta Bronce e identificador interno, y se incorporó la lista de contribuyentes a cada métrica agregada. Se documentaron licencias, restricciones, sesgos, privacidad y límites de retención. Las pruebas automatizadas comprueban la generación y la detección de cambios en Bronce.
+Incorporar una fuente geoespacial trazable, ejecutar un experimento factorial sobre el extractor y preparar la evaluación de producto y datos.
 
-Durante la ejecución del 20 de noviembre de 2026 la primera instancia de Overpass no respondió dentro del plazo. Una instancia alternativa, `overpass.openstreetmap.fr`, permitió capturar cinco nodos y 6.133 vías reales y generar el mapa con contexto de calles; se verificó el SHA-256 del lote y se conservaron Bronce y Oro en el repositorio. La cobertura es limitada y la disponibilidad de la instancia no está garantizada.
+## Cronología
 
-## Herramientas de IA
+| Fecha | Responsable o evidencia disponible | Actividad y tiempo |
+| --- | --- | --- |
+| 20 de noviembre | Equipo, manifiesto de captura | Se capturaron cinco objetos OSM y 6 133 vías. No hay tiempo ni autor individual registrado en PSP. |
+| 22 de noviembre | Historial Git | Se integró la primera entrega E2. Horas no registradas. |
+| 1 de diciembre | Revisión técnica con Codex | Se ejecutó el experimento local, la unión espacial y las mediciones de calidad. Los tiempos experimentales se conservan por corrida en su evidencia y no corresponden a horas de trabajo. |
 
-Se usó Claude Code para escribir el código de la captura OpenStreetMap y del mapa con GeoPandas, las pruebas de linaje y la redacción de la ficha de entrega y de esta relatoría. La selección de la fuente, la revisión ética y la verificación del lote fueron del equipo.
+## Decisiones y alternativas
+
+- Elegir OSM y acotar la consulta al área urbana del proyecto. DENUE quedó propuesto. La unión con vías mide cercanía en línea recta.
+- Elegir el extractor Imdent y las capturas existentes. La campaña de negocio requería acuerdo y datos de participantes.
+- Medir calidad de Oro y aceptación de un lote E1 con diferentes denominadores. El descarte de entradas cambia el universo analizado.
+
+## Defectos y correcciones
+
+La instancia inicial de Overpass agotó el plazo y el equipo usó la instancia francesa, según el registro histórico. No se encontró ID de defecto en los registros PSP para esa incidencia. La auditoría cruzada carece de ambos informes y sus resultados siguen pendientes.
+
+## Aprendizajes por materia
+
+- **Ingeniería de Datos.** La proyección UTM permite expresar en metros la distancia entre un objeto y una vía. El muestreo OSM depende de contribuciones de la comunidad.
+- **Análisis Estadístico.** Bloquear y aleatorizar permite comparar configuraciones con una sola entrada real reproducida localmente.
+- **Calidad en SI.** El cotejo con HTML demuestra exactitud para las fichas muestreadas. La huella del lote permite comprobar integridad a mayor escala.
+
+## Evidencias
+
+[Ficha E2](E2/ENTREGA.md), [mapa y linaje](observatorio-E1-E3.md), [experimento](E2/experimento-imdent.md), [evaluación de calidad](E2/evaluacion-calidad.md), [auditoría](E2/auditoria-cruzada.md) y [retrospectiva PSP](E3/calidad/retrospectiva-psp.md).
+
+Claude Code apoyó el flujo geoespacial original. Codex apoyó el experimento posterior al plazo, la unión espacial y las verificaciones.

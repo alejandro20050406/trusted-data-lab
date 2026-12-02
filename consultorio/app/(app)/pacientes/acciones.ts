@@ -16,7 +16,7 @@ import {
 } from "@/lib/clinica/pacientes";
 import { fechaHoraLocalAUtc } from "@/lib/clinica/fechas";
 import { confirmarSubida, prepararSubida, type SubidaPreparada } from "@/lib/archivos/archivos";
-import { ArchivoInvalido, TIPOS_ARCHIVO_ESCANEO } from "@/lib/archivos/validacion";
+import { ArchivoInvalido, leerBoleto, TIPOS_ARCHIVO_ESCANEO } from "@/lib/archivos/validacion";
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -172,6 +172,9 @@ export async function confirmarSubidaAccion(datos: { boleto: string; tipo: strin
     .safeParse(datos);
   if (!d.success) return { ok: false, error: "Elige el tipo de archivo." };
   try {
+    if (leerBoleto(d.data.boleto).pacienteId !== d.data.pacienteId) {
+      return { ok: false, error: "El archivo no corresponde a este paciente." };
+    }
     const archivo = await confirmarSubida(d.data.boleto, d.data.tipo, sesion.user.id);
     revalidarPaciente(archivo.pacienteId);
     return { ok: true, id: archivo.id, nombre: archivo.nombre };

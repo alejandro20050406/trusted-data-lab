@@ -1,0 +1,325 @@
+{
+  "captura_bronce": "datos/bronce/ipc_salud/20261201T222325268087Z",
+  "caracterizacion": {
+    "inicio": "2002-07",
+    "fin": "2026-10",
+    "periodos": 292,
+    "minimo": 57.16159,
+    "maximo": 171.8815,
+    "crecimiento_total_pct": 200.69404997306756,
+    "inflacion_anual_media_pct": 4.638545153826274,
+    "inflacion_anual_max_pct": 7.34577187233596,
+    "mes_inflacion_anual_max": "2003-07"
+  },
+  "descomposicion": {
+    "corr_amplitud_nivel": 0.9446635893186293,
+    "desv_residuo_aditivo": 0.1963709268947529,
+    "desv_residuo_multiplicativo_en_puntos": 0.14599999811020714,
+    "fuerza_estacional_aditiva": 0.6972390677121754,
+    "eleccion": "multiplicativa"
+  },
+  "adf": [
+    {
+      "serie": "d=0, D=0",
+      "estadistico": 3.3900682012870536,
+      "p_valor": 1.0,
+      "rezagos": 16,
+      "n": 275,
+      "critico_5pct": -2.8721080938842976,
+      "estacionaria": false,
+      "d": 0,
+      "D": 0
+    },
+    {
+      "serie": "d=1, D=0",
+      "estadistico": -1.0748744331813231,
+      "p_valor": 0.7249869950108131,
+      "rezagos": 15,
+      "n": 275,
+      "critico_5pct": -2.8721080938842976,
+      "estacionaria": false,
+      "d": 1,
+      "D": 0
+    },
+    {
+      "serie": "d=0, D=1",
+      "estadistico": -0.7989503396112818,
+      "p_valor": 0.8194302029965885,
+      "rezagos": 13,
+      "n": 266,
+      "critico_5pct": -2.8724677563219485,
+      "estacionaria": false,
+      "d": 0,
+      "D": 1
+    },
+    {
+      "serie": "d=1, D=1",
+      "estadistico": -5.7563928202053685,
+      "p_valor": 5.806479706435354e-07,
+      "rezagos": 12,
+      "n": 266,
+      "critico_5pct": -2.8724677563219485,
+      "estacionaria": true,
+      "d": 1,
+      "D": 1
+    },
+    {
+      "serie": "d=2, D=0",
+      "estadistico": -5.6612218097008515,
+      "p_valor": 9.370215738413319e-07,
+      "rezagos": 14,
+      "n": 275,
+      "critico_5pct": -2.8721080938842976,
+      "estacionaria": true,
+      "d": 2,
+      "D": 0
+    }
+  ],
+  "diferenciacion": {
+    "d": 1,
+    "D": 1
+  },
+  "sarima_por_aic": {
+    "orden": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "AIC": -260.12687953078427
+  },
+  "prueba": {
+    "inicio": "2025-11",
+    "fin": "2026-10"
+  },
+  "comparacion": [
+    {
+      "modelo": "Holt-Winters",
+      "MAE": 0.31443836943351045,
+      "RMSE": 0.37219088289047775,
+      "MAPE": 0.1850524942300282
+    },
+    {
+      "modelo": "SARIMA",
+      "MAE": 0.3135627819734168,
+      "RMSE": 0.374141471395236,
+      "MAPE": 0.18468753390693815
+    },
+    {
+      "modelo": "Holt",
+      "MAE": 1.0914112330165746,
+      "RMSE": 1.2462077890257566,
+      "MAPE": 0.6427603456033824
+    },
+    {
+      "modelo": "Suavizamiento simple",
+      "MAE": 4.597233342782161,
+      "RMSE": 5.203492231044801,
+      "MAPE": 2.696619669106115
+    }
+  ],
+  "validacion_origenes_promedio": [
+    {
+      "modelo": "Holt-Winters",
+      "MAE": 0.5055106070876244,
+      "RMSE": 0.5875273115704603,
+      "MAPE": 0.3155963129264678
+    },
+    {
+      "modelo": "SARIMA",
+      "MAE": 0.5463208965590556,
+      "RMSE": 0.6304182722613246,
+      "MAPE": 0.34151974551234415
+    },
+    {
+      "modelo": "Holt",
+      "MAE": 2.0079040072440697,
+      "RMSE": 2.298034488601055,
+      "MAPE": 1.249635994960602
+    },
+    {
+      "modelo": "Suavizamiento simple",
+      "MAE": 4.396075005330649,
+      "RMSE": 5.009851913664864,
+      "MAPE": 2.7003182333290088
+    }
+  ],
+  "menor_error_prueba": "Holt-Winters",
+  "modelo_publicado": "Holt-Winters",
+  "parametros": {
+    "Suavizamiento simple": {
+      "smoothing_level": 0.9999999850988388
+    },
+    "Holt": {
+      "smoothing_level": 0.9999999850988388,
+      "smoothing_trend": 0.7172655536093095
+    },
+    "Holt-Winters": {
+      "smoothing_level": 0.9999999850988388,
+      "smoothing_trend": 0.14556339125985562,
+      "smoothing_seasonal": 1.4828216188542106e-08
+    },
+    "SARIMA": {
+      "ar.L1": 0.950685457932116,
+      "ma.L1": -0.8014325252848375,
+      "ma.S.L12": -0.6831724415734498,
+      "sigma2": 0.020876597934008093
+    }
+  },
+  "diagnostico_residuos": {
+    "Suavizamiento simple": {
+      "ljung_box": [
+        {
+          "rezago": 12,
+          "Q": 414.2786504207181,
+          "p_valor": 3.574577777885581e-81
+        },
+        {
+          "rezago": 24,
+          "Q": 738.4927684535417,
+          "p_valor": 1.9532297912113475e-140
+        }
+      ],
+      "sin_autocorrelacion": false,
+      "arch_p_valor": 2.699273713461056e-30,
+      "sin_efecto_arch": false,
+      "razon_varianza_final_inicial": 5.454217088375014,
+      "media": 0.38532547335094225
+    },
+    "Holt": {
+      "ljung_box": [
+        {
+          "rezago": 12,
+          "Q": 143.15113632789289,
+          "p_valor": 1.3827504759041472e-24
+        },
+        {
+          "rezago": 24,
+          "Q": 279.6225537559256,
+          "p_valor": 2.0694153553724197e-45
+        }
+      ],
+      "sin_autocorrelacion": false,
+      "arch_p_valor": 8.181111254041869e-22,
+      "sin_efecto_arch": false,
+      "razon_varianza_final_inicial": 4.904275555212556,
+      "media": 0.001264662861587575
+    },
+    "Holt-Winters": {
+      "ljung_box": [
+        {
+          "rezago": 12,
+          "Q": 4.497270990884951,
+          "p_valor": 0.9727036987736208
+        },
+        {
+          "rezago": 24,
+          "Q": 20.77451720575798,
+          "p_valor": 0.6519887964424
+        }
+      ],
+      "sin_autocorrelacion": true,
+      "arch_p_valor": 0.562095053320244,
+      "sin_efecto_arch": true,
+      "razon_varianza_final_inicial": 2.9509031957603735,
+      "media": 0.012176219905812446
+    },
+    "SARIMA": {
+      "ljung_box": [
+        {
+          "rezago": 12,
+          "Q": 5.025398035459091,
+          "p_valor": 0.957125264612792
+        },
+        {
+          "rezago": 24,
+          "Q": 22.492493280557575,
+          "p_valor": 0.5498970045376443
+        }
+      ],
+      "sin_autocorrelacion": true,
+      "arch_p_valor": 0.2863986760924956,
+      "sin_efecto_arch": true,
+      "razon_varianza_final_inicial": 3.52199892313928,
+      "media": 0.01585530741283762
+    }
+  },
+  "banda_ccf_95": 0.11734213065749292,
+  "pronostico": [
+    {
+      "fecha": "2026-11",
+      "pronostico": 172.06377146422003,
+      "limite_inferior_95": 171.79003007242696,
+      "limite_superior_95": 172.34333403718557
+    },
+    {
+      "fecha": "2026-12",
+      "pronostico": 172.33199928127232,
+      "limite_inferior_95": 171.91479602213423,
+      "limite_superior_95": 172.75488819624002
+    },
+    {
+      "fecha": "2027-01",
+      "pronostico": 173.5533713268928,
+      "limite_inferior_95": 173.02803220621453,
+      "limite_superior_95": 174.10633383238778
+    },
+    {
+      "fecha": "2027-02",
+      "pronostico": 174.726893237122,
+      "limite_inferior_95": 174.0713338815515,
+      "limite_superior_95": 175.4198862158768
+    },
+    {
+      "fecha": "2027-03",
+      "pronostico": 175.63048550285404,
+      "limite_inferior_95": 174.8397656916849,
+      "limite_superior_95": 176.45321068281612
+    },
+    {
+      "fecha": "2027-04",
+      "pronostico": 176.3678930055904,
+      "limite_inferior_95": 175.45519933048612,
+      "limite_superior_95": 177.32485504856413
+    },
+    {
+      "fecha": "2027-05",
+      "pronostico": 176.91517829810292,
+      "limite_inferior_95": 175.86493976059523,
+      "limite_superior_95": 177.99590899313117
+    },
+    {
+      "fecha": "2027-06",
+      "pronostico": 177.33968663917793,
+      "limite_inferior_95": 176.1502116041144,
+      "limite_superior_95": 178.57668784371796
+    },
+    {
+      "fecha": "2027-07",
+      "pronostico": 177.80471190622742,
+      "limite_inferior_95": 176.48152591564408,
+      "limite_superior_95": 179.13345041347137
+    },
+    {
+      "fecha": "2027-08",
+      "pronostico": 178.16937521806634,
+      "limite_inferior_95": 176.6841535354159,
+      "limite_superior_95": 179.6615789585623
+    },
+    {
+      "fecha": "2027-09",
+      "pronostico": 178.53451962509797,
+      "limite_inferior_95": 176.87342705193657,
+      "limite_superior_95": 180.18046332875235
+    },
+    {
+      "fecha": "2027-10",
+      "pronostico": 178.8255826949478,
+      "limite_inferior_95": 177.05419752543386,
+      "limite_superior_95": 180.5864253007047
+    }
+  ],
+  "frase_cliente": "Con 95 % de confianza, entre 10/2026 y 10/2027 los precios de productos y servicios de salud en México subirían entre 3.0 % y 5.1 % (estimación central: 4.0 %). Para un consultorio que gasta $10,000 al mes en insumos, eso equivale a presupuestar entre $10,301 y $10,506 al mes un año después, si su canasta sigue al índice nacional."
+}

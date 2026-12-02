@@ -97,7 +97,9 @@ El pipeline [`src/e1.py`](../../src/e1.py) aplica estos pasos en orden:
 
 - Se distribuye en el repositorio público [trusted-data-lab](https://github.com/alejandro20050406/trusted-data-lab), carpeta `datos/publicado/e3/`, y como ZIP adjunto a la Release del tag `e3`.
 - **Licencia.** CC BY 4.0 cubre el trabajo propio de compilación, limpieza, validación y linaje. Los nombres de producto, las marcas y los precios pertenecen a sus fuentes. No se redistribuyen descripciones ni imágenes de las tiendas.
-- **Pendientes antes de un uso comercial.** No se han revisado los términos de uso de Imdent, Tu Universo Dental ni Dentalink Market. Tampoco se ha confirmado la licencia específica del CSV del ISSSTE (ver [ética y legalidad](../etica-datos.md)). Quien reutilice el dataset debe verificarlos.
+- **Redistribución pendiente.** Se localizaron los términos de Imdent. Siguen sin confirmarse las condiciones de redistribución de los tres catálogos comerciales y la licencia específica del CSV ISSSTE. El metadato `compilationLicense` cubre el trabajo propio. Véase la [revisión de fuentes](../E0/fuentes-y-serie.md) y la [alternativa sin filas de terceros](paquete-sin-datos-de-terceros.md).
+
+- **Nueva evidencia ISSSTE.** Una ficha secundaria identifica el mismo CSV y reproduce Libre Uso MX. La ficha oficial del recurso respondió 403 y la licencia CC BY 4.0 consignada en el manifiesto sigue sin corroboración directa. Véanse los enlaces y la atribución sugerida en la [revisión de fuentes](../E0/fuentes-y-serie.md).
 - Cita sugerida: Adrián y Ángel (2026). *Trusted Data Lab — Capa Oro de insumos dentales*, versión 1.0.0.
 
 ## 7. Mantenimiento

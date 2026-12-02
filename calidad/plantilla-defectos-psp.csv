@@ -1,1 +1,1 @@
-fecha,archivo,tipo,fase_inyeccion,fase_eliminacion,minutos_correccion,defecto,correccion,estado
+fecha,id_defecto,id_actividad,id_revision,archivo,tipo,fase_inyeccion,fase_deteccion,fase_eliminacion,minutos_correccion,defecto,correccion,estado,evidencia

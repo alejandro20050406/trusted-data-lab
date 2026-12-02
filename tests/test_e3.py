@@ -235,7 +235,9 @@ class PublicacionTest(unittest.TestCase):
                 huella, nombre = linea.split('  ')
                 self.assertEqual(hashlib.sha256((base / 'publicado' / nombre).read_bytes()).hexdigest(), huella)
             paquete = json.loads((base / 'publicado' / 'datapackage.json').read_text(encoding='utf-8'))
-            self.assertEqual(paquete['licenses'][0]['name'], 'CC-BY-4.0')
+            self.assertEqual(paquete['compilationLicense']['name'], 'CC-BY-4.0')
+            self.assertEqual(paquete['redistributionStatus'], 'pending_source_clearance')
+            self.assertNotIn('licenses', paquete)
 
     def test_no_publica_si_el_contrato_falla(self):
         with tempfile.TemporaryDirectory() as tmp:

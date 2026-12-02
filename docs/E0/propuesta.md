@@ -17,6 +17,8 @@ El proyecto se orienta a un posible proveedor de insumos que combine informació
 
 ## Entrevista: dentista Amaranta López
 
+El 1 de diciembre de 2026 el usuario reportó que la entrevista se realizó el 21 de noviembre de 2026 y duró una hora. La conversación es posterior al cierre E0. La fecha y la duración proceden del relato del usuario. El siguiente cuestionario ya figuraba como hipótesis en el repositorio y no hay una minuta que permita atribuir sus respuestas a la entrevista referida.
+
 1. **¿Qué productos o insumos necesita comprar con mayor frecuencia para operar su consultorio?**  
    **Amaranta:** Guantes, cubrebocas, gasas y desinfectantes; también materiales dentales como resinas y adhesivos. Las cantidades dependen de los tratamientos y del inventario disponible.
 
@@ -41,6 +43,8 @@ El proyecto se orienta a un posible proveedor de insumos que combine informació
 - **E3 — Análisis multivariado:** ¿Existen diferencias en las características y concentración del mercado potencial entre las principales zonas urbanas de Colima? Explorar municipio, especialidad, ubicación y número de establecimientos, y distancia estimada a zonas de distribución cuando pueda calcularse. La unidad de análisis y la suficiencia de datos se definirán antes de comparar grupos.
 
 ## Plan de recopilación de datos
+
+La [ficha de fuentes y serie histórica](fuentes-y-serie.md) identifica las capturas realizadas, sus fechas, condiciones y límites.
 
 **Fuente A — INEGI / DENUE, propuesta:** identificar establecimientos de salud mediante la fuente oficial, API o descarga disponible. Variables previstas: nombre del establecimiento, actividad económica, municipio, ubicación y coordenadas. Revisar cobertura, fecha y condiciones antes de la captura. La integración aún no está implementada.
 
