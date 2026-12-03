@@ -39,7 +39,7 @@ jobs:
           else
             python -m scripts.analisis_multivariado_e3 --solo-tablero
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
