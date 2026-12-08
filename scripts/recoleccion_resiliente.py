@@ -49,6 +49,7 @@ def recolectar(fuentes, intentos, esperas=(60, 300, 900), dormir=time.sleep):
 def main():
     from scripts.captura_dental import capturar as capturar_dental
     from scripts.captura_imdent import capturar as capturar_catalogo
+    from scripts.captura_depositos import FUENTES as DEPOSITOS, capturar as capturar_deposito
     from src.catalogo_imdent import TIENDAS
 
     def dental(destino):
@@ -59,6 +60,10 @@ def main():
         def catalogo(destino, slug=tienda):
             return capturar_catalogo(destino, base='https://imdent.com/stores/' + slug)
         fuentes[tienda] = (catalogo, Path('datos/bronce/imd_catalogo'))
+    for nombre in DEPOSITOS:
+        def deposito(destino, fuente=nombre):
+            return capturar_deposito(destino, fuente)
+        fuentes[nombre] = (deposito, Path('datos/bronce/odontologia'))
     return 0 if recolectar(fuentes, Path('intentos-captura')) else 1
 
 
