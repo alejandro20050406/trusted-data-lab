@@ -51,3 +51,12 @@ class CapturaDentalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as carpeta:
             resultado = capturar(Path(carpeta), [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}])
             self.assertEqual(resultado[0]['etapa_error'], 'robots')
+
+    @patch('scripts.captura_dental.obtener')
+    def test_marca_rechazo_http_403(self, obtener):
+        import io
+        obtener.side_effect = urllib.error.HTTPError('https://ejemplo.test/robots.txt', 403, 'Forbidden', {}, io.BytesIO())
+        with tempfile.TemporaryDirectory() as carpeta:
+            resultado = capturar(Path(carpeta), [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}])
+            self.assertEqual(resultado[0]['estado'], 'error')
+            self.assertEqual(resultado[0]['rechazo_http'], 403)
