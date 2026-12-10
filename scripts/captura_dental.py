@@ -24,6 +24,20 @@ FUENTES = [
 ]
 
 
+CODIGOS_RECHAZO = {401, 403, 451}
+
+
+class AccesoRechazado(ValueError):
+    """El sitio rechazó la petición; reintentar no cambia la respuesta y no se evade."""
+
+
+def codigo_rechazo(error):
+    """Devuelve el código HTTP si el error es un rechazo definitivo del sitio."""
+    if isinstance(error, urllib.error.HTTPError) and error.code in CODIGOS_RECHAZO:
+        return error.code
+    return None
+
+
 class SinRedireccion(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -113,6 +127,8 @@ def capturar(destino, fuentes=FUENTES):
                            robots_url=robots_url, robots_sha256=hashlib.sha256(robots).hexdigest())
         except (OSError, ValueError, UnicodeError) as error:
             entrada.update(estado='error', etapa_error=etapa, detalle=str(error))
+            if codigo_rechazo(error):
+                entrada['rechazo_http'] = codigo_rechazo(error)
             print(f"{fuente['id']} ({etapa}): {type(error).__name__}: {error}", file=sys.stderr)
         resultados.append(entrada)
         print(f"{fuente['id']}: {entrada['estado']}")

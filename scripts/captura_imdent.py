@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from urllib.parse import urljoin
 
-from scripts.captura_dental import AGENTE, obtener, permitido
+from scripts.captura_dental import AGENTE, AccesoRechazado, codigo_rechazo, obtener, permitido
 from src.bronce_comercial import catalogo_minimo
 from src.catalogo_imdent import BASE, TIENDAS
 
@@ -20,6 +20,7 @@ def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
     robots_url = urljoin(base, '/robots.txt')
     total = None
     pendiente = None
+    rechazo = None
     try:
         robots, tipo, _ = obtener(robots_url)
         if tipo != 'text/plain':
@@ -61,11 +62,16 @@ def capturar(destino, pausa=1.5, max_paginas=100, base=BASE):
             pendiente = {'fuente': 'imdent_catalogo', 'url': url, 'estado': 'error',
                          'consultado_utc': dt.datetime.now(dt.timezone.utc).isoformat()}
         pendiente['detalle'] = str(error)
+        rechazo = codigo_rechazo(error)
+        if rechazo:
+            pendiente['rechazo_http'] = rechazo
         entradas.append(pendiente)
         estado = 'parcial'
     manifiesto = {'version': 1, 'estado': estado, 'total_anunciado': total, 'paginas': entradas}
     (destino / 'manifiesto.json').write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f'Captura {estado}: {destino}', flush=True)
+    if rechazo:
+        raise AccesoRechazado(f'{base} respondió HTTP {rechazo}')
     return estado == 'completa'
 
 
@@ -82,8 +88,11 @@ def main():
     resultados = []
     for tienda in tiendas:
         destino = args.salida or Path('datos/bronce/imd_catalogo') / f'{fecha}-{tienda}'
-        resultados.append(capturar(destino, max_paginas=args.max_paginas,
-                                   base='https://imdent.com/stores/' + tienda))
+        try:
+            resultados.append(capturar(destino, max_paginas=args.max_paginas,
+                                       base='https://imdent.com/stores/' + tienda))
+        except AccesoRechazado:
+            resultados.append(False)
     return 0 if all(resultados) else 1
 
 

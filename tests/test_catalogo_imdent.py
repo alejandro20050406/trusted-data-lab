@@ -95,3 +95,19 @@ class CatalogoImdentTest(unittest.TestCase):
             meta = json.loads((destino / 'manifiesto.json').read_text(encoding='utf-8'))
             self.assertEqual(meta['estado'], 'parcial')
             self.assertIn('Cobertura incompleta', meta['paginas'][-1]['detalle'])
+
+    @patch('scripts.captura_imdent.time.sleep')
+    @patch('scripts.captura_imdent.obtener')
+    def test_http_403_se_registra_como_rechazo_y_no_como_fallo_transitorio(self, obtener, _):
+        import io
+        import urllib.error
+        from scripts.captura_dental import AccesoRechazado
+        url = 'https://imdent.com/robots.txt'
+        obtener.side_effect = urllib.error.HTTPError(url, 403, 'Forbidden', {}, io.BytesIO())
+        with tempfile.TemporaryDirectory() as temp:
+            destino = Path(temp) / 'captura'
+            with self.assertRaises(AccesoRechazado):
+                capturar(destino, pausa=0)
+            meta = json.loads((destino / 'manifiesto.json').read_text(encoding='utf-8'))
+            self.assertEqual(meta['estado'], 'parcial')
+            self.assertEqual(meta['paginas'][-1]['rechazo_http'], 403)
