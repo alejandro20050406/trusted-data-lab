@@ -105,5 +105,48 @@ class RecoleccionResilienteTests(unittest.TestCase):
             self.assertEqual(pausas, [1])
 
 
+    def test_fuente_opcional_rechazada_no_detiene_la_captura(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def buena(destino):
+                destino.mkdir(parents=True)
+                return True
+            def rechazada(destino):
+                destino.mkdir(parents=True)
+                raise AccesoRechazado('HTTP 403')
+            pausas = []
+            self.assertTrue(recolectar({'buena': (buena, root / 'bronce'), 'imdent': (rechazada, root / 'imd')},
+                                       root / 'intentos', esperas=(60,), dormir=pausas.append,
+                                       opcionales={'imdent'}))
+            self.assertEqual(pausas, [])
+            self.assertFalse((root / 'imd').exists())
+            bitacora, = (root / 'intentos').glob('*/bitacora.jsonl')
+            registros = {r['fuente']: r for r in map(json.loads, bitacora.read_text(encoding='utf-8').splitlines())}
+            self.assertEqual(registros['imdent']['estado'], 'rechazada')
+            self.assertTrue(registros['imdent']['opcional'])
+            self.assertNotIn('opcional', registros['buena'])
+
+    def test_fuente_opcional_incompleta_se_reintenta_y_no_detiene_la_captura(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            llamadas = []
+            def incompleta(destino):
+                destino.mkdir(parents=True)
+                llamadas.append(destino)
+                return False
+            self.assertTrue(recolectar({'imdent': (incompleta, root / 'imd')}, root / 'intentos',
+                                       esperas=(1, 2), dormir=lambda _: None, opcionales={'imdent'}))
+            self.assertEqual(len(llamadas), 3)
+
+    def test_fuente_obligatoria_rechazada_sigue_deteniendo_la_captura(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def rechazada(destino):
+                destino.mkdir(parents=True)
+                raise AccesoRechazado('HTTP 403')
+            self.assertFalse(recolectar({'dental': (rechazada, root / 'bronce')}, root / 'intentos',
+                                        esperas=(1,), dormir=lambda _: None, opcionales={'imdent'}))
+
+
 if __name__ == '__main__':
     unittest.main()
