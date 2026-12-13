@@ -35,7 +35,7 @@ jobs:
       - name: Conservar informe de cobertura
         if: always() && !cancelled()
         run: python -m coverage json -o "$RUNNER_TEMP/cobertura.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
           name: cobertura-tdl
@@ -66,14 +66,14 @@ jobs:
       - name: Empaquetar dataset Oro E3 (contrato Oro)
         if: always() && hashFiles('salida-e1/oro_inventario.csv') != ''
         run: python -m scripts.publicar_dataset_e3 --desde salida-e1 --destino salida-e3/dataset --zip salida-e3/trusted-data-lab-oro-e3.zip
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: dataset-oro-e3
           path: salida-e3/
           retention-days: 90
           if-no-files-found: warn
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: capas-e1
