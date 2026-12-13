@@ -19,8 +19,12 @@ jobs:
             echo "::error::No existe una captura programada exitosa"
             exit 1
           fi
-          if [ "${ultimo%%T*}" != "$(date -u +%F)" ]; then
-            echo "::error::No se completó una captura programada del día UTC"
+          # Ventana de 24 h y no el día UTC: GitHub retrasa muchas horas los cron, así que esta
+          # revisión puede correr antes que la captura del día y dar una falsa alarma.
+          # La medición de disponibilidad conserva su propia regla por día UTC.
+          edad=$(( $(date -u +%s) - $(date -u -d "$ultimo" +%s) ))
+          if [ "$edad" -gt 86400 ]; then
+            echo "::error::No hay una captura programada exitosa en las últimas 24 horas (última: $ultimo)"
             exit 1
           fi
-          echo "Última captura programada exitosa: $ultimo"
+          echo "Última captura programada exitosa: $ultimo (hace $(( edad / 3600 )) h)"
