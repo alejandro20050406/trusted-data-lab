@@ -148,5 +148,13 @@ class RecoleccionResilienteTests(unittest.TestCase):
                                         esperas=(1,), dormir=lambda _: None, opcionales={'imdent'}))
 
 
+class FichasDentalesOpcionalesTest(unittest.TestCase):
+    def test_imdent_y_dentalink_son_opcionales_y_tu_universo_no(self):
+        from scripts.recoleccion_resiliente import FICHAS_DENTALES_OPCIONALES
+        self.assertIn('imdent', FICHAS_DENTALES_OPCIONALES)
+        self.assertIn('dentalink_market', FICHAS_DENTALES_OPCIONALES)
+        self.assertNotIn('tu_universo_dental', FICHAS_DENTALES_OPCIONALES)
+
+
 if __name__ == '__main__':
     unittest.main()

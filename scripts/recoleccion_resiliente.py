@@ -14,9 +14,10 @@ from pathlib import Path
 
 from scripts.captura_dental import AccesoRechazado
 
-# Imdent rechaza al runner desde el 10 de diciembre de 2026 (HTTP 403); por decisión del
-# proyecto sus catálogos y su ficha son opcionales en la captura programada.
-FICHAS_DENTALES_OPCIONALES = frozenset({'imdent'})
+# Imdent rechaza al runner desde el 10 de diciembre de 2026 (HTTP 403) y la ficha de
+# Dentalink Market responde HTTP 404 desde el 14 de diciembre de 2026; por decisión del
+# proyecto ambas fichas (y los catálogos de imdent) son opcionales en la captura programada.
+FICHAS_DENTALES_OPCIONALES = frozenset({'imdent', 'dentalink_market'})
 
 
 def recolectar(fuentes, intentos, esperas=(60, 300, 900), dormir=time.sleep, opcionales=frozenset()):
@@ -87,12 +88,15 @@ def main():
     from src.catalogo_imdent import TIENDAS
 
     def dental(destino):
-        # La ficha de imdent es opcional: si falla, queda registrada como error en el
-        # manifiesto y E1 la omite; las demás fichas siguen siendo obligatorias.
+        # Las fichas opcionales (imdent y Dentalink Market), si fallan, quedan registradas
+        # como error en el manifiesto y E1 las omite; las demás siguen siendo obligatorias.
+        # Un rechazo o una página que ya no existe no se arreglan reintentando.
         resultados = [item for item in capturar_dental(destino)
                       if item['fuente'] not in FICHAS_DENTALES_OPCIONALES]
         rechazos = [f"{item['fuente']} respondió HTTP {item['rechazo_http']}"
                     for item in resultados if item.get('rechazo_http')]
+        rechazos += [f"{item['fuente']} ya no existe (HTTP {item['pagina_retirada']})"
+                     for item in resultados if item.get('pagina_retirada')]
         if rechazos:
             raise AccesoRechazado('; '.join(rechazos))
         return all(item['estado'] == 'ok' for item in resultados)

@@ -25,6 +25,7 @@ FUENTES = [
 
 
 CODIGOS_RECHAZO = {401, 403, 451}
+CODIGOS_PAGINA_RETIRADA = {404, 410}
 
 
 class AccesoRechazado(ValueError):
@@ -129,6 +130,9 @@ def capturar(destino, fuentes=FUENTES):
             entrada.update(estado='error', etapa_error=etapa, detalle=str(error))
             if codigo_rechazo(error):
                 entrada['rechazo_http'] = codigo_rechazo(error)
+            elif (etapa == 'producto' and isinstance(error, urllib.error.HTTPError)
+                  and error.code in CODIGOS_PAGINA_RETIRADA):
+                entrada['pagina_retirada'] = error.code
             print(f"{fuente['id']} ({etapa}): {type(error).__name__}: {error}", file=sys.stderr)
         resultados.append(entrada)
         print(f"{fuente['id']}: {entrada['estado']}")
