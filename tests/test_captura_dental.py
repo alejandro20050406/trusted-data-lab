@@ -60,3 +60,17 @@ class CapturaDentalTest(unittest.TestCase):
             resultado = capturar(Path(carpeta), [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}])
             self.assertEqual(resultado[0]['estado'], 'error')
             self.assertEqual(resultado[0]['rechazo_http'], 403)
+
+    @patch('scripts.captura_dental.obtener')
+    def test_marca_pagina_retirada_http_404(self, obtener):
+        import io
+        obtener.side_effect = [
+            (b'User-agent: *\nAllow: /\n', 'text/plain', 'https://ejemplo.test/robots.txt'),
+            urllib.error.HTTPError('https://ejemplo.test/producto', 404, 'Not Found', {}, io.BytesIO()),
+        ]
+        with tempfile.TemporaryDirectory() as carpeta:
+            resultado = capturar(Path(carpeta), [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}])
+            self.assertEqual(resultado[0]['estado'], 'error')
+            self.assertEqual(resultado[0]['etapa_error'], 'producto')
+            self.assertEqual(resultado[0]['pagina_retirada'], 404)
+            self.assertNotIn('rechazo_http', resultado[0])
