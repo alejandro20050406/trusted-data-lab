@@ -29,6 +29,17 @@ class CapturaDepositosTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch('scripts.captura_depositos.obtener', side_effect=respuestas + [OSError('503')]), patch('scripts.captura_depositos.time.sleep'):
             self.assertFalse(capturar(Path(tmp) / 'captura', 'dentist_depot'))
 
+    def test_rechazo_403_no_se_reintenta_y_conserva_manifiesto(self):
+        import io
+        import urllib.error
+        from scripts.captura_dental import AccesoRechazado
+        rechazo = urllib.error.HTTPError('https://dentistdepot.mx/robots.txt', 403, 'Forbidden', {}, io.BytesIO())
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.captura_depositos.obtener', side_effect=rechazo), patch('scripts.captura_depositos.time.sleep'):
+            destino = Path(tmp) / 'captura'
+            with self.assertRaises(AccesoRechazado):
+                capturar(destino, 'dentist_depot')
+            self.assertTrue((destino / 'manifiesto.json').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

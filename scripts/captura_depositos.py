@@ -9,7 +9,7 @@ import urllib.robotparser
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from scripts.captura_dental import AGENTE, obtener, permitido
+from scripts.captura_dental import AGENTE, AccesoRechazado, codigo_rechazo, obtener, permitido
 from src.bronce_comercial import CONTACTO, CONTACTO_EN_RUTA, texto_comercial
 
 FUENTES = {
@@ -51,6 +51,7 @@ def capturar(destino, fuente, max_paginas=150):
     partes = urlsplit(url)
     robots_url = f'{partes.scheme}://{partes.netloc}/robots.txt'
     entradas, paginas, productos = [], set(), set()
+    rechazo = None
     try:
         robots, tipo, final = obtener(robots_url)
         if tipo != 'text/plain' or final != robots_url:
@@ -87,5 +88,9 @@ def capturar(destino, fuente, max_paginas=150):
     except (OSError, ValueError, UnicodeError) as error:
         print(f'{fuente}: captura incompleta: {error}', flush=True)
         completa = False
+        rechazo = codigo_rechazo(error)
     (destino / 'manifiesto.json').write_text(json.dumps(entradas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if rechazo:
+        # Un rechazo del sitio no cambia al reintentar y no se evade.
+        raise AccesoRechazado(f'{fuente} respondió HTTP {rechazo}')
     return completa
