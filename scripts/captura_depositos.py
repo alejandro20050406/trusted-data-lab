@@ -9,7 +9,8 @@ import urllib.robotparser
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from scripts.captura_dental import AGENTE, AccesoRechazado, codigo_rechazo, obtener, permitido
+from scripts.captura_dental import (AGENTE, AccesoRechazado, RedInalcanzable, codigo_rechazo, obtener, permitido,
+                                    red_inalcanzable)
 from src.bronce_comercial import CONTACTO, CONTACTO_EN_RUTA, texto_comercial
 
 FUENTES = {
@@ -52,6 +53,7 @@ def capturar(destino, fuente, max_paginas=150):
     robots_url = f'{partes.scheme}://{partes.netloc}/robots.txt'
     entradas, paginas, productos = [], set(), set()
     rechazo = None
+    sin_red = False
     try:
         robots, tipo, final = obtener(robots_url)
         if tipo != 'text/plain' or final != robots_url:
@@ -89,8 +91,11 @@ def capturar(destino, fuente, max_paginas=150):
         print(f'{fuente}: captura incompleta: {error}', flush=True)
         completa = False
         rechazo = codigo_rechazo(error)
+        sin_red = red_inalcanzable(error)
     (destino / 'manifiesto.json').write_text(json.dumps(entradas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     if rechazo:
         # Un rechazo del sitio no cambia al reintentar y no se evade.
         raise AccesoRechazado(f'{fuente} respondió HTTP {rechazo}')
+    if sin_red:
+        raise RedInalcanzable(f'{fuente} sin ruta de red (Errno 101)')
     return completa

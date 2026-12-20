@@ -7,6 +7,7 @@ import socket
 import ssl
 import sys
 import time
+import errno
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,8 +29,27 @@ CODIGOS_RECHAZO = {401, 403, 451}
 CODIGOS_PAGINA_RETIRADA = {404, 410}
 
 
-class AccesoRechazado(ValueError):
+class FalloSinReintento(ValueError):
+    """Fallo que no se arregla reintentando dentro de la misma ejecución."""
+
+
+class AccesoRechazado(FalloSinReintento):
     """El sitio rechazó la petición; reintentar no cambia la respuesta y no se evade."""
+
+
+class RedInalcanzable(FalloSinReintento):
+    """El runner no tiene ruta de red hacia el sitio (Errno 101, ENETUNREACH).
+
+    Desde el 11 de diciembre de 2026 este error nunca se recuperó en los reintentos
+    de 60, 300 y 900 s: solo alargaba cada corrida fallida a unos 30 minutos.
+    """
+
+
+def red_inalcanzable(error):
+    """Indica si el error es la falta de ruta de red hacia el sitio (Errno 101)."""
+    if isinstance(error, urllib.error.URLError) and not isinstance(error, urllib.error.HTTPError):
+        error = error.reason
+    return isinstance(error, OSError) and error.errno == errno.ENETUNREACH
 
 
 def codigo_rechazo(error):
@@ -133,6 +153,8 @@ def capturar(destino, fuentes=FUENTES):
             elif (etapa == 'producto' and isinstance(error, urllib.error.HTTPError)
                   and error.code in CODIGOS_PAGINA_RETIRADA):
                 entrada['pagina_retirada'] = error.code
+            elif red_inalcanzable(error):
+                entrada['red_inalcanzable'] = True
             print(f"{fuente['id']} ({etapa}): {type(error).__name__}: {error}", file=sys.stderr)
         resultados.append(entrada)
         print(f"{fuente['id']}: {entrada['estado']}")

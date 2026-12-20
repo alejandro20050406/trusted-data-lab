@@ -74,3 +74,13 @@ class CapturaDentalTest(unittest.TestCase):
             self.assertEqual(resultado[0]['etapa_error'], 'producto')
             self.assertEqual(resultado[0]['pagina_retirada'], 404)
             self.assertNotIn('rechazo_http', resultado[0])
+
+    @patch('scripts.captura_dental.obtener')
+    def test_marca_red_inalcanzable_errno_101(self, obtener):
+        import errno
+        obtener.side_effect = urllib.error.URLError(OSError(errno.ENETUNREACH, 'Network is unreachable'))
+        with tempfile.TemporaryDirectory() as carpeta:
+            resultado = capturar(Path(carpeta), [{'id': 'ejemplo', 'url': 'https://ejemplo.test/producto'}])
+            self.assertEqual(resultado[0]['estado'], 'error')
+            self.assertTrue(resultado[0]['red_inalcanzable'])
+            self.assertNotIn('rechazo_http', resultado[0])
