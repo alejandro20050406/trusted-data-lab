@@ -40,6 +40,23 @@ class CapturaDepositosTest(unittest.TestCase):
                 capturar(destino, 'dentist_depot')
             self.assertTrue((destino / 'manifiesto.json').exists())
 
+    def test_sin_ruta_de_red_no_se_reintenta(self):
+        import errno
+        import urllib.error
+        from scripts.captura_dental import RedInalcanzable
+        sin_red = urllib.error.URLError(OSError(errno.ENETUNREACH, 'Network is unreachable'))
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.captura_depositos.obtener', side_effect=sin_red), patch('scripts.captura_depositos.time.sleep'):
+            destino = Path(tmp) / 'captura'
+            with self.assertRaises(RedInalcanzable):
+                capturar(destino, 'dentist_depot')
+            self.assertTrue((destino / 'manifiesto.json').exists())
+
+    def test_otro_error_de_red_sigue_siendo_incompleto(self):
+        import urllib.error
+        caida = urllib.error.URLError(ConnectionResetError('reset'))
+        with tempfile.TemporaryDirectory() as tmp, patch('scripts.captura_depositos.obtener', side_effect=caida), patch('scripts.captura_depositos.time.sleep'):
+            self.assertFalse(capturar(Path(tmp) / 'captura', 'dentist_depot'))
+
 
 if __name__ == '__main__':
     unittest.main()

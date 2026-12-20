@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.captura_dental import AccesoRechazado
+from scripts.captura_dental import AccesoRechazado, RedInalcanzable
 from scripts.recoleccion_resiliente import recolectar
 
 
@@ -147,6 +147,25 @@ class RecoleccionResilienteTests(unittest.TestCase):
             self.assertFalse(recolectar({'dental': (rechazada, root / 'bronce')}, root / 'intentos',
                                         esperas=(1,), dormir=lambda _: None, opcionales={'imdent'}))
 
+
+    def test_fuente_sin_red_no_se_reintenta_y_detiene_la_captura(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            root = Path(carpeta)
+            llamadas = []
+            esperas = []
+
+            def sin_red(destino):
+                llamadas.append(destino)
+                destino.mkdir(parents=True)
+                raise RedInalcanzable('dentist_depot sin ruta de red (Errno 101)')
+            self.assertFalse(recolectar({'dentist_depot': (sin_red, root / 'bronce')}, root / 'intentos',
+                                        esperas=(60, 300, 900), dormir=esperas.append))
+            self.assertEqual(len(llamadas), 1)
+            self.assertEqual(esperas, [])
+            bitacora = next((root / 'intentos').glob('*/bitacora.jsonl'))
+            registro = json.loads(bitacora.read_text(encoding='utf-8').splitlines()[0])
+            self.assertEqual(registro['estado'], 'sin_red')
+            self.assertIn('Errno 101', registro['detalle'])
 
 class FichasDentalesOpcionalesTest(unittest.TestCase):
     def test_imdent_y_dentalink_son_opcionales_y_tu_universo_no(self):
